@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝石册 · 宝石花工坊</title>
+<meta name="description" content="按种翻看 49 种宝石、179 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
+<meta property="og:title" content="宝石册 · 宝石花工坊">
+<meta property="og:description" content="按种翻看 49 种宝石、179 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010204">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/serif.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #010204; color: #d9d5cc; overflow: hidden;
+    font: 13px/1.45 "Baskerville", "Iowan Old Style", "Palatino", "Georgia", "Songti SC", "Gem Serif", serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; overflow-y: auto; }   /* 矮窗口（手机横过来）装不下调色台：台子守住下限，底下的排滚着看 */
+  button { all: unset; cursor: pointer; }
+  .on { opacity: 1 !important; border-bottom-color: #E5D4A6 !important; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1 !important; }
+  #shelf { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 12px 16px 0; }   /* 窄了就折成两行，一个名字都不切；种多了（不透明的几种做出来）字距收到 12，一千宽还是两行 */
+  #shelf button, #pat button, #uv button, .opts button { flex: none; opacity: .4; padding-bottom: 3px; border-bottom: 1px solid transparent; }
+  #head { margin: 7px 16px 0; }
+  #head h1 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: .04em; }
+  #head h1 small { margin-left: 8px; font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .5; }
+  #head p { margin: 3px 0 0; font-size: 12px; opacity: .5; }
+  #stage { position: relative; flex: 1; min-height: max(240px, 45vh); margin-top: 7px; }   /* 以前是 0：调色台一高，台子就被挤成 0 高，画布宽高为 0；不裁下沿，免得最后一排多出一行尺寸时被切掉 */
+  #stage canvas { display: block; touch-action: none; }
+  .tag { position: absolute; transform: translateX(-50%); text-align: center; pointer-events: none; white-space: nowrap; font-size: 12px;
+    padding-bottom: 2px; border-bottom: 1px solid transparent; }
+  .tag.pick { pointer-events: auto; cursor: pointer; }
+  .tag .sz { white-space: nowrap; }   /* 大小那段（「6.2 × 4.8 毫米 · 0.80 克拉」）不从中间折开：一排七颗时格窄，最后一个字会掉到第二行 */
+  .tag:has(.sz) { min-width: min-content; }   /* 它比 max-width 宽时，整个标签跟着放宽到它那么宽，照旧居中、下划线跟字一样长；放得下的不变 */
+  .tag i { display: block; font-style: normal; font-size: 11px; opacity: .5; white-space: normal; }   /* 小字（产地、注、大小）一行放不下就折行，宽不过一格（layout 里按格距给 max-width），不跟隔壁那颗的叠在一起 */
+  #later { position: absolute; inset: 8px 16px; overflow-y: auto; }
+  #later p { margin: 0 0 10px; }
+  #later b { font-weight: 500; margin-right: 10px; }
+  #later span { opacity: .6; }
+  #todo { margin: 17px 16px 0; min-height: 1.45em; font-size: 12px; opacity: .5; }
+  #bench { margin: 8px 16px 0; font-size: 12px; display: none; }   /* 选中一颗才出来，加载时不先闪一下 */
+  .brow { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+  .lab { width: 3em; flex: none; opacity: .5; }
+  #opalrows .lab { width: 4em; }
+  .dim, .why { opacity: .5; }
+  .ctl { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .cutbox { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; flex: 1; }
+  #pat, .opts { display: flex; gap: 16px; }
+  .tray { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .tray canvas { width: 34px; height: 34px; cursor: pointer; opacity: .6; padding-bottom: 2px; border-bottom: 1px solid transparent; }
+  #cuts { position: relative; flex: 1; height: 24px; }
+  #cuts input { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  #cuts input::-webkit-slider-thumb { pointer-events: auto; }
+  #cuts input::-moz-range-thumb { pointer-events: auto; }
+  #foot { margin: 12px 16px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; }   /* 窄了光那根就换到下一行 */
+  #foot span, #kelvin { white-space: nowrap; }
+  #foot > span, #light > span { opacity: .5; }
+  #depth { min-width: 120px; }
+  #uv { display: flex; align-items: center; gap: 12px; }
+  #uv > span { opacity: .5; }
+  #light { display: flex; align-items: center; gap: 12px; flex: 1 1 300px; }
+  #kelvin { min-width: 6.5em; opacity: .7; }
+  #bodyname { min-width: 3em; font-weight: 400; opacity: .7; }
+  #ct { min-width: 13em; font-weight: 400; opacity: .7; }   /* 读数一直占着这么宽，拉的时候线不跟着字伸缩 */
+  input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; background: none; height: 24px; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: rgba(217, 213, 204, .3); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 18px; margin-top: -9px; background: linear-gradient(180deg, #F7EFD8, #E5D4A6 52%, #C9B27D); border: 0; }
+  input[type=range]::-moz-range-track { height: 1px; background: rgba(217, 213, 204, .3); }
+  input[type=range]::-moz-range-thumb { width: 2px; height: 18px; background: #E5D4A6; border: 0; border-radius: 0; }
+  #take, #reseed, #makecard { padding-bottom: 3px; border-bottom: 1px solid #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; text-decoration: none; }
+  #err { position: fixed; left: 8px; bottom: 40px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
+  /* 手机窄屏：滑条两端和读数的字不拆行；「大小」那行的读数另起一行左对齐到滑条起点，不把右端「15.0 毫米」挤折 */
+  @media (max-width: 560px) {
+    .brow .dim, #bodyname, #ct { white-space: nowrap; }
+    .brow input[type=range], .ctl, .cutbox { min-width: 0; }
+    .brow > .why { flex: 1; min-width: 0; }
+    .opts { flex-wrap: wrap; gap: 4px 16px; }
+    #sizerow { flex-wrap: wrap; gap: 2px 12px; padding-bottom: 4px; }
+    #ct { flex-basis: 100%; box-sizing: border-box; min-width: 0; padding-left: calc(3em + 12px); }
+  }
+  @media (pointer: coarse) { #stage canvas { touch-action: pan-y; } }
+</style>
+<nav id="shelf"></nav>
+<header id="head"><h1></h1><p></p></header>
+<div id="stage"></div>
+<div id="todo"></div>
+<section id="bench">
+  <div class="brow" id="grouprow"><span class="lab">切工</span><span class="opts" id="cutgroups"></span></div>
+  <div class="brow" id="cutrow"><span class="lab" id="traylab"></span><span class="cutbox"><span class="tray" id="shapes"></span><span class="why" id="cutwhy"></span></span></div>
+  <div class="brow" id="patrow"><span class="lab">亭部</span><span class="opts" id="pats"></span></div>
+  <div class="brow" id="treatrow"><span class="lab">处理</span><span class="opts" id="treats"></span><span class="why" id="treatwhy"></span></div>
+  <div class="brow" id="pshaperow"><span class="lab">形状</span><span class="opts" id="pshapes"></span></div>
+  <div class="brow" id="ptplrow"><span class="lab">样子</span><span class="opts" id="ptpls"></span><button id="reseed">换一颗</button></div>
+  <div class="brow" id="sizerow"><span class="lab">大小</span><span class="dim" id="mmlo"></span><input id="mm" type="range" step="0.1"><span class="dim" id="mmhi"></span><b id="ct"></b></div>
+  <div class="brow" id="bodyrow"><span class="lab">体</span><span class="ctl"><span class="dim">玻璃体</span><input id="body" type="range" min="0" max="1" step="0.005"><span class="dim">奶油体</span><b id="bodyname"></b></span><span class="why"></span></div>
+  <div class="brow" id="silkrow"><span class="lab" id="silklab">丝</span><span class="ctl"><span class="dim" id="silklo">无丝</span><input id="silk" type="range" min="0" max="1" step="0.005"><span class="dim" id="silkhi">满丝</span></span><span class="why"></span></div>
+  <div id="opalrows" hidden></div>
+  <div class="brow" id="sheenrow"><span class="lab" id="sheenlab">游彩</span><span class="dim">淡</span><input id="sheen" type="range" min="0" max="1" step="0.005"><span class="dim">浓</span></div>
+  <div class="brow" id="fissrow"><span class="lab">裂隙</span><span class="ctl"><span class="dim">无</span><input id="fiss" type="range" min="0" max="1" step="0.005"><span class="dim">多</span></span><span class="why"></span></div>
+  <div id="zbench">
+    <div class="brow"><span class="lab">纹样</span><span id="pat"></span></div>
+    <div id="zrows"></div>
+    <div class="brow"><span class="lab" id="cutlab">分界</span><div id="cuts"></div></div>
+    <div class="brow"><span class="lab">纹理</span><span class="dim">利落</span><input id="soft" type="range" min="0" max="1" step="0.01"><span class="dim">晕开</span></div>
+  </div>
+  <div class="brow" style="gap:18px"><span class="lab"></span><button id="take">取出这颗</button><a id="makecard" href="card.html">做纪念卡</a></div>
+</section>
+<footer id="foot"><span>浅</span><input id="depth" type="range" min="0" max="1" step="0.001"><span>深</span>
+  <div id="uv"><span>紫外灯</span><button data-m="">关</button><button data-m="lw">长波</button><button data-m="sw">短波</button></div>
+  <div id="light"><span>烛光</span><input id="lamp" type="range" min="0" max="1" step="0.001"><span>日光</span><b id="kelvin"></b></div></footer>
+<pre id="err"></pre>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 宝石册：一种一页，这种石头现实里有的颜色排在一起，底下一根深浅，名字和品级跟着深浅走。
+// 点哪颗选哪颗（再点一下放下）：底下一排小裸石是这颗切成各种样子（只给它现实里会切的），点哪个就切成哪个；
+// 多色石（条带、芯皮、条纹）再多几行调色台：纹样、每一块的颜色（只给这种石头真有的颜色，摆成一排小裸石）、分界、纹理。
+// 变色的那页多一根光：从烛光拉到日光。
+// 紫外灯：棚暗下来，石头按宝石学记的长波、短波荧光自己发光，名字底下那行换成读数；蓝钻短波关掉以后还会亮一会儿（磷光）。
+// ?p=种 ?t=深浅(0–1) ?lamp=光(0 烛光 … 1 日光) ?uv=lw|sw ?sel=选中的那颗 ?cut=它的切工 ?mm=它多大（长的那边，毫米） ?pat=亭部图案 ?treat=处理 ?tilt=rx,ry[,rz]（度，截图时把它歪着拍、转到哪） ?shot（截图：不转、三帧就停） ?photo（台面朝人的图：所有石头都开遮挡，看的人的头和相机挡住的那一片是暗的）
+// 大小：选中一颗多一根线，拉的是长的那边多少毫米，克拉照真的几何体积 × 比重算（carat.js）；石头在画面里不变大，光在里面走的路跟着变，大了颜色更浓
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { resolvePass } from './msaa.js';
+import { AccumPass } from './accum.js';
+import { Scaler } from './dpr.js';
+import { SPECIES, GEMS, CUTN, PATS, MODELED, gemMesh, patterned, showRz, tint, depthAt, nameAt, gradeAt, glow, reading, zoneLayout, away, POSE, LEAN, COATED, TURNED } from './gems.js';
+import { opalRoom, studio, velvet, WORLD, dome, useCabRoom, polOf, sideOf, sugarOf, STEPT, stepCut, flare, BOOK, DARKB } from './studio.js';
+import { cutsFor, whyNot } from './stone.js';
+import { measure, carats, grow } from './carat.js';
+import { opalControls, newSeed, format, take, fissOK, sheenOK, sheenWord, GLOW } from './loose.js';
+import { SHAPEN, TPLN, shapesFor, tplsFor, shapeOf, spinOf, SWAY, RING } from './pearl.js';
+import { fissOf, withOil } from './fissure.js';
+
+const $ = s => document.querySelector(s);
+const say = s => { $('#err').textContent += s + '\n'; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const q = new URLSearchParams(location.search), shot = q.has('shot');
+const perf = q.has('perf') ? [] : null;
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: shot });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.debug.onShaderError = (gl, prog, vs, fs) => say('着色器没编过：\n' + gl.getShaderInfoLog(fs) + gl.getShaderInfoLog(vs));
+stage.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(...WORLD);
+const env = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { book: BOOK });   // 台子上那间：棚顶的布亮到快白、相机四周那片暗一些、射灯不对称于相机（studio.js 的 BOOK）
+env.obstruct = q.has('photo') ? 'all' : 'pat';   // 画线的石头（照描的亭部星）只挡镜头孔那么大，哪些开写在 gems.js；照模型建的长春花形不画线，成对的靠转 18° 破了，跟别的石头一样不开
+scene.environment = env.soft;
+scene.add(velvet(200));
+const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 500);
+camera.up.set(0, 0, 1);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(resolvePass());   // 石头按亮度加权画进靶，这里除回去（msaa.js）：轮廓在动的时候也不成台阶
+// 比宝石盘再收一点：这里要看颜色，碎光只晕一小圈。取亮按三通道最亮的、过亮的先压到 16（studio.js 的 flare），只改泛光取亮那一步，石头本身不动
+const bloom = flare(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.18, 0, 6.0), 16);
+composer.addPass(bloom);
+// 停稳后逐帧累积（accum.js）：石头里背面的刻面、掠射处三色分开的碎点一个像素只算一条光，攒 16 个错开不到一像素的样本收干净。
+// 平时石头一直在转，每帧从头攒（跟不累积一样）；只有不转的时候（截图）攒得起来
+const accum = new AccumPass(), AA = Math.max(1, +(q.get('aa') ?? 16));
+composer.addPass(accum);
+composer.addPass(new OutputPass());
+
+// 一种一页；一个颜色都还没做出样子的几种（不透明的、有机的）并到最后一页，先列名字
+const live = k => Object.values(SPECIES[k].colors).some(v => !v.todo);
+const PAGES = [...Object.keys(SPECIES).filter(live), 'later'];
+const SIZE = 0.62, SX = 1.1, SY = 1.3, ELEV = 68, DEG = Math.PI / 180;
+// RZ0：整页石头先绕 z 转 33.75°。只有一颗的页（水铝石、方解石、锡石、莫桑石……）那颗转角是 0，切工的镜面正落在竖直上，左右两半的闪光、暗块成一对，
+//   配上轮廓像一张脸（下沿一对亮点、垫形的花纹成猫脸）。33.75° 离圆钻、垫形的镜面（每 22.5°、45°）都 11.25°，离长方、椭圆 33.75°，离三角 26.25°
+const RZ0 = 33.75 * DEG;
+// 水滴珠长轴竖着：按长做成跟别的一样大（腰 1.93 ÷ 长 3.19）。台上照托盘里那样侧躺（LIE：长轴顺着 y 平放），看得见整条侧面；
+//   尖朝台子后方（离人远的那头）：相机从前上方往下斜着看，读成一滴尖朝上的水；尖朝右躺着是圆身子拖条尖尾巴，读不成水滴。
+//   绕长轴转（平时慢慢转、左右拖也是它），腰那圈最远的点就是贴着绒的那条线，转到哪儿都不悬空。裸石页和小图照旧尖朝上挂着（gems.js 的 POSE）
+const sizeOf = cut => cut === 'briolette' ? SIZE * 0.605 : SIZE, LIE = [-90 * DEG, 0];
+function seat(m, cut, x, y) {   // 摆上绒：珍珠半埋，刻面石腰离绒 0.04；水滴珠按两头居中，绕长轴最远那点压进绒里一丝
+  if (cut !== 'briolette') return m.position.set(x, y, cut !== 'pearl' ? 0.04 : m.geometry.userData.pearl ? -m.geometry.boundingBox.min.z - 0.02 : SIZE / 2 - 0.02);   // 不是正圆的珍珠：最低那点压进绒里 0.02
+  const p = m.geometry.attributes.position; let r = 0;
+  for (let i = 0; i < p.count; i++) r = Math.max(r, Math.hypot(p.getX(i), p.getY(i)));
+  m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+  m.position.set(x, y - (b.min.z + b.max.z) / 2, r - 0.005);
+}
+// 拍蛋面的那间（studio.js 里说了为什么）：黑底、后上方一盏灯、正面一圈环形灯（只给糖塔，光滑圆顶进不套的 fill）；星光猫眼那间不带环形灯
+const cabEnv = {};
+for (const t of ['ring', 'star', 'bright', 'clear', 'fill', 'glass', 'side']) cabEnv[t] = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: t, elev: ELEV });   // bright：不透明、乳的身子（数据里写 room: "bright"）
+cabEnv.pol = polOf(cabEnv.ring, cabEnv.fill);
+cabEnv.silk = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'silk', elev: ELEV });   // 星光、猫眼那间自己的小主灯和窗（studio.js 的 SILKR）
+cabEnv.side = sideOf(cabEnv.side, cabEnv.ring);
+// 暗石头（数据里写 book: "dark"）：本该进哪间，就进那间给暗石头单开的版本（studio.js 的 DARKB）。黑蛋面进条灯那间，暗星光的小主灯抬高，暗晕彩的侧光收小、羽化、片看一大块软的柔光；
+//   月光石（pol）表面映一条斜挂的细长条灯、游彩看片的镜面方向附近一大块软的柔光；透光那间（蓝约翰、粉晶）的硬边小窗换成一条软的条灯；珍珠进黑屋子里一条长条灯（见 facetEnv）
+const sideRoom = side => studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'side', elev: ELEV, book: { side } }), stripRoom = gloss => studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'gloss', elev: ELEV, book: { gloss } });
+// 月光石的游彩都看 moonLam 那块灯；月光石猫眼进暗星光那间，也借它（那间别的石头没有片，借了不影响）
+const moonLam = (await sideRoom(DARKB.moonLam)).sharp;
+const darkCab = new Map([[cabEnv.bright, await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'gloss', elev: ELEV })],
+  [cabEnv.silk, { ...await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'silk', elev: ELEV, book: { silk: DARKB.silk } }), lam: moonLam }],
+  [cabEnv.side, { ...sideOf(await sideRoom(DARKB.side), cabEnv.ring), lam: (await sideRoom(DARKB.lab)).sharp }],
+  [cabEnv.pol, { ...await stripRoom(DARKB.moon), sh: cabEnv.ring.sh, lam: moonLam }], [cabEnv.clear, await stripRoom(DARKB.clear)]]);
+const pearlEnv = await stripRoom(DARKB.pearl), iceEnv = await stripRoom(DARKB.ice), rutEnv = await stripRoom(DARKB.rut);   // 冰种、印度日长石的蛋面（book: "ice"）透光那间换一条窄条灯（studio.js 的 DARKB.ice）；发晶另开一间（DARKB.rut）
+const sugarEnv = await stripRoom(DARKB.sugar), sugared = [new Map(), new Map()], sugar = (e, body) => (m => m.get(e) ?? m.set(e, sugarOf(e, sugarEnv, ELEV, body)).get(e))(sugared[+body]);   // 糖塔：反光换进低处打光那间（studio.js 的 DARKB.sugar），身子照旧吃本该进的那间；写 body 的、透光的各记一份
+const cabFor = (g, cut = g.cut) => (e => cut === 'sugarloaf' ? sugar(e, !!g.body) : e)(cabFor0(g, cut));
+const opLamp = opalRoom(renderer, new THREE.Vector3(0, 0, 0.1), ELEV);
+const cabFor0 = (g, cut) => (e => g.phen === 'opal' ? opLamp(e) : g.book === 'dark' ? darkCab.get(e) ?? e : g.book === 'ice' && (e === cabEnv.clear || e === cabEnv.glass) ? g.rutile ? rutEnv : iceEnv : e)(cabRoom(g, cut));   // 透明圆顶写 ice 的（发晶）进它自己那间（见 studio.js 的 rut）
+const cabRoom = (g, cut) => /cabochon|sugarloaf/.test(cut) ? (useCabRoom(g, cut) ? cabEnv[g.room] : g.silk?.fill > 0 && !g.silk.fluid ? cabEnv.silk : cut === 'sugarloaf' && dome(g) === 'pol' ? cabEnv.ring : cabEnv[dome(g)]) : null;   // 幽灵水晶全透、平底细磨，跟别的透明圆顶一样进垫灯箱那间（glass）：底下透上来的光照着一层层粉，山读得出；进只有一盏灯的那间，底下是黑丝绒，整颗暗成一团墨绿
+const thumbCab = (g, cut) => (e => e === cabEnv.ring ? cabEnv.fill : e)(cabFor(g, cut));   // 小图那台相机没套环形灯（studio.js 的 fill，糖塔用；光滑圆顶本来就进 pol）
+const uvEnv = {};   // 紫外灯那两间第一次开灯时才搭，省得每次打开册子都多等
+const darkEnv = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { dark: true, book: { turn: BOOK.turn } });   // 暗场：黑的、反光强的刻面石（数据里写 room: "dark"）
+// 无色、折射率低的刻面石（无色托帕）：亭部漏光，大半刻面透出去看见的是棚顶那层暗白，整颗一片中灰、像锡纸。
+// 拍无色石头的老办法是四周压黑、只留几块柔光：棚顶压到暗场那么黑，柔光照默认那间，映到灯的刻面白、透出去的黑（数据里写 book: "dark"）。
+// 只在宝石册：裸石页的柔光箱四面亮，没有这层暗白
+const clearEnv = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { dark: 'clear', book: { turn: BOOK.turn } });
+// 黑的、不透的刻面石（黑钻；黑玛瑙、煤精切成刻面；数据里写 book: "dark"）：每个刻面是一面黑镜子，映着匀的灰布和几块柔光成一块块灰白（studio.js 的 DARKB.mirror）
+const mirrorEnv = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { dark: 'mirror', book: { turn: BOOK.turn } });
+const facetEnv = g => g.book === 'dark' && g.cut === 'pearl' ? pearlEnv : g.book === 'dark' && (g.room === 'dark' || g.opaque) ? mirrorEnv : g.room === 'dark' ? darkEnv : g.book === 'dark' ? clearEnv : env;
+const stepEnv = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { box: STEPT });   // 小图里的阶梯切：台阶把相机周围那片棚折回来，打火彩那间那片只有暗棚顶（studio.js 的 STEPT）
+const thumbFacet = (g, cut) => stepCut(cut) && g.room !== 'dark' ? stepEnv : facetEnv(g);
+const envFor = g => uv ? uvEnv[uv] : cabFor(g) ?? thumbFacet(g, g.cut);   // 刻面石留在打火彩的棚，阶梯切跟小图一样进自己那间；蛋面和月光石那页进拍蛋面的那间（星光、猫眼进只有一盏灯的那间）
+let uv = ['lw', 'sw'].includes(q.get('uv')) ? q.get('uv') : null;
+const UVN = { lw: '长波', sw: '短波' }, AFTER = 4;   // 磷光按 e^(−t/4 秒) 退
+const after = {};   // 颜色名 → 短波关掉的时刻
+// 开关紫外灯：屋子换掉（丝绒也跟着暗），黑屋里发光的石头本来就会在眼里晕开一圈，泛光放低门槛。
+// 门槛按最亮的那一路比（见 flare），纯红的荧光过 2.4 才晕，跟原先按亮度比 0.5 时一样大
+async function setUV(m) {
+  if (m && !uvEnv[m]) uvEnv[m] = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { uv: m });
+  if (uv === 'sw' && m === 'lw') for (const s of stones) if (s.g.phos) after[s.key] = performance.now();   // 磷光很弱，棚灯一亮就看不见了，只在换长波（屋里还黑着）时看
+  uv = m;
+  scene.environment = (uv ? uvEnv[uv] : env).soft;
+  Object.assign(bloom, uv ? { threshold: 2.4, strength: 0.3 } : { threshold: 6.0, strength: 0.18 }); bloom.eye(!!uv);   // 紫外灯下晕照人眼（studio.js 的 flare）
+  [...$('#uv').querySelectorAll('button')].forEach(b => b.classList.toggle('on', b.dataset.m === (uv ?? '')));
+}
+$('#uv').onclick = async e => { const b = e.target.closest('button'); if (b) { await setUV(b.dataset.m || null); show(page); } };
+let page = Math.max(0, PAGES.indexOf(q.get('p'))), t = +(q.get('t') ?? 0.5), lamp = +(q.get('lamp') ?? 1);
+let stones = [], cols = 1, rows = 1, selKey = q.get('sel');
+const edits = {};   // 调色台改过的：颜色名 → 分色、切工、体、丝
+if (q.has('sel') && q.has('cut')) edits[q.get('sel')] = { cut: q.get('cut') };   // ?sel=颜色&cut=切工：截图时直接换切工
+if (q.has('sel') && q.has('mm')) edits[q.get('sel')] = { ...edits[q.get('sel')], mm: +q.get('mm') };   // ?mm=：截图时直接拉大小
+if (q.has('sel') && q.has('fiss')) edits[q.get('sel')] = { ...edits[q.get('sel')], fiss: +q.get('fiss') };   // ?fiss=：截图时直接拉裂隙
+if (q.has('sel') && q.has('sheen')) edits[q.get('sel')] = { ...edits[q.get('sel')], sheen: +q.get('sheen') * GEMS[q.get('sel')].sheen };   // ?sheen=：截图时直接拉游彩（库里那么强的几倍）
+for (const [p, f] of [['pat', 'pattern'], ['treat', 'treatment'], ['shape', 'shape'], ['tpl', 'tpl'], ['seed', 'seed']]) if (q.has('sel') && q.has(p)) edits[q.get('sel')] = { ...edits[q.get('sel')], [f]: q.get(p) };
+if (shot && q.has('pall')) { const [shape, tpl, s0, d] = q.get('pall').split(':'); Object.keys(SPECIES.pearl.colors).filter(k => !GEMS[k].todo).forEach((k, j) => { edits[k] = { ...edits[k], shape, tpl, seed: +(s0 || 1) + j * +(d ?? 1) }; }); }   // ?pall=形状:样子:种子[:步]：截图时整页珍珠换成这个形状，种子一颗颗往上加步（默认 1；0 就都是同一个种子）
+const keep = JSON.parse(sessionStorage.getItem('book') ?? 'null'); sessionStorage.removeItem('book');   // 从裸石页「回去」：哪页、深浅、光、选中哪颗、调过的都照原样
+if (keep) { page = Math.max(0, PAGES.indexOf(keep.p)); t = keep.t; lamp = keep.lamp ?? lamp; uv = keep.uv ?? uv; selKey = keep.sel; Object.assign(edits, keep.edits); }
+const opEdit = edits['black-opal'] ??= {};
+opEdit.seed = Number.isInteger(+opEdit.seed) && opEdit.seed >= 1 && opEdit.seed <= 9999 ? +opEdit.seed : newSeed();
+const tilt = shot && q.get('tilt')?.split(',').map(a => a * Math.PI / 180);
+// 大小的上下限（长的那边，毫米）：一般 2–15；钻石小到 1 毫米的碎钻也常见；珍珠 2（小 Akoya）到 20（大南洋珠）。
+// 现实里过几克拉就几乎没有的，再按切出来过的最大那颗封顶（克拉）：红色绿柱石约 8、蓝锥矿 15.42
+const MM = { diamond: [1, 15], pearl: [2, 20] }, CTMAX = { 'red-beryl': 8, benitoite: 15.42 };
+const mmText = ([L, W, ct]) => `${W / L > 0.97 ? L.toFixed(1) : `${L.toFixed(1)} × ${W.toFixed(1)}`} 毫米 · ${ct.toFixed(2)} 克拉`;   // 圆的、方的写一个数，长的写长 × 宽
+
+// 光：烛光 1900K 到日光 6500K，按色温倒数走（眼睛觉得均匀）；变石按这个从日光的颜色挪到烛光的颜色
+const kelvin = u => 1900 * (6500 / 1900) ** u;
+const warmth = u => (1e6 / kelvin(u) - 1e6 / 6500) / (1e6 / 1900 - 1e6 / 6500);
+const lampName = T => T < 2200 ? '烛光' : T < 3300 ? '灯泡' : T < 5000 ? '暖白灯' : '日光';
+
+$('#shelf').append(...PAGES.map((k, i) => {
+  const b = el('button', '', k === 'later' ? '还没做的' : SPECIES[k].cn);
+  b.onclick = () => show(i);
+  return b;
+}));
+$('#depth').value = t;
+$('#depth').oninput = e => { t = +e.target.value; retint(); thumbs(); };
+$('#lamp').value = lamp;
+$('#lamp').oninput = e => { lamp = +e.target.value; retint(); };
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(page - 1); if (e.key === 'ArrowRight') show(page + 1); });
+addEventListener('resize', () => show(page));
+// 手指底下离得最近的那颗（70 像素以内）
+function nearest(e) {
+  const r = stage.getBoundingClientRect();
+  let best = null, bd = 70 * 70;
+  for (const s of stones) {
+    const p = s.mesh.position.clone().project(camera), dx = (p.x + 1) / 2 * r.width - (e.clientX - r.left), dy = (1 - p.y) / 2 * r.height - (e.clientY - r.top);
+    if (dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = s; }
+  }
+  return best;
+}
+// 点一颗，调色台就换成它；拖一颗，就像捏在手里晃：往下拖顶面朝你歪，左右拖往两边歪（最多 35°），松手慢慢放平，接着转（水滴珠、巴洛克珍珠不歪，见下）
+let held = null, dragged = false;
+stage.addEventListener('pointerdown', e => {
+  const s = nearest(e);
+  if (!s) return;
+  const f = face(s), D = f.map(v => -v / Math.hypot(...f)), [rx, ry] = [s.mesh.rotation.x, s.mesh.rotation.y], edge = !/cabochon|sugarloaf|pearl|briolette/.test(s.g.cut) && s.g.room !== 'dark';
+  held = { s, x: e.clientX, y: e.clientY, rx, ry, rz: s.mesh.rotation.z, f, D, m: edge ? Math.min(away(s.g.cut) * DEG, (rx - f[0]) * D[0] + (ry - f[1]) * D[1]) : -Infinity };   // 边也取按下那时的，不一下跳到边上
+  const a = aim(s); if (a) held.lim = Math.max(9 * Math.PI / 180, Math.hypot(held.rx - a[0], held.ry - a[1]));   // 按下时还在转过来、离朝人已超过 9°：就以那时的偏离当上限，拖的时候不一下跳到边上
+  dragged = false;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!held) return;
+  const dx = e.clientX - held.x, dy = e.clientY - held.y, lim = 35 * Math.PI / 180, k = 0.6 * Math.PI / 180;
+  if (!dragged && dx * dx + dy * dy < 25) return;
+  dragged = true;
+  accum.n = 0;
+  const a = aim(held.s);
+  if (a) {   // 带亭部图案的：以台面朝人为中心最多歪 9°（12° 时一瓣朝镜头那个方向 9.5° 起星臂面就漏光，漏出来的暗团散了图案）
+    const x = held.rx + dy * k - a[0], y = held.ry + dx * k - a[1], f = Math.min(1, held.lim / Math.hypot(x, y));
+    held.s.mesh.rotation.x = a[0] + x * f;
+    held.s.mesh.rotation.y = a[1] + y * f;
+    return;
+  }
+  if (held.s.g.cut === 'briolette') { held.s.mesh.rotation.z = held.rz + dx * k; return; }   // 水滴珠：左右拖绕长轴转
+  if (held.s.spin === 'roll') { held.s.mesh.rotation.x = held.rx + dx * k; return; }   // 带圈珍珠：左右拖绕自己的转轴转，圈一直横着（跟裸石页一样只转不歪）
+  if (held.s.spin === 'sway') {   // 别的巴洛克珍珠不歪（为什么见 gem-stone.js）：左右拖只沿来回摆那条路走，限在 SWAY 里，松手从那儿接着摆
+    const s = held.s, d = Math.max(-SWAY, Math.min(SWAY, held.rz - s.z0 + dx * k));
+    s.mesh.rotation.z = s.z0 + d; s.ph = Math.asin(d / SWAY); return;
+  }
+  // 刻面石不朝人的那道边（照裸石页）：沿「台面朝人 → 平放」那个方向离台面朝人至少 away(切工) 度；半平面跟方框取交还是凸的，轮流投影拖着不跳
+  let p = [held.rx + dy * k, held.ry + dx * k];
+  const { f, D, m } = held;
+  for (let i = 0; i < 4; i++) { const u = Math.max(0, m - (p[0] - f[0]) * D[0] - (p[1] - f[1]) * D[1]); p = p.map((v, j) => Math.max(-lim, Math.min(lim, v + u * D[j]))); }
+  [held.s.mesh.rotation.x, held.s.mesh.rotation.y] = p;
+});
+// 亭部图案（星、亮线的网）只在台面朝人、歪十来度以内认得清：这类石头台面朝着相机摆，绕台面转；别的石头 null，台面朝上
+const face = s => { const d = camera.position.clone().sub(s.mesh.position).normalize(); return [Math.atan2(-d.y, d.z), Math.asin(d.x)]; };   // 先绕 z 转、再 y、再 x（Euler XYZ），台面法线落在 d 上
+const COAT = COATED.map(a => a * DEG);   // 镀膜的歪着放（gems.js 的 COATED）
+const TURN = Object.fromEntries(Object.entries(TURNED).map(([k, a]) => [k, a.map(x => x * DEG)]));   // 单给姿势的（gems.js 的 TURNED）
+const aim = s => patterned(s.mesh) ? face(s) : null, rest = s => aim(s) ?? (s.g.cut === 'briolette' ? LIE : s.g.coat ? COAT : TURN[s.key] ?? [0, 0]);   // 平时的姿势：带图案的台面朝人，水滴珠侧躺，别的平放
+stage.addEventListener('pointerup', () => { held = null; });
+stage.addEventListener('pointercancel', () => { held = null; });
+stage.addEventListener('click', e => {
+  if (dragged) { dragged = false; return; }
+  const s = nearest(e);
+  if (s) pick(s.key === selKey ? null : s.key);
+});
+
+// 一页里各颜色的光学数据不一样（石榴石一家），就写成范围
+const span = (gs, f) => {
+  const xs = gs.flatMap(g => [g[f]].flat()).filter(x => x != null);
+  if (!xs.length) return null;
+  const a = Math.min(...xs), b = Math.max(...xs);
+  return a === b ? `${a}` : `${a}–${b}`;
+};
+const data = key => edits[key] ? withOil({ ...GEMS[key], ...GEMS[key].treats?.[edits[key].treatment], ...edits[key] }) : GEMS[key];   // 挑了处理：先换上那几个字段；注油的轻中重跟着裂隙量写
+// 切工：这颗石头能切成哪些（cutsFor），在 stone.js
+
+function show(i) {
+  page = (i + PAGES.length) % PAGES.length;
+  for (const s of stones) { scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); s.tag.remove(); }
+  stones = [];
+  $('#later')?.remove();
+  [...$('#shelf').children].forEach((b, j) => b.classList.toggle('on', j === page));
+  const key = PAGES[page];
+  if (key === 'later') {
+    const rest = Object.keys(SPECIES).filter(k => !live(k));
+    $('#head h1').innerHTML = '还没做样子的<small>不透明的、有机的</small>';
+    $('#head p').textContent = '';
+    $('#todo').textContent = '';
+    $('#light').style.display = 'none';
+    $('#bench').style.display = 'none';
+    const box = el('div');
+    box.id = 'later';
+    box.innerHTML = rest.map(k => `<p><b>${SPECIES[k].cn}</b><span>${Object.values(SPECIES[k].colors).map(v => v.cn).join('、')}</span></p>`).join('');
+    stage.append(box);
+    fit();
+    return;
+  }
+  const sp = SPECIES[key], keys = Object.keys(sp.colors).filter(k => !GEMS[k].todo), gs = keys.map(data);
+  $('#head h1').innerHTML = `${sp.cn}<small>${sp.en}</small>`;
+  const biref = span(gs, 'biref');
+  $('#head p').textContent = [span(gs, 'ior') && `折射率 ${span(gs, 'ior')}${gs.every(g => g.body || g.room === 'clear') ? '（点测）' : ''}`, span(gs, 'disp') && `色散 ${span(gs, 'disp')}`,
+    sp.kind !== 'pearl' && (sp.agg ? '集合体' : biref && biref !== '0' ? `双折射 ${biref}` : '单折射'), `摩氏硬度 ${span(gs, 'hard')}`].filter(Boolean).join(' · ');
+  const todo = Object.values(sp.colors).filter(v => v.todo).map(v => v.cn);
+  $('#todo').textContent = todo.length ? `还没做样子：${todo.join('、')}` : '';
+  $('#light').style.display = gs.some(g => g.change) && !uv ? '' : 'none';
+  // 调色台先摆好，石头的地方才算得准
+  const zoned = keys.filter(k => gs[keys.indexOf(k)].zones);
+  if (!keys.includes(selKey)) selKey = zoned[0] ?? null;
+  bench();
+  // 几列：让石头在画面里最大，一样大就少空位
+  const n = keys.length, aspect = stage.clientWidth / stage.clientHeight, sy = SY * Math.sin(ELEV * Math.PI / 180);
+  const fits = Array.from({ length: n }, (_, j) => { const c = j + 1, r = Math.ceil(n / c); return [Math.min(aspect / (c * SX), 1 / (r * sy)), -(c * r - n), c]; });
+  fits.sort((x, y) => y[0] - x[0] || y[1] - x[1]);
+  cols = fits[0][2];
+  rows = Math.ceil(n / cols);
+  keys.forEach((k, j) => {
+    const g = gs[j], r = Math.floor(j / cols), inRow = Math.min(cols, n - r * cols), m = gemMesh(k, sizeOf(g.cut), envFor(g), g.cut, edits[k]), at = [(j % cols - (inRow - 1) / 2) * SX, ((rows - 1) / 2 - r) * SY];
+    seat(m, g.cut, ...at);
+    const rz = tilt?.[2] != null && k === selKey ? tilt[2] : g.opalBlack ? Math.PI / 2 : j * 2.1 + RZ0;   // 各颗错开 2.1 弧度，整页再转 RZ0
+    m.rotation.z = rz + showRz(m, rz);   // 亭部有图案的先转 showRz，猫眼就近摆斜（见 gems.js）
+    if (tilt && (k === selKey || q.has('pall'))) [m.rotation.x, m.rotation.y] = tilt;   // 第三个数给了就换掉转角（showRz 照加）；带 ?pall 时整页珍珠一起歪
+    if (spinOf(g) === 'roll') m.rotation.set(m.rotation.x, m.rotation.y, RING, 'ZYX');   // 带圈珍珠绕自己的转轴（网格的 x）转：先绕 x，再绕台面转到 RING（Rz·Ry·Rx），沟横着，跟裸石页一样（pearl.js 的 RING）
+    scene.add(m);
+    const tag = el('div', 'tag pick');
+    tag.onclick = e => { e.stopPropagation(); if (dragged) { dragged = false; return; } pick(k === selKey ? null : k); };
+    stage.append(tag);
+    stones.push({ key: k, g, mesh: m, tag, at, z0: rz + showRz(m, rz), ph: 0, spin: spinOf(g) });   // z0：巴洛克珍珠绕这儿来回摆（带圈的也记页上的转角，换成别的样子从这儿摆）
+  });
+  fit();
+  for (const s of stones) { const a = rest(s); s.mesh.rotation.x += a[0]; s.mesh.rotation.y += a[1]; }   // 带图案的台面朝人、水滴珠侧躺（?tilt 从这儿往外歪）
+  if (shot && q.has('spin')) for (const s of stones) s.mesh.rotation[s.spin === 'roll' ? 'x' : 'z'] += q.get('spin') * DEG;   // ?spin=度：截图时每颗照慢转的走法转这么多（带圈的绕自己的转轴；来回摆的给 SWAY 以内）
+  retint();
+  thumbs();
+}
+
+// 相机从前下方 ELEV 度往下看，整盘装进画面，底下留一行字的地方；字摆在每颗石头下沿
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  const W = (Math.max(cols, 3) - 1) * SX + SIZE + 0.6, D = (Math.max(rows, 2) - 1) * SY + SIZE + 0.5;   // 一两颗的页也按三列两行取景
+  const e = ELEV * Math.PI / 180, tv = Math.tan(camera.fov * Math.PI / 360);
+  const dist = Math.max(W / 2 / (tv * camera.aspect), D * Math.sin(e) / 2 / tv) * 1.06;
+  const target = new THREE.Vector3(0, -0.14, 0.05);
+  camera.position.set(0, target.y - Math.cos(e) * dist, target.z + Math.sin(e) * dist);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  for (const s of stones) {
+    const p = new THREE.Vector3(s.at[0], s.at[1] - (SIZE / 2 + 0.06), 0).project(camera);   // 照格子摆字（水滴珠按两头居中挪过，字不跟着挪）
+    s.tag.style.left = `${(p.x + 1) / 2 * w}px`;
+    s.tag.style.top = `${(1 - p.y) / 2 * h}px`;
+    s.tag.style.maxWidth = `${Math.max(80, (new THREE.Vector3(s.at[0] + SX, s.at[1] - (SIZE / 2 + 0.06), 0).project(camera).x - p.x) / 2 * w - 12)}px`;
+  }
+}
+
+function retint() {
+  accum.n = 0;
+  const T = kelvin(lamp);
+  $('#kelvin').textContent = `${Math.round(T / 100) * 100}K ${lampName(T)}`;
+  for (const s of stones) {
+    const k = depthAt(s.g, t);
+    tint(s.mesh, s.g, k, warmth(lamp), uv);
+    if (s.g.mm) grow(s.mesh, s.g.mm / (GEMS[s.key].mm ?? (10 * measure(s.mesh)[0])));   // 拉过大小：光走的路照真的大小变
+    s.fl = s.mesh.material.uniforms.fl?.value.clone();
+    // 灯下这行换成荧光读数；分色的石头没有自己的读数，就把那几块的读数列出来
+    const note = uv ? `${UVN[uv]} ${s.g.uv ? reading(s.g, uv) : [...new Set(zoneLayout(s.g.zones).keys.map(key => reading(GEMS[key], uv)))].join('／')}`
+      : [s.g.synth ? '' : gradeAt(s.g, k), s.g.from, s.g.note].filter(Boolean).join(' · ');   // note：彩光月光石其实是拉长石这类。处理不写在这（这页本来就挤），只在挑选台那一行和裸石页小卡上
+    const size = (s.key === selKey || s.g.mm) && mmText(carats(s.mesh, s.g, s.g.mm));   // 选中的、拉过大小的，小字一行、大小克拉另起一行（不拼成一行在末尾挂「·」）
+    s.tag.innerHTML = nameAt(s.g, k) + (note ? `<i>${note}</i>` : '') + (size ? `<i><span class="sz">${size}</span></i>` : '');   // 大小那段不折开（样式见 .sz）
+    if (s.key === selKey) { sizeRow(s); $('#makecard').href = `card.html?r=${encodeURIComponent(currentRecipe())}`; }
+    s.tag.classList.toggle('on', s.key === selKey);
+  }
+}
+
+// 大小那根线：上下限照这颗石头（封顶的按克拉倒推毫米，克拉跟长的三次方走），旁边写读数
+function sizeRow(s) {
+  const [L0, , c0] = carats(s.mesh, s.g), [lo, top] = MM[s.key] ?? MM[s.g.species] ?? [2, 15], cap = CTMAX[s.key] ?? CTMAX[s.g.species], hi = cap ? Math.min(top, L0 * (cap / c0) ** (1 / 3)) : top;
+  Object.assign($('#mm'), { min: lo, max: hi.toFixed(1), value: s.g.mm ?? L0 });
+  $('#mmlo').textContent = `${lo}`;
+  $('#mmhi').textContent = `${hi.toFixed(1)} 毫米`;
+  $('#ct').textContent = mmText(carats(s.mesh, s.g, s.g.mm));
+}
+const currentRecipe = () => { const s = stones.find(x => x.key === selKey); return s ? format(take(selKey, edits[selKey], t, carats(s.mesh, s.g, s.g.mm)[0])) : ''; };
+$('#take').onclick = () => {
+  sessionStorage.setItem('book', JSON.stringify({ href: location.href, p: PAGES[page], t, lamp, uv, sel: selKey, edits })); location.href = `stone.html?r=${encodeURIComponent(currentRecipe())}`; };
+$('#mm').oninput = e => { edits[selKey] = { ...edits[selKey], mm: +e.target.value }; const s = stones.find(x => x.key === selKey); if (s) s.g = data(selKey); retint(); };
+
+// ---------------- 调色台
+const PAT = { half: '对半', three: '三段', core: '芯皮', stripes: '条纹' };
+const LABS = { half: ['第一段', '第二段'], three: ['第一段', '第二段', '第三段'], core: ['芯', '夹层', '皮'], stripes: ['第一色', '第二色', '第三色'] };
+const RANGE = { half: [-0.85, 0.85], three: [-0.85, 0.85], core: [0.1, 0.95], stripes: [0.15, 1] };
+// 换纹样：颜色尽量留着，不够就从这种石头的颜色里补
+function fresh(type, z, pal) {
+  const n = LABS[type].length, colors = z.colors.slice(0, n);
+  for (const k of pal) if (colors.length < n && !colors.includes(k)) colors.push(k);
+  const base = { type, colors, soft: z.soft ?? 0.15 };
+  return type === 'half' ? { ...base, at: [0] } : type === 'three' ? { ...base, at: [-0.3, 0.3] }
+    : type === 'core' ? { ...base, at: [0.4, 0.55] } : { ...base, width: 0.32, seed: 3 };
+}
+function pick(key) { selKey = key; bench(); fit(); retint(); thumbs(); }
+// 切工照珠宝行分五组；蛋面那组是这颗剩下的（蛋面、圆蛋面、糖塔、葡萄状）。opened：[哪颗, 开着哪组]
+const GROUPS = { 经典: ['brilliant', 'oval', 'cushion', 'pear', 'marquise', 'trillion', 'princess', 'emerald', 'asscher', 'baguette', 'radiant', 'heart', 'heart-step'],
+  花形: ['sakura', 'sakura-shape', 'plum', 'vinca', 'clover', 'star', 'frosted_cherry', 'hex_blossom', 'snowflake'], 古典: ['rose', 'double_rose', 'oldmine', 'old_european', 'mazarin', 'peruzzi'],
+  奇巧: ['checkerboard', 'opposed_bars', 'highpoint', 'point_rays', 'crescent', 'fan', 'briolette'], 蛋面: 'rest' };
+let opened = [];
+const HMAX = 3.2, hazeOf = g => Math.max(0, ...[g.haze ?? 0].flat());
+const hmaxOf = key => GEMS[key].body || GEMS[key].room === 'clear' ? 3 * hazeOf(GEMS[key]) : HMAX;   // 半透明的（写 body 的、进透光那间的）：线拉到头是库里那么浓的三倍，拉到底是玻璃体
+const bodyName = h => h < 0.12 ? '玻璃体' : h < 0.7 ? '冰体' : '奶油体';
+// 改体、改丝：只换数，不用重做石头；小裸石跟着一起换（拖完再画，拖的时候不卡）
+let thumbTimer = 0;
+function setEdit(patch) {
+  edits[selKey] = { ...edits[selKey], ...patch };
+  const s = stones.find(x => x.key === selKey);
+  if (s) {
+    const before = envFor(s.g), cracked = fissOf(s.g) > 0, made = !!s.g.synth;
+    s.g = data(selKey);
+    if (envFor(s.g) !== before || (fissOf(s.g) > 0) !== cracked || !!s.g.synth !== made) rebuild(s);   // 裂隙从 0 拉起、拉回 0，挑上、拿掉焰熔法合成：那段着色器要编进去、拿掉
+  }
+  retint();
+  clearTimeout(thumbTimer);
+  thumbTimer = setTimeout(thumbs, 150);
+}
+const opBox = $('#opalrows');
+opBox.innerHTML = opalControls.map(([k, name, unit, min, max, step, lo, hi]) =>
+  `<label class="brow"><span class="lab">${name}</span><span class="ctl"><span class="dim">${lo}</span><input id="op-${k}" type="range" min="${min}" max="${max}" step="${step}"><span class="dim">${hi}</span><b id="op-${k}-val"></b></span></label>`
+).join('') + '<div class="brow"><span class="lab"></span><button id="op-next">换一颗</button></div>';
+$('#op-next').onclick = () => setEdit({ seed: newSeed(edits[selKey].seed) });
+function bench() {
+  // 不透明的（库里写 opaque：绿松石、煤精）拉体没有意义，不给这根线
+  const box = $('#bench'), g = selKey && data(selKey), cuts = g ? cutsFor(g) : [], bodyOK = g && g.cut !== 'pearl' && !g.opaque;
+  box.style.display = g ? 'block' : 'none';   // 每颗都有大小那一行
+  if (!g) return;
+  // 体：玻璃体（几乎不散）→ 冰体 → 奶油体，线上走的是每厘米散开几成；丝：几成的格里长着针，满丝是这种石头现实里丝最密的样子
+  // 面板说明字：因为石头本身的道理不给的，行留着，把控件换成一句说明
+  opBox.hidden = !g.opalBlack;
+  if (g.opalBlack) {
+    for (const [k, , unit] of opalControls) {
+      const input = $('#op-' + k), val = $('#op-' + k + '-val');
+      input.value = g[k];
+      val.textContent = unit + input.value;
+      input.oninput = () => { val.textContent = unit + input.value; setEdit({ [k]: +input.value }); };
+    }
+  }
+  const nat = GEMS[selKey];
+  const rowWhy = (id, ok, msg) => {
+    const r = $(id), w = r.querySelector('.why');
+    r.style.display = ok || msg ? '' : 'none';
+    r.querySelector('.ctl').style.display = ok ? '' : 'none';
+    w.textContent = ok ? '' : msg; w.style.display = !ok && msg ? '' : 'none';
+  };
+  rowWhy('#bodyrow', bodyOK, g.opaque && g.cut !== 'pearl' ? '不透光，体没得调。' : '');
+  if (bodyOK) {
+    $('#body').value = (hazeOf(g) / hmaxOf(selKey)) ** (1 / 2.5);
+    $('#bodyname').textContent = bodyName(hazeOf(g));
+    $('#body').oninput = e => { const h = hmaxOf(selKey) * (+e.target.value) ** 2.5; setEdit({ haze: h, autoHaze: false }); $('#bodyname').textContent = bodyName(h); };
+  }
+  const fluid = !!g.silk?.fluid, tube = !!g.silk?.tube, silkOK = !!(g.silk || g.rutile || g.phantom) && !g.synth;
+  $('#silklab').textContent = fluid ? '包体' : tube ? '管' : '丝';
+  $('#silklo').textContent = fluid ? '净' : tube ? '无管' : '无丝';
+  $('#silkhi').textContent = fluid ? '满' : tube ? '满管' : '满丝';
+  rowWhy('#silkrow', silkOK, g.synth && (nat.silk || nat.rutile || nat.phantom) ? '炉子里长的，没有天然的丝。' : '');   // 合成的没有丝（裂隙那行 fissOK 也不给）
+  if (silkOK) {
+    if (g.silk) {
+      $('#silk').value = g.silk.fill / g.silk.max;
+      $('#silk').oninput = e => setEdit({ silk: { ...data(selKey).silk, fill: +e.target.value * g.silk.max, auto: false } });
+    } else if (g.rutile) {   // 发晶：这根线管针的多少，最左是干净的白水晶
+      $('#silk').value = g.rutile.n / g.rutile.max;
+      $('#silk').oninput = e => setEdit({ rutile: { ...data(selKey).rutile, n: Math.round(+e.target.value * g.rutile.max) } });
+    } else if (g.phantom) {   // 幽灵：这根线管影子几层、多浓，最左是干净的白水晶
+      $('#silk').value = g.phantom.n / g.phantom.max;
+      $('#silk').oninput = e => setEdit({ phantom: { ...data(selKey).phantom, n: +e.target.value * g.phantom.max } });
+    }
+  }
+  // 游彩、晕彩：带片的几颗（月光石那页叫游彩，拉长石那页叫晕彩）。线上是片反光是库里那么强的几倍，拉到头是 GLOW 倍；只换数，不用重做石头
+  $('#sheenrow').style.display = sheenOK(g) ? '' : 'none';
+  if (sheenOK(g)) {
+    $('#sheenlab').textContent = sheenWord(g);
+    $('#sheen').value = g.sheen / GEMS[selKey].sheen / GLOW;
+    $('#sheen').oninput = e => setEdit({ sheen: +e.target.value * GLOW * GEMS[selKey].sheen });
+  }
+  // 裂隙：透明的刻面石才有；线上是这颗现在的量（铅玻璃充填的红宝石不低于它的下限）
+  const fOK = fissOK(g, g.cut);
+  rowWhy('#fissrow', fOK, g.synth && fissOK(nat, g.cut) ? '炉子里长的，没有天然的裂隙。' : '');
+  if (fOK) {
+    $('#fiss').value = fissOf(g);
+    $('#fiss').oninput = e => setEdit({ fiss: Math.max(+e.target.value, g.fissMin ?? 0) });
+  }
+  const pr = renderer.getPixelRatio(), opts = (row, box, list, cur, set) => { $(row).style.display = list.length ? '' : 'none';
+    $(box).replaceChildren(...list.map(([v, name]) => { const b = el('button', v === cur ? 'on' : '', name); b.onclick = () => set(v); return b; })); };
+  // 切工分组摊开，一次一组：这颗切不了的组不出，只有一组就不写组名；换了一颗，开它现在这个切工所在的那组
+  const groups = Object.entries(GROUPS).map(([n, l]) => [n, l === 'rest' ? cuts.filter(c => !Object.values(GROUPS).flat().includes(c)) : l.filter(c => cuts.includes(c))]).filter(([, l]) => l.length);
+  if (opened[0] !== selKey || !groups.some(([n]) => n === opened[1])) opened = [selKey, (groups.find(([, l]) => l.includes(g.cut)) ?? groups[0])?.[0]];
+  opts('#grouprow', '#cutgroups', cuts.length > 1 && groups.length > 1 ? groups.map(([n]) => [n, n]) : [], opened[1], v => { opened[1] = v; bench(); thumbs(); });
+  const cWhy = whyNot(g);
+  $('#traylab').textContent = groups.length > 1 ? '' : '切工';
+  $('#cutrow').style.display = cuts.length > 1 || cWhy ? '' : 'none';
+  $('#shapes').style.display = cuts.length > 1 ? '' : 'none';
+  $('#cutwhy').textContent = cWhy;
+  $('#cutwhy').style.display = cWhy ? '' : 'none';
+  $('#shapes').replaceChildren(...(groups.find(([n]) => n === opened[1])?.[1] ?? []).map(cut => {
+    const c = el('canvas', cut === g.cut ? 'on' : '');
+    c.width = c.height = Math.round(34 * pr);
+    c.title = CUTN[cut];
+    c.dataset.key = selKey;
+    c.dataset.cut = cut;
+    c.onclick = () => {
+      // 透明的石头改切蛋面：体落到冰体（切蛋面的料现实里多半半透），换回刻面再还原；自己拉过体就不动
+      const e = { ...edits[selKey], cut }, cab = /cabochon|sugarloaf/.test(cut);
+      if (cab && e.haze == null && hazeOf(GEMS[selKey]) < 0.3 && !GEMS[selKey].phantom && !GEMS[selKey].rutile) Object.assign(e, { haze: 0.45, autoHaze: true });   // 幽灵水晶、发晶不算：身子要全透，才看得见里面的山、透过圆顶看得清金针
+      if (!cab && e.autoHaze) { delete e.haze; delete e.autoHaze; }
+      if (cab && !e.silk && GEMS[selKey].silk?.cab != null) e.silk = { ...GEMS[selKey].silk, fill: GEMS[selKey].silk.cab, auto: true };   // 锂辉石：刻面料多半眼净，切蛋面的是满是管子的猫眼料
+      if (!cab && e.silk?.auto) delete e.silk;
+      edits[selKey] = e;
+      const s = stones.find(x => x.key === selKey);
+      if (s) { s.g = data(selKey); rebuild(s); }
+      bench(); fit(); retint(); thumbs();
+    };
+    return c;
+  }));
+  // 亭部（梅花形磨星……）换几何，原地重做；处理只换数（多色性、标注），跟着重新上色
+  opts('#patrow', '#pats', PATS[g.cut] ? [['', '无'], ...Object.entries(PATS[g.cut])] : [], g.pattern ?? '', v => {
+    edits[selKey] = { ...edits[selKey], pattern: v };
+    const s = stones.find(x => x.key === selKey);
+    if (s) { s.g = data(selKey); rebuild(s); }
+    bench(); retint(); thumbs(); });
+  const tk = Object.keys(g.treats ?? {}), tWhy = !tk.length && SPECIES[g.species].treats && g.silk ? '星光靠里面的丝，一烧丝就化了，这种不烧。' : '';
+  opts('#treatrow', '#treats', tk.map(v => [v, v]), g.treatment ?? tk[0], v => { setEdit({ treatment: v }); bench(); });
+  $('#treatrow').style.display = tk.length || tWhy ? '' : 'none';
+  $('#treats').style.display = tk.length ? '' : 'none';
+  $('#treatwhy').textContent = tWhy;
+  $('#treatwhy').style.display = tWhy ? '' : 'none';
+  // 珍珠的形状（pearl.js）：这种珍珠现实里有的几样；巴洛克再挑样子，「换一颗」换个种子长一颗新的
+  const shp = g.shape ?? 'round', tpls = tplsFor(selKey), setShape = p => { edits[selKey] = { ...edits[selKey], ...p }; const s = stones.find(x => x.key === selKey); if (s) { s.g = data(selKey); rebuild(s); } bench(); retint(); };
+  opts('#pshaperow', '#pshapes', shapesFor(selKey).map(v => [v, SHAPEN[v]]), shp, v => setShape({ shape: v, tpl: v === 'baroque' ? g.tpl ?? tpls[0] : undefined }));
+  opts('#ptplrow', '#ptpls', shp === 'baroque' ? tpls.map(v => [v, TPLN[v]]) : [], g.tpl ?? tpls[0], v => setShape({ tpl: v }));
+  if (shp === 'semi-baroque') $('#ptplrow').style.display = '';   // 半巴洛克没有样子可挑，只留「换一颗」
+  $('#ptplrow .lab').textContent = shp === 'baroque' ? '样子' : '';
+  $('#reseed').onclick = () => setShape({ seed: ((shapeOf(g)?.seed ?? 1) + Math.floor(Math.random() * 9998)) % 9999 + 1 });   // 1–9999，跟现在这颗一定不一样
+  $('#zbench').style.display = g.zones ? '' : 'none';
+  if (!g.zones) return;
+  const z = g.zones, zn = SPECIES[g.species].zoning, pal = zn.palette, cur = () => data(selKey).zones;
+  $('#pat').replaceChildren(...zn.types.map(ty => {
+    const b = el('button', ty === z.type ? 'on' : '', PAT[ty]);
+    b.onclick = () => setZones(fresh(ty, cur(), pal));
+    return b;
+  }));
+  $('#zrows').replaceChildren(...LABS[z.type].map((lab, row) => {
+    const tray = el('span', 'tray');
+    for (const key of pal) {
+      const c = el('canvas', z.colors[row] === key ? 'on' : '');
+      c.width = c.height = Math.round(34 * pr);
+      c.title = GEMS[key].cn;
+      c.dataset.key = key;
+      c.onclick = () => { const colors = [...cur().colors]; colors[row] = key; setZones({ ...cur(), colors }); };
+      tray.append(c);
+    }
+    const r = el('div', 'brow');
+    r.append(el('span', 'lab', lab), tray);
+    return r;
+  }));
+  $('#cutlab').textContent = z.type === 'stripes' ? '疏密' : '分界';
+  const [lo, hi] = RANGE[z.type];
+  $('#cuts').replaceChildren(...(z.type === 'stripes' ? [z.width] : z.at).map((v, i) => {
+    const inp = el('input');
+    Object.assign(inp, { type: 'range', min: lo, max: hi, step: 0.005, value: v });
+    inp.oninput = () => {
+      const now = cur();
+      if (now.type === 'stripes') return setZones({ ...now, width: +inp.value }, false);
+      const at = [...now.at];
+      at[i] = +inp.value;
+      if (at.length > 1) { if (i === 0) at[0] = Math.min(at[0], at[1] - 0.04); else at[1] = Math.max(at[1], at[0] + 0.04); }
+      inp.value = at[i];
+      setZones({ ...now, at }, false);
+    };
+    return inp;
+  }));
+  $('#soft').value = z.soft ?? 0;
+  $('#soft').oninput = e => setZones({ ...cur(), soft: +e.target.value }, false);
+}
+// 改了分色：芯皮和条带用的是两套着色器，换过去要重做这颗；别的只改颜色和分界
+function setZones(z, redraw = true) {
+  const before = data(selKey).zones;
+  edits[selKey] = { ...edits[selKey], zones: z };
+  const s = stones.find(x => x.key === selKey);
+  if (s) {
+    s.g = data(selKey);
+    if ((z.type === 'core') !== (before.type === 'core')) rebuild(s);
+  }
+  if (redraw) { bench(); fit(); thumbs(); }   // 纹样换了，行数会变，画面跟着让
+  retint();
+}
+// 换切工、换芯皮和条带（两套着色器）：这颗在原地重做
+function rebuild(s) {
+  const m = gemMesh(s.key, sizeOf(s.g.cut), envFor(s.g), s.g.cut, edits[s.key]);
+  seat(m, s.g.cut, ...s.at);
+  m.rotation.copy(s.mesh.rotation);
+  const spin = spinOf(s.g);   // 换珍珠形状换了转法：从这颗默认那一帧的转角接着转（带圈的转轴在 RING，来回摆的中心在页上这颗的转角）
+  if (spin !== s.spin) { if (spin === 'roll' || s.spin === 'roll') m.rotation.set(0, 0, spin === 'roll' ? RING : s.z0, spin === 'roll' ? 'ZYX' : 'XYZ'); else if (spin === 'sway') m.rotation.z = s.z0; Object.assign(s, { spin, ph: 0 }); }
+  scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose();
+  scene.add(m);
+  s.mesh = m;
+}
+// 小裸石：用同一个渲染器在画布左下角画一颗，马上拷进小画布（下一帧整幅重画，看不见这一笔）
+const tScene = new THREE.Scene();
+tScene.background = new THREE.Color(...WORLD);
+const tCam = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+tCam.up.set(0, 0, 1);
+tCam.position.set(0, -0.78, 1.36);
+tCam.lookAt(0, 0, 0.04);
+const tMesh = {}, tFace = Math.atan2(-tCam.position.y, tCam.position.z);   // 小图相机离台面法线多少度
+// 照模型建的和长春花形：照裸石页的静止姿势画（gems.js 的 POSE、LEAN，相对小图的相机）：刻面石朝主灯歪 7°，无台面放射斜 32°，水滴珠尖朝上挂着。
+//   台面正对着时好几颗把镜头那块暗映成一圈环、一个暗心；别的十九种照旧平放
+const poseOf = cut => POSE[cut] ?? ((MODELED[cut] || cut === 'vinca') && LEAN);
+function thumbs() {
+  const cs = [...document.querySelectorAll('.tray canvas')];
+  if (!cs.length || !selKey) return;
+  accum.n = 0;
+  const k = depthAt(data(selKey), t), H = renderer.domElement.height, pr = renderer.getPixelRatio();
+  renderer.setScissorTest(true);
+  for (const c of cs) {
+    const key = c.dataset.key, cut = c.dataset.cut, m = cut ? gemMesh(key, sizeOf(cut), thumbCab(data(key), cut) ?? thumbFacet(data(key), cut), cut, edits[key]) : (tMesh[key] ??= gemMesh(key, SIZE, thumbFacet(GEMS[key], GEMS[key].cut)));
+    m.rotation.z = 0.5;
+    const pose = cut && poseOf(cut);
+    if (pose) {
+      m.rotation.set(tFace + pose[0] * DEG, pose[1] * DEG, 0.5 + showRz(m));
+      m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;   // 水滴珠按两头居中
+      m.position.set(0, 0, 0).addScaledVector(new THREE.Vector3(0, 0, 1).applyEuler(m.rotation), -(b.min.z + b.max.z) / 2 * (cut === 'briolette'));
+    }
+    tint(m, cut ? data(key) : GEMS[key], k);
+    tScene.add(m);
+    const s = c.width / pr;
+    renderer.setViewport(0, 0, s, s);
+    renderer.setScissor(0, 0, s, s);
+    renderer.render(tScene, tCam);
+    c.getContext('2d').drawImage(renderer.domElement, 0, H - c.height, c.width, c.height, 0, 0, c.width, c.height);
+    tScene.remove(m);
+    if (cut) { m.geometry.dispose(); m.material.dispose(); }
+  }
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight);
+}
+
+await setUV(uv);
+show(page);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let visible = shot;
+if (!shot) new IntersectionObserver(([entry]) => {
+  visible = entry.intersectionRatio > 0;
+  if (visible) accum.n = 0;
+}, { threshold: 0.00001 }).observe(stage);
+let frames = 0;
+// 自适应分辨率（dpr.js）：石头一直在转，跟不上屏幕就降像素比；截图不转，一直是满的
+const PR = renderer.getPixelRatio(), scaler = new Scaler();
+let lastT = null;
+renderer.setAnimationLoop(now => {
+  if (document.hidden || !visible) { lastT = null; return; }
+  const ms = now - (lastT ?? now), dt = Math.min(ms / 1000, 0.05);
+  lastT = now;
+  const spin = !shot && !calm.matches, moving = spin || !!held;
+  const pr = scaler.tick(ms, moving) * PR;
+  if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); fit(); }
+  let changed = moving;
+  if (!shot) for (const s of stones) {
+    if (held?.s === s) continue;   // 捏在手里的那颗不转
+    if (spin) {
+      if (s.spin === 'sway') s.mesh.rotation.z = s.z0 + SWAY * Math.sin(s.ph += dt * 0.35 / SWAY);   // 巴洛克珍珠：带圈的绕自己的转轴，别的在默认那一帧左右来回摆（pearl.js 的 spinOf）
+      else s.mesh.rotation[s.spin === 'roll' ? 'x' : 'z'] += dt * 0.35;
+    }
+    const back = Math.exp(-dt / 0.35), [ax, ay] = rest(s);   // 松手以后慢慢放平（带图案的收回台面朝人；换上、换掉图案也这样转过去）：指数地收，不过冲
+    if (Math.abs(s.mesh.rotation.y - ay) > 1e-6 || (s.spin !== 'roll' && Math.abs(s.mesh.rotation.x - ax) > 1e-6)) changed = true;
+    if (s.spin !== 'roll') s.mesh.rotation.x = ax + (s.mesh.rotation.x - ax) * back;   // 带圈的 x 是转的那根，不收
+    s.mesh.rotation.y = ay + (s.mesh.rotation.y - ay) * back;
+  }
+  for (const s of stones) {   // 磷光：灯关了，石头自己慢慢暗下去
+    if (!after[s.key] || !s.fl) continue;
+    changed = true;
+    const a = Math.exp(-(performance.now() - after[s.key]) / 1000 / AFTER);
+    if (a < 0.005) { delete after[s.key]; s.mesh.material.uniforms.fl.value.copy(s.fl); continue; }
+    s.mesh.material.uniforms.fl.value.copy(s.fl).add(new THREE.Vector3(...glow(s.g.phos)).multiplyScalar(a));
+  }
+  const t0 = performance.now();
+  if (changed || perf || frames < 3) accum.n = 0;   // 石头在转（平时）、量帧时间、头三帧热身：不错开、不累积
+  accum.step(composer, camera, AA);
+  if (perf) { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); perf.push(performance.now() - t0); }   // ?perf：每帧画完读回一个像素（等显卡真做完；finish 在 Metal 上不等），记几毫秒；头一帧含编译着色器
+  if (perf?.length === 24) {   // 再换一份新编的材质（多一个没用的 define，程序缓存里没有）画一帧：比中位多的就是编这颗石头的着色器
+    const s = stones.find(x => x.key === selKey) ?? stones[0], m = s.mesh.material.clone();
+    m.defines = { ...m.defines, PERFX: perf.length + Math.random() };
+    s.mesh.material = m;
+  }
+  if (perf?.length === 25) { const mid = perf.slice(1, 24).sort((x, y) => x - y)[11];
+    console.log('perf 每帧中位', mid.toFixed(2), '毫秒；编一颗的着色器', Math.round(perf[24] - mid), '毫秒（', (stones.find(x => x.key === selKey) ?? stones[0]).key, '）'); }
+  const done = !shot || perf || accum.n >= AA;   // 截图要等攒够
+  if (++frames >= (perf ? 25 : 2) && done && !document.title.includes('ready')) document.title = '宝石册 · ready';
+  if (shot && frames >= (perf ? 25 : 3) && done) renderer.setAnimationLoop(null);
+});
+</script>

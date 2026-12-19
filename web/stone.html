@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>裸石 · 宝石花工坊</title>
+<meta name="description" content="放大看一颗定制好的裸石：拖着倾斜，参数小卡写着品级、尺寸、克拉和处理，复制一行配方，存透明底 PNG 或 GLB 模型。">
+<meta property="og:title" content="裸石 · 宝石花工坊">
+<meta property="og:description" content="放大看一颗定制好的裸石：拖着倾斜，参数小卡写着品级、尺寸、克拉和处理，复制一行配方，存透明底 PNG 或 GLB 模型。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010204">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/serif.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #010204; color: #d9d5cc; overflow: hidden;
+    font: 13px/1.45 "Baskerville", "Iowan Old Style", "Palatino", "Georgia", "Songti SC", "Gem Serif", serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; overflow-y: auto; }   /* 矮窗口（手机横过来）小卡比屏高：滚着看 */
+  button { all: unset; cursor: pointer; }
+  gem-stone { flex: 1; min-width: 0; height: auto; }
+  #back { position: fixed; left: 16px; top: 12px; padding-bottom: 3px; opacity: .6; }
+  #card { flex: none; width: 236px; align-self: safe center; margin-right: 36px; }   /* safe：比屏高时从顶上排起，不裁掉标题 */
+  #card h1 { margin: 0 0 10px; font-size: 17px; font-weight: 500; letter-spacing: .04em; }
+  #card h1 small { margin-left: 8px; font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .5; }
+  #card p { margin: 0 0 3px; }
+  #card small, .dim { font-size: 12px; opacity: .5; }
+  #card p.dim { margin-top: 12px; }
+  #btns { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 22px; }
+  #btns button, #btns a { padding-bottom: 3px; border-bottom: 1px solid #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; text-decoration: none; }
+  #still { display: none; }
+  @media (max-aspect-ratio: 4/5) {   /* 竖着的手机：石头在上、小卡在下，石头不被小卡挤成一条 */
+    body { flex-direction: column; }
+    gem-stone { flex: none; width: 100%; height: min(100vw, 62vh); }
+    #card { width: auto; align-self: stretch; margin: 0 24px 24px; }
+  }
+  body.png { background: #333; }
+  .png gem-stone, .png #card, .png #back { display: none; }
+  .png #still { display: block; }
+  @media (pointer: coarse) { gem-stone { touch-action: pan-y; } }
+</style>
+<gem-stone></gem-stone>
+<button id="back">回去</button>
+<aside id="card"></aside>
+<img id="still" alt="">
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 裸石页：一颗石头放大（<gem-stone>，见 gem-stone.js：棚、姿势、慢转、拖动和边、回弹都在那），旁边一张小卡：
+// 名字品级、切工、多大、处理（AGTA 代码）、光学数和产地；「复制配方」复制那一行，「存图」存一张透明底、1024 见方的图，石头占八成。
+// ?r=一行配方（loose.js） ?shot（截图：不转，画好标 ready） ?rz=再转多少 ?tilt=rx,ry（度） ?png（截图时把要存的那张图摆到深灰底上）
+// ?rt 自检（carat.js 的大小、切工处理，loose.js 的配方往返）：结果进控制台和标题，标题带 ready 截图那边就收；只跑自检，石头不搭
+import { Color } from 'three';
+import { CUTN, PATS, depthAt, nameAt, gradeAt } from './gems.js';
+import { WORLD } from './studio.js';
+import { carats, sizeCheck, cutCheck } from './carat.js';
+import { toEdits, treatCard, looseCheck } from './loose.js';
+import { SHAPEN, TPLN } from './pearl.js';
+
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search), stone = $('gem-stone');
+if (q.has('rt')) {
+  const sums = [];
+  for (const [name, r] of [['大小自检', sizeCheck()], ['切工处理自检', cutCheck()], ['配方往返自检', looseCheck()]]) {
+    for (const x of r.rows) console.log(`${x.bad ? '没过' : '过了'}：${x.line}${x.bad ? '｜' + x.bad : ''}｜${x.note}`);
+    for (const x of r.notes ?? []) console.log(`算一个：${x}`);
+    sums.push(`${name} ${r.pass}/${r.total}`);
+  }
+  document.title = `${sums.join(' ')} · ready`;
+  await new Promise(() => {});
+}
+stone.setAttribute('background', '#' + new Color(...WORLD).getHexString());   // 棚外的底：不透明，跟改用元素前一样
+if (q.has('shot')) stone.setAttribute('still', '');
+for (const [k, a] of [['tilt', 'tilt'], ['rz', 'turn']]) if (q.has(k)) stone.setAttribute(a, q.get(k));
+stone.setAttribute('recipe', q.get('r') ?? '');
+await import('./gem-stone.js');   // 属性先摆好再定义元素：接上就是这一颗，不先搭一颗默认的
+await new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+const { gem: g, parsed: s, line, mesh } = stone, e = toEdits(s), k = depthAt(g, s.t);
+
+// 小卡
+const [L, W, ct] = carats(mesh, g, s.mm), name = (g.synth ? '合成' : '') + nameAt(g, k), grade = g.synth ? '' : gradeAt(g, k), pat = PATS[g.cut]?.[g.pattern];
+const [treat, code] = treatCard(g);   // 处理那行的字和 AGTA 代码（loose.js）
+const span = v => [v].flat().join('–'), biref = +[g.biref ?? 0].flat().at(-1);
+const optics = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${span(g.disp)}`, g.kind !== 'pearl' && (g.agg ? '集合体' : biref ? `双折射 ${span(g.biref)}` : '单折射'),
+  g.hard != null && `硬度 ${span(g.hard)}`, g.sg && `比重 ${g.sg}`, g.from && `产地 ${g.from}`].filter(Boolean).join(' · ');
+$('#card').innerHTML = [`<h1>${name}${grade ? `<small>${grade}</small>` : ''}</h1>`,
+  CUTN[g.cut] && `<p>${CUTN[g.cut]}${pat ? ` · 亭部${pat}` : ''}</p>`,
+  SHAPEN[s.shape] && `<p>${[SHAPEN[s.shape], TPLN[s.tpl]].filter(Boolean).join(' · ')}</p>`,   // 珍珠的形状（正圆不写）
+  `<p>${W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`} 毫米 · ${ct.toFixed(2)} 克拉</p>`,
+  treat && `<p>${treat}${code ? ` <small>${code}</small>` : ''}</p>`,
+  `<p class="dim">${optics}</p>`,
+  `<div id="btns"><button id="copy">复制配方</button><button id="save">存图</button><button id="glb">存模型</button><a id="makecard" href="card.html?r=${encodeURIComponent(line)}">做纪念卡</a></div>`].filter(Boolean).join('');
+
+for (const [label, words] of [['未用切工', s.unusedCuts], ['认不出', s.skipped]]) {
+  if (!words.length) continue;
+  const note = document.createElement('p');
+  note.className = 'dim';
+  note.textContent = label + '：' + words.join('、');
+  $('#btns').before(note);
+}
+
+$('#copy').onclick = () => navigator.clipboard.writeText(line).then(() => '已复制', () => '没复制上').then(t => { $('#copy').textContent = t; setTimeout(() => { $('#copy').textContent = '复制配方'; }, 1500); });
+$('#save').onclick = async () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await stone.toBlob());
+  a.download = `${name}-${CUTN[g.cut] ?? '珍珠'}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#glb').onclick = async () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await stone.toGLB());
+  a.download = `${name}-${CUTN[g.cut] ?? '珍珠'}-${L.toFixed(2)}mm.glb`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+// 回去：从宝石册来的回到它原来的样子（宝石册自己存在 sessionStorage 里）；直接打开的，回宝石册这一种那页、选中这一颗
+$('#back').onclick = () => {
+  const b = JSON.parse(sessionStorage.getItem('book') ?? 'null');
+  if (b?.sel !== s.key) sessionStorage.setItem('book', JSON.stringify({ p: g.species, t: s.t, sel: s.key, edits: { [s.key]: s.mm == null ? e : { ...e, mm: s.mm } } }));
+  location.href = b?.sel === s.key && b.href ? b.href : 'book.html';
+};
+
+if (q.has('shot') && q.has('png')) {
+  $('#still').src = URL.createObjectURL(await stone.toBlob());
+  await $('#still').decode();
+  document.body.classList.add('png');
+}
+if (q.has('shot') && q.has('glbrt')) {   // 截图自检：存模型那份 glb 读回来（头、JSON 块），配方、点数、外框跟这颗对得上
+  const b = new DataView(await (await stone.toGLB()).arrayBuffer()), n = b.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b.buffer, 20, n)));
+  const a = j.accessors[j.meshes[0].primitives[0].attributes.POSITION], x = j.nodes[0].extras ?? {};
+  console.log(`glb 读回来：${b.getUint32(0, true) === 0x46546C67 ? 'glTF' : '不是 glTF'}；配方${x.recipe === line ? '一样' : `不一样：${x.recipe}`}；点 ${a.count}（网格 ${mesh.geometry.attributes.position.count}）；外框 ${a.max.map((v, i) => ((v - a.min[i]) * 1000).toFixed(2)).join('×')} 毫米；记的长宽高 ${x.mm?.join('×')}`);
+}
+document.title = '裸石 · ready';
+</script>

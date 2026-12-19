@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展示图 · 宝石花工坊</title>
+<meta name="description" content="一颗石头的展示图：没有界面，石头占满画面，可换火彩、暗场、紫外灯和灯色，照真实光学渲染。">
+<meta property="og:title" content="展示图 · 宝石花工坊">
+<meta property="og:description" content="一颗石头的展示图：没有界面，石头占满画面，可换火彩、暗场、紫外灯和灯色，照真实光学渲染。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/show.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010204">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  gem-stone { width: 100vw; height: 100vh; }
+</style>
+<gem-stone></gem-stone>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 展示图：一颗石头，没有界面，占画面短边约八成。渲染就是裸石页那颗 <gem-stone>（gem-stone.js），这页只把网址上的参数摆成它的属性。
+// ?r=一行配方（loose.js） ?tilt=rx,ry（度） ?rz=再转多少 ?room=fire|darkfield（火彩、暗场，studio.js 的 DARKB） ?uv=lw|sw（紫外灯）
+// ?K=灯的色温（开尔文，白炽灯 2856；不写是日光） ?fill=石头占画面短边几成（默认 0.78） ?shot（不转，画好标 ready）
+import { Color } from 'three';
+import { WORLD } from './studio.js';
+
+const q = new URLSearchParams(location.search), stone = document.querySelector('gem-stone');
+stone.setAttribute('background', '#' + new Color(...WORLD).getHexString());
+stone.setAttribute('fill', q.get('fill') ?? '0.78');
+if (q.has('shot')) stone.setAttribute('still', '');
+for (const [k, a] of [['tilt', 'tilt'], ['rz', 'turn'], ['room', 'room']]) if (q.has(k)) stone.setAttribute(a, q.get(k));
+if (['lw', 'sw'].includes(q.get('uv'))) stone.setAttribute('uv', q.get('uv'));
+if (q.has('K')) stone.setAttribute('light', (1e6 / q.get('K') - 1e6 / 6500) / (1e6 / 1900 - 1e6 / 6500));   // 跟宝石册那根灯的线一样折：6500K 是 0，1900K 烛光是 1
+stone.setAttribute('recipe', q.get('r') ?? '');
+await import('./gem-stone.js');
+await new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+document.title = '展示 · ready';
+</script>

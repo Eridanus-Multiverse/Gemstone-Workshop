@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="gold-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7EFD8"/>
+      <stop offset="52%" stop-color="#E5D4A6"/>
+      <stop offset="100%" stop-color="#C9B27D"/>
+    </linearGradient>
+  </defs>
+  <path d="M 18.4 16.6 C 15.2 12.2, 11.8 6.8, 15.4 3.8 C 18.2 2.0, 21.8 2.0, 24.6 3.8 C 28.2 6.8, 24.8 12.2, 21.6 16.6" stroke="url(#gold-v)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 22.74 17.43 C 25.93 13.02, 30.02 8.12, 33.99 10.62 C 36.56 12.73, 37.68 16.15, 36.83 19.37 C 35.09 23.72, 28.9 22.15, 23.73 20.47" stroke="url(#gold-v)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 23.29 21.81 C 28.47 23.49, 34.39 25.86, 33.24 30.4 C 32.04 33.5, 29.12 35.62, 25.8 35.81 C 21.12 35.5, 20.7 29.13, 20.7 23.69" stroke="url(#gold-v)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 19.3 23.69 C 19.3 29.13, 18.88 35.5, 14.2 35.81 C 10.88 35.62, 7.96 33.5, 6.76 30.4 C 5.61 25.86, 11.53 23.49, 16.71 21.81" stroke="url(#gold-v)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 16.27 20.47 C 11.1 22.15, 4.91 23.72, 3.17 19.37 C 2.32 16.15, 3.44 12.73, 6.01 10.62 C 9.98 8.12, 14.07 13.02, 17.26 17.43" stroke="url(#gold-v)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <line x1="20.0" y1="14.4" x2="20.0" y2="10.2" stroke="url(#gold-v)" stroke-width="0.95" stroke-linecap="round" opacity="0.72"/>
+  <line x1="25.33" y1="18.27" x2="29.32" y2="16.97" stroke="url(#gold-v)" stroke-width="0.95" stroke-linecap="round" opacity="0.72"/>
+  <line x1="23.29" y1="24.53" x2="25.76" y2="27.93" stroke="url(#gold-v)" stroke-width="0.95" stroke-linecap="round" opacity="0.72"/>
+  <line x1="16.71" y1="24.53" x2="14.24" y2="27.93" stroke="url(#gold-v)" stroke-width="0.95" stroke-linecap="round" opacity="0.72"/>
+  <line x1="14.67" y1="18.27" x2="10.68" y2="16.97" stroke="url(#gold-v)" stroke-width="0.95" stroke-linecap="round" opacity="0.72"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 24" fill="none">
+  <defs>
+    <linearGradient id="gold-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7EFD8"/>
+      <stop offset="52%" stop-color="#E5D4A6"/>
+      <stop offset="100%" stop-color="#C9B27D"/>
+    </linearGradient>
+    <linearGradient id="gold-l" gradientUnits="userSpaceOnUse" x1="4" y1="12" x2="80" y2="12">
+      <stop offset="0%" stop-color="#C9B27D" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#C9B27D" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#E5D4A6" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="gold-r" gradientUnits="userSpaceOnUse" x1="120" y1="12" x2="196" y2="12">
+      <stop offset="0%" stop-color="#E5D4A6" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#C9B27D" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#C9B27D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <line x1="4" y1="12" x2="80" y2="12" stroke="url(#gold-l)" stroke-width="1.15"/>
+  <line x1="120" y1="12" x2="196" y2="12" stroke="url(#gold-r)" stroke-width="1.15"/>
+  <polygon points="94,5 106,5 112,10.5 100,20.5 88,10.5" stroke="url(#gold-v)" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+  <line x1="88" y1="10.5" x2="112" y2="10.5" stroke="url(#gold-v)" stroke-width="1.05"/>
+  <polyline points="94,5 96.5,10.5 100,20.5" stroke="url(#gold-v)" stroke-width="0.95" stroke-linejoin="round" fill="none" opacity="0.82"/>
+  <polyline points="106,5 103.5,10.5 100,20.5" stroke="url(#gold-v)" stroke-width="0.95" stroke-linejoin="round" fill="none" opacity="0.82"/>
+</svg>

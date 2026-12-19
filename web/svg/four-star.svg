@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
+  <defs>
+    <linearGradient id="gold-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7EFD8"/>
+      <stop offset="52%" stop-color="#E5D4A6"/>
+      <stop offset="100%" stop-color="#C9B27D"/>
+    </linearGradient>
+  </defs>
+  <path d="M 10 1.5 Q 11.4 8.6 18.5 10 Q 11.4 11.4 10 18.5 Q 8.6 11.4 1.5 10 Q 8.6 8.6 10 1.5 Z"
+        stroke="url(#gold-v)" stroke-width="1.15" stroke-linejoin="round" fill="none"/>
+</svg>

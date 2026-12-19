@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝石盘 · 宝石花工坊</title>
+<meta name="description" content="二十种宝石摆成一盘，同一间棚、同一套真实光学渲染：折射、色散、体积吸收、包裹体。">
+<meta property="og:title" content="宝石盘 · 宝石花工坊">
+<meta property="og:description" content="二十种宝石摆成一盘，同一间棚、同一套真实光学渲染：折射、色散、体积吸收、包裹体。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/tray.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010204">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #010204; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  #err { position: fixed; left: 8px; top: 8px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
+</style>
+<pre id="err"></pre>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 宝石盘网页版：二十种石头摆一盘，和 build/tray.py 同样的排法、同样的棚，拿来跟 Cycles 那张比。
+// ?shot 不转、留住画面（截图用）。
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { resolvePass } from './msaa.js';
+import { GEMS, gemMesh } from './gems.js';
+import { studio, velvet, cameraFit, WORLD, flare, sugarOf, DARKB } from './studio.js';
+
+const say = s => { document.getElementById('err').textContent += s + '\n'; };
+const shot = new URLSearchParams(location.search).has('shot');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: shot });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.debug.onShaderError = (gl, prog, vs, fs) => say('着色器没编过：\n' + gl.getShaderInfoLog(fs) + gl.getShaderInfoLog(vs));
+document.body.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(...WORLD);
+const env = await studio(renderer, new THREE.Vector3(0, 0, 0.1));
+scene.environment = env.soft;
+scene.add(velvet());
+// 蛋面和月光石进拍蛋面的那间（studio.js 里说了为什么），星光猫眼进只有一盏灯的那间
+const cabEnv = {};
+for (const t of ['ring', 'star']) cabEnv[t] = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: t, elev: 62 });
+const sugarLow = await studio(renderer, new THREE.Vector3(0, 0, 0.1), { tent: 'gloss', elev: 62, book: { gloss: DARKB.sugar } });
+cabEnv.sugar = sugarOf(cabEnv.ring, sugarLow, 62);   // 写 body 的糖塔：反光换进低处打光那间（DARKB.sugar），身子照旧取 ring
+cabEnv.sugarT = sugarOf(cabEnv.ring, sugarLow, 62, false);   // 透光的糖塔：只有弧面上的反光取低处那间
+
+const TRAY = [['diamond', 'demantoid', 'blue-zircon', 'sapphire'], ['ruby', 'mahenge-spinel', 'pyrope', 'rubellite'],
+  ['emerald', 'peridot', 'aquamarine', 'blue-topaz'], ['amethyst', 'iolite', 'citrine', 'morganite'], ['akoya', 'moonstone', 'black-opal', 'turquoise']];
+const qs = new URLSearchParams(location.search), close = qs.get('close'), turn = qs.get('rot');   // ?close=颜色 近看一颗（不在盘里的就单放一颗），?rot=度 转到哪，?cut=切工 换一种切法看，?haze= ?silk= 改体和丝，?tent 放进拍蛋面那间，?room=ring|star|studio 指定进哪间
+const ROWS = close && !TRAY.flat().includes(close) ? [[close]] : TRAY;
+const SIZE = 0.62, STEP = 1.05, LIFT = 0.04;
+let seed = 7;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+let focus = new THREE.Vector3();
+ROWS.forEach((row, i) => row.forEach((key, j) => {
+  const cut = (key === close && qs.get('cut')) || GEMS[key].cut, r = SIZE / 2;
+  const over = key === close ? { ...(qs.has('haze') && { haze: +qs.get('haze') }), ...(qs.has('silk') && { silk: { ...GEMS[key].silk, fill: +qs.get('silk') } }), ...(qs.has('dbg') && { dbg: +qs.get('dbg') }) } : undefined;
+  const g = { ...GEMS[key], ...over }, m = gemMesh(key, SIZE, key === close && qs.has('room') ? (cabEnv[qs.get('room')] ?? env) : /cabochon|sugarloaf/.test(cut) ? (g.silk?.fill > 0 && !g.silk.fluid ? cabEnv.star : cut === 'sugarloaf' ? g.body ? cabEnv.sugar : cabEnv.sugarT : cabEnv.ring) : g.kind === 'moonstone' ? cabEnv.star : key === close && qs.has('tent') ? cabEnv.ring : env, cut, over);
+  if (key === close) focus.set((j - 1.5) * STEP, (2 - i) * STEP, 0);
+  m.position.set((j - 1.5) * STEP, (2 - i) * STEP, cut === 'pearl' ? r - 0.02 : cut === 'cabochon' ? 0.005 : LIFT);
+  if (cut !== 'pearl') m.rotation.z = rnd() * 6.3;
+  if (key === close && turn != null) m.rotation.z = turn * Math.PI / 180;
+  scene.add(m);
+}));
+
+const camera = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.1, 500);
+const target = close ? cameraFit(camera, SIZE * 1.4, SIZE * 1.4, 0.1, 62) : cameraFit(camera, 3 * STEP + SIZE, 4 * STEP + SIZE, 0.1, 62, 100, [1.2, 1.2]);
+camera.position.add(focus); target.add(focus); camera.lookAt(target);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(target);
+controls.enableDamping = true;
+controls.maxPolarAngle = 80 * Math.PI / 180;
+controls.autoRotate = !shot;
+controls.autoRotateSpeed = 0.6;
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(resolvePass());   // 石头按亮度加权画进靶，这里除回去（msaa.js）
+composer.addPass(flare(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0, 6.0)));   // 强度、半径（不用，晕多大见 studio.js 的 flare）、多亮才晕
+composer.addPass(new OutputPass());
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+let frames = 0;
+renderer.setAnimationLoop(() => {
+  controls.update();
+  composer.render();
+  if (shot) console.log('frame', frames + 1, Math.round(performance.now()), 'ms');
+  if (++frames === 2) document.title = '宝石盘 · ready';
+  if (shot && frames >= 3) renderer.setAnimationLoop(null);
+});
+</script>

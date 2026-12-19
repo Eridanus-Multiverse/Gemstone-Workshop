@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>纪念卡 · 宝石花工坊</title>
+<meta name="description" content="宝石花工坊纪念卡：正反双面烫金证书，支持定制切磨署名、赠言与日期，导出 1080×1350 PNG 与 GLB 模型。">
+<meta property="og:title" content="纪念卡 · 宝石花工坊">
+<meta property="og:description" content="正反双面烫金纪念卡，导出 1080×1350 PNG 与 GLB 模型。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/serif.css">
+<style>
+  :root {
+    --foil: linear-gradient(180deg, #F7EFD8 0%, #E5D4A6 52%, #C9B27D 100%);
+    --rule: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D);
+    --cn: "Songti SC", "Gem Serif", serif;
+    --it: "Baskerville", "Iowan Old Style", "Palatino", "Georgia", serif;
+    --hand: "Kaiti SC", "STKaiti", "Gem Serif", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #000;
+    color: #E5D4A6;
+    font-family: var(--cn);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { all: unset; cursor: pointer; }
+
+  .g {
+    display: inline-block;
+    background: var(--foil);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .topbar {
+    width: min(100%, 430px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 13px;
+    letter-spacing: .12em;
+  }
+  .topbar a, .topbar span { opacity: .72; }
+  .topbar a { padding-bottom: 2px; border-bottom: 1px solid rgba(229, 212, 166, .32); }
+
+  .stage {
+    width: min(100%, 430px);
+    aspect-ratio: 4 / 5;
+    perspective: 1600px;
+  }
+  .flipper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 600ms cubic-bezier(.22, .61, .36, 1);
+  }
+  .stage.flipped .flipper {
+    transform: rotateY(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flipper { transition: none; }
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #000;
+  }
+  .face.back {
+    transform: rotateY(180deg);
+  }
+  .face canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-bottom: 1px solid rgba(229, 212, 166, .12);
+    border-top: 1px solid rgba(229, 212, 166, .12);
+  }
+
+  .stone-slot {
+    position: absolute;
+    left: 31.4815%;
+    top: 18.8889%;
+    width: 37.037%;
+    height: 29.6296%;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .stone-slot.active { opacity: 1; }
+  .stage.flipped .stone-slot { pointer-events: none; }
+  .stone-slot gem-stone {
+    width: 100%;
+    height: 100%;
+  }
+  @media (pointer: coarse) {
+    .stone-slot gem-stone { touch-action: pan-y; }
+  }
+
+  .actions {
+    width: min(100%, 430px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 22px;
+    margin-top: 20px;
+  }
+  .btn {
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(229, 212, 166, .48);
+    border-image: var(--rule) 1;
+    font-size: 14px;
+    letter-spacing: .14em;
+  }
+
+  .fields {
+    width: min(100%, 430px);
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .field {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(229, 212, 166, .22);
+  }
+  .field label {
+    width: 3.2em;
+    flex: none;
+    opacity: .66;
+    letter-spacing: .14em;
+  }
+  .field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #E5D4A6;
+    font: 14px/1.4 var(--cn);
+    letter-spacing: .06em;
+    padding: 0;
+    color-scheme: dark;
+  }
+  .field input::placeholder {
+    color: rgba(229, 212, 166, .35);
+  }
+  .field input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: .62;
+    filter: sepia(0.35) brightness(0.95);
+  }
+  #status {
+    margin: 14px 0 0;
+    min-height: 1.4em;
+    font-size: 12px;
+    letter-spacing: .1em;
+    opacity: .68;
+    text-align: center;
+  }
+</style>
+
+<nav class="topbar">
+  <a href="index.html">宝石花工坊</a>
+  <span id="recipe-label"></span>
+</nav>
+
+<div class="stage" id="stage">
+  <div class="flipper">
+    <div class="face front">
+      <canvas id="front" width="1080" height="1350"></canvas>
+      <div class="stone-slot" id="slot">
+        <gem-stone no-spin fill="0.8"></gem-stone>
+      </div>
+    </div>
+    <div class="face back">
+      <canvas id="back" width="1080" height="1350"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn" id="flip" type="button"><span class="g">翻面</span></button>
+  <button class="btn" id="save-front" type="button"><span class="g">存正面</span></button>
+  <button class="btn" id="save-back" type="button"><span class="g">存背面</span></button>
+  <button class="btn" id="save-glb" type="button"><span class="g">下载模型</span></button>
+  <button class="btn" id="copy-link" type="button"><span class="g">复制链接</span></button>
+</div>
+
+<form class="fields" onsubmit="return false">
+  <div class="field">
+    <label for="in-by">切磨</label>
+    <input id="in-by" type="text" maxlength="24" placeholder="留空不印">
+  </div>
+  <div class="field">
+    <label for="in-msg">赠言</label>
+    <input id="in-msg" type="text" maxlength="40" placeholder="给你一小块会拐弯的光。">
+  </div>
+  <div class="field">
+    <label for="in-date">日子</label>
+    <input id="in-date" type="date">
+  </div>
+</form>
+
+<p id="status"></p>
+
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+import { SPECIES, CUTN, PATS, depthAt, nameAt } from './gems.js';
+import { carats } from './carat.js';
+import { treatCard } from './loose.js';
+import { SHAPEN } from './pearl.js';
+
+const T0 = performance.now();
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search);
+const DEFAULT_RECIPE = '坦桑石，长春花形，6.26 毫米，深浅0.45';
+const DEFAULT_MSG = '给你一小块会拐弯的光。';
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const CN_FONT = '"Songti SC", "Gem Serif", serif';
+const EN_FONT = '"Big Caslon", "Baskerville", "Iowan Old Style", "Palatino", "Georgia", serif';
+const IT_FONT = '"Baskerville", "Iowan Old Style", "Palatino", "Georgia", serif';
+const HAND_FONT = '"Kaiti SC", "STKaiti", "Gem Serif", serif';
+const LEAD_PUNCT = /^[，。、；：！？,.!?;:）」』》】\)”’]/;
+const TAIL_PUNCT = /[（《「『【\(“‘]$/;
+
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDateISO(s) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s ?? '')) {
+    const [y, m, d] = s.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return { iso: s, y, m, d };
+  }
+  const iso = todayISO();
+  const [y, m, d] = iso.split('-').map(Number);
+  return { iso, y, m, d };
+}
+
+function hashNo(line) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < line.length; i++) {
+    h ^= line.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return 'No. ' + String(1 + ((h >>> 0) % 9999)).padStart(4, '0');
+}
+
+function titleKey(key) {
+  return key.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+}
+
+function pleoHueName(hex) {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  if (s < 0.18 && l > 0.85) return '近无色';
+  if (s < 0.25 && l > 0.78) return '米白';
+  let h = 0;
+  if (d) {
+    h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+    h *= 60;
+  }
+  if (h < 18 || h >= 342) return s < 0.45 && l > 0.72 ? '粉红' : '红';
+  if (h < 42) return l < 0.72 ? '褐黄' : '橙';
+  if (h < 68) return '黄';
+  if (h < 95) return '黄绿';
+  if (h < 155) return '绿';
+  if (h < 252) return l > 0.82 ? '浅蓝' : '蓝';
+  if (h < 292) return '紫';
+  return l > 0.78 ? '浅粉紫' : '品红';
+}
+
+function pleoEntry(g) {
+  if (!g.pleo?.length) return null;
+  const uniq = [...new Set(g.pleo)];
+  if (uniq.length !== 2 && uniq.length !== 3) return null;
+  const names = uniq.map(pleoHueName);
+  return [uniq.length === 3 ? '三色性' : '二色性', names.join(' · ')];
+}
+
+function splitDedication(raw) {
+  const s = (raw ?? '').trim().replace(/\r\n?/g, '\n');
+  if (!s) return [];
+  if (s.includes('\n')) {
+    const lines = s.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2);
+    if (lines.length === 2 && LEAD_PUNCT.test(lines[1])) {
+      const m = lines[1].match(/^([，。、；：！？,.!?;:）」』》】\)”’]+)(.*)$/);
+      if (m) return [lines[0] + m[1], m[2].trim()].filter(Boolean);
+    }
+    return lines;
+  }
+  const chars = [...s];
+  if (chars.length <= 7) return [s];
+  const mid = chars.length / 2;
+  let best = -1, bestScore = Infinity;
+  for (let i = 2; i <= chars.length - 2; i++) {
+    if (LEAD_PUNCT.test(chars[i]) || TAIL_PUNCT.test(chars[i - 1])) continue;
+    let score = Math.abs(i - mid);
+    if (/[，。、；：！？,.!?;:]/.test(chars[i - 1])) score -= 2.5;
+    if (score < bestScore) { bestScore = score; best = i; }
+  }
+  if (best < 0) return [s];
+  return [chars.slice(0, best).join('').trim(), chars.slice(best).join('').trim()].filter(Boolean);
+}
+
+function foilGrad(ctx, y, fs) {
+  const g = ctx.createLinearGradient(0, y - fs * 0.85, 0, y + fs * 0.18);
+  g.addColorStop(0, '#F7EFD8');
+  g.addColorStop(0.52, '#E5D4A6');
+  g.addColorStop(1, '#C9B27D');
+  return g;
+}
+
+function drawFoilText(ctx, text, x, y, fs, font, { align = 'center', alpha = 1, spacing = 0 } = {}) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = font;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = foilGrad(ctx, y, fs);
+  if (!spacing) {
+    ctx.textAlign = align;
+    ctx.fillText(text, x, y);
+  } else {
+    const chars = [...text];
+    const widths = chars.map(c => ctx.measureText(c).width);
+    const total = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    ctx.textAlign = 'left';
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cx, y);
+      cx += widths[i] + spacing;
+    }
+  }
+  ctx.restore();
+}
+
+function drawSoftRule(ctx, x1, x2, y, alpha = 0.34) {
+  ctx.save();
+  const g = ctx.createLinearGradient(x1, y, x2, y);
+  g.addColorStop(0, 'rgba(229, 212, 166, 0)');
+  g.addColorStop(0.5, `rgba(229, 212, 166, ${alpha})`);
+  g.addColorStop(1, 'rgba(229, 212, 166, 0)');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x1, y + 0.5);
+  ctx.lineTo(x2, y + 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawVincaSeal(ctx, cx, cy, size, alpha = 0.88) {
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  const sc = size / 40;
+  ctx.scale(sc, sc);
+  ctx.globalAlpha = alpha;
+  const g = ctx.createLinearGradient(0, 2, 0, 38);
+  g.addColorStop(0, '#F7EFD8'); g.addColorStop(0.52, '#E5D4A6'); g.addColorStop(1, '#C9B27D');
+  ctx.strokeStyle = g;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 5; i++) {
+    ctx.save();
+    ctx.translate(20, 20);
+    ctx.rotate(i * 72 * Math.PI / 180);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-1.6, -3.4);
+    ctx.bezierCurveTo(-4.8, -7.8, -8.2, -13.2, -4.6, -16.2);
+    ctx.bezierCurveTo(-1.8, -18.0, 1.8, -18.0, 4.6, -16.2);
+    ctx.bezierCurveTo(8.2, -13.2, 4.8, -7.8, 1.6, -3.4);
+    ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.72;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(0, -5.6);
+    ctx.lineTo(0, -9.8);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawGemDivider(ctx, cx, cy, w = 210) {
+  ctx.save();
+  const h = w * 24 / 200;
+  ctx.translate(cx - w / 2, cy - h / 2);
+  const sc = w / 200;
+  ctx.scale(sc, sc);
+  const gl = ctx.createLinearGradient(4, 12, 80, 12);
+  gl.addColorStop(0, 'rgba(201,178,125,0)');
+  gl.addColorStop(0.35, 'rgba(201,178,125,0.72)');
+  gl.addColorStop(1, 'rgba(229,212,166,0.95)');
+  ctx.strokeStyle = gl; ctx.lineWidth = 1.15;
+  ctx.beginPath(); ctx.moveTo(4, 12); ctx.lineTo(80, 12); ctx.stroke();
+
+  const gr = ctx.createLinearGradient(120, 12, 196, 12);
+  gr.addColorStop(0, 'rgba(229,212,166,0.95)');
+  gr.addColorStop(0.65, 'rgba(201,178,125,0.72)');
+  gr.addColorStop(1, 'rgba(201,178,125,0)');
+  ctx.strokeStyle = gr;
+  ctx.beginPath(); ctx.moveTo(120, 12); ctx.lineTo(196, 12); ctx.stroke();
+
+  const gv = ctx.createLinearGradient(0, 5, 0, 20.5);
+  gv.addColorStop(0, '#F7EFD8'); gv.addColorStop(0.52, '#E5D4A6'); gv.addColorStop(1, '#C9B27D');
+  ctx.strokeStyle = gv; ctx.lineJoin = 'round'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(94, 5); ctx.lineTo(106, 5); ctx.lineTo(112, 10.5); ctx.lineTo(100, 20.5); ctx.lineTo(88, 10.5); ctx.closePath();
+  ctx.stroke();
+  ctx.lineWidth = 1.05;
+  ctx.beginPath(); ctx.moveTo(88, 10.5); ctx.lineTo(112, 10.5); ctx.stroke();
+  ctx.globalAlpha = 0.82; ctx.lineWidth = 0.95;
+  ctx.beginPath(); ctx.moveTo(94, 5); ctx.lineTo(96.5, 10.5); ctx.lineTo(100, 20.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(106, 5); ctx.lineTo(103.5, 10.5); ctx.lineTo(100, 20.5); ctx.stroke();
+  ctx.restore();
+}
+
+function drawDiamondDivider(ctx, cx, cy, w = 190, alpha = 0.85) {
+  ctx.save();
+  const h = w * 18 / 180;
+  ctx.translate(cx - w / 2, cy - h / 2);
+  ctx.scale(w / 180, w / 180);
+  ctx.globalAlpha = alpha;
+  const gl = ctx.createLinearGradient(4, 9, 77, 9);
+  gl.addColorStop(0, 'rgba(201,178,125,0)');
+  gl.addColorStop(0.35, 'rgba(201,178,125,0.72)');
+  gl.addColorStop(1, 'rgba(229,212,166,0.95)');
+  ctx.strokeStyle = gl; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(4, 9); ctx.lineTo(77, 9); ctx.stroke();
+
+  const gr = ctx.createLinearGradient(103, 9, 176, 9);
+  gr.addColorStop(0, 'rgba(229,212,166,0.95)');
+  gr.addColorStop(0.65, 'rgba(201,178,125,0.72)');
+  gr.addColorStop(1, 'rgba(201,178,125,0)');
+  ctx.strokeStyle = gr;
+  ctx.beginPath(); ctx.moveTo(103, 9); ctx.lineTo(176, 9); ctx.stroke();
+
+  const gv = ctx.createLinearGradient(0, 3, 0, 15);
+  gv.addColorStop(0, '#F7EFD8'); gv.addColorStop(0.52, '#E5D4A6'); gv.addColorStop(1, '#C9B27D');
+  ctx.strokeStyle = gv; ctx.lineWidth = 1.2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(90, 3); ctx.lineTo(96, 9); ctx.lineTo(90, 15); ctx.lineTo(84, 9); ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFourStar(ctx, cx, cy, size = 11, alpha = 0.8) {
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(size / 20, size / 20);
+  ctx.globalAlpha = alpha;
+  const gv = ctx.createLinearGradient(0, 1.5, 0, 18.5);
+  gv.addColorStop(0, '#F7EFD8'); gv.addColorStop(0.52, '#E5D4A6'); gv.addColorStop(1, '#C9B27D');
+  ctx.strokeStyle = gv; ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(10, 1.5);
+  ctx.quadraticCurveTo(11.4, 8.6, 18.5, 10);
+  ctx.quadraticCurveTo(11.4, 11.4, 10, 18.5);
+  ctx.quadraticCurveTo(8.6, 11.4, 1.5, 10);
+  ctx.quadraticCurveTo(8.6, 8.6, 10, 1.5);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWorkshopFooter(ctx, y = 1280) {
+  const left = '宝石花工坊', right = 'THE GEMSTONE WORKSHOP', gap = 14, star = 11;
+  ctx.save();
+  ctx.font = `22px ${CN_FONT}`;
+  const wL = ctx.measureText(left).width + 0.2 * 22 * (left.length - 1);
+  ctx.font = `22px ${EN_FONT}`;
+  const wR = ctx.measureText(right).width + 0.16 * 22 * (right.length - 1);
+  const total = wL + gap + star + gap + wR;
+  const x0 = 540 - total / 2;
+  drawFoilText(ctx, left, x0, y, 22, `22px ${CN_FONT}`, { align: 'left', alpha: .82, spacing: 0.2 * 22 });
+  drawFourStar(ctx, x0 + wL + gap + star / 2, y - 7, star, .8);
+  drawFoilText(ctx, right, x0 + wL + gap + star + gap, y, 22, `22px ${EN_FONT}`, { align: 'left', alpha: .82, spacing: 0.16 * 22 });
+  ctx.restore();
+}
+
+const stone = $('gem-stone');
+const recipeParam = q.get('r') || DEFAULT_RECIPE;
+stone.setAttribute('recipe', recipeParam);
+const firstLoad = new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+await import('./gem-stone.js');
+await firstLoad;
+
+const g = stone.gem, s = stone.parsed, line = stone.line, k = depthAt(g, s.t);
+const sp = SPECIES[g.species] ?? {};
+const cnName = (g.synth ? '合成' : '') + nameAt(g, k);
+const [L, W, ct] = carats(stone.mesh, g, s.mm);
+const [treat] = treatCard(g);
+const sz = W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`;
+const span = v => [v].flat().join('–');
+const noStr = hashNo(line);
+const cutWord = CUTN[g.cut] ?? '珍珠';
+
+$('#recipe-label').textContent = line;
+if (q.get('side') === 'back') $('#stage').classList.add('flipped');
+
+const byInput = $('#in-by'), msgInput = $('#in-msg'), dateInput = $('#in-date');
+byInput.value = (q.get('by') ?? '').trim();
+msgInput.value = q.get('msg') ?? DEFAULT_MSG;
+dateInput.value = parseDateISO(q.get('d')).iso;
+
+function currentState() {
+  const by = byInput.value.trim();
+  const msg = msgInput.value.trim() || DEFAULT_MSG;
+  const date = parseDateISO(dateInput.value);
+  return { by, msg, date };
+}
+
+function syncURL() {
+  const u = new URL(location.href);
+  u.searchParams.set('r', line);
+  const { by, msg, date } = currentState();
+  if (by) u.searchParams.set('by', by); else u.searchParams.delete('by');
+  if (msg !== DEFAULT_MSG) u.searchParams.set('msg', msg); else u.searchParams.delete('msg');
+  if (q.has('d') || date.iso !== todayISO()) u.searchParams.set('d', date.iso); else u.searchParams.delete('d');
+  history.replaceState(null, '', u);
+}
+
+let stoneImg = null;
+async function refreshStoneImg() {
+  const blob = await stone.toBlob(900);
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  URL.revokeObjectURL(url);
+  stoneImg = img;
+}
+
+function buildFrontData() {
+  const { date } = currentState();
+  const dateFront = `${date.d} · ${ROMAN[date.m - 1]} · ${date.y}`;
+  const enSub = s.key === g.species ? (sp.en ?? titleKey(s.key)) : `${sp.en ?? ''} var. ${titleKey(s.key)}`.trim();
+  const line1 = [cutWord, `${sz} 毫米`, `${ct.toFixed(2)} 克拉`, treat].filter(Boolean).join(' · ');
+  const line2 = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${g.disp}`, g.sg != null && `比重 ${g.sg}`, g.hard != null && `硬度 ${span(g.hard)}`].filter(Boolean).join(' · ');
+  return { dateFront, enSub, line1, line2 };
+}
+
+function buildBackData() {
+  const { by, msg, date } = currentState();
+  const rows = [];
+  rows.push(['品名', sp.cn && sp.cn !== cnName ? `${sp.cn} · ${cnName}` : cnName]);
+  const pat = PATS[g.cut]?.[s.pattern];
+  const cutText = [cutWord, SHAPEN[s.shape], pat && `亭部${pat}`].filter(Boolean).join(' · ');
+  rows.push(['切工', cutText]);
+  rows.push(['尺寸', `${sz} 毫米`]);
+  rows.push(['重量', `${ct.toFixed(2)} 克拉`]);
+  if (g.ior != null) rows.push(['折射率', span(g.ior)]);
+  if (g.disp != null) rows.push(['色散', String(g.disp)]);
+  if (g.sg != null) rows.push(['比重', String(g.sg)]);
+  if (g.hard != null) rows.push(['硬度', span(g.hard)]);
+  const pleo = pleoEntry(g);
+  if (pleo) rows.push(pleo);
+  if (g.from) rows.push(['产地', g.from]);
+  if (treat) rows.push(['处理', treat]);
+  if (by) {
+    rows.push(['日子', `${date.y} 年 ${date.m} 月 ${date.d} 日`]);
+    rows.push(['切磨', by]);
+  }
+  const lines = splitDedication(msg);
+  const footDate = `${noStr} · ${date.d} · ${ROMAN[date.m - 1]} · ${date.y}`;
+  return { rows, lines, footDate };
+}
+
+function collectCardText() {
+  const f = buildFrontData(), b = buildBackData();
+  const raw = [
+    noStr, f.dateFront, cnName, f.enSub, f.line1, f.line2,
+    '宝石花工坊', 'THE GEMSTONE WORKSHOP', 'GEMOLOGICAL RECORD',
+    ...b.rows.flat(), ...b.lines, b.footDate,
+  ].join('');
+  return [...new Set(raw)].join('');
+}
+
+async function ensureFonts() {
+  const text = collectCardText();
+  await document.fonts.ready;
+  await Promise.allSettled([
+    `300 72px ${CN_FONT}`,
+    `24px ${CN_FONT}`,
+    `italic 28px ${IT_FONT}`,
+    `22px ${EN_FONT}`,
+    `48px ${HAND_FONT}`,
+  ].map(f => document.fonts.load(f, text)));
+}
+
+function renderFront() {
+  const cv = $('#front'), ctx = cv.getContext('2d');
+  const { dateFront, enSub, line1, line2 } = buildFrontData();
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  drawFoilText(ctx, noStr, 80, 92, 22, `22px ${EN_FONT}`, { align: 'left', alpha: .82, spacing: 1.8 });
+  drawFoilText(ctx, dateFront, 1000, 92, 22, `22px ${EN_FONT}`, { align: 'right', alpha: .82, spacing: 1.8 });
+
+  if (stoneImg) ctx.drawImage(stoneImg, 340, 255, 400, 400);
+
+  const titleGap = [...cnName].length <= 4 ? 42 : [...cnName].length <= 6 ? 26 : 14;
+  drawFoilText(ctx, cnName, 540, 796, 72, `300 72px ${CN_FONT}`, { align: 'center', spacing: titleGap });
+  drawFoilText(ctx, enSub, 540, 850, 28, `italic 28px ${IT_FONT}`, { align: 'center', alpha: .82 });
+
+  drawGemDivider(ctx, 540, 892, 210);
+  drawFoilText(ctx, line1, 540, 948, 24, `24px ${CN_FONT}`, { align: 'center', alpha: .82, spacing: 2.6 });
+  drawSoftRule(ctx, 280, 800, 978, .34);
+  if (line2) drawFoilText(ctx, line2, 540, 1018, 22, `22px ${CN_FONT}`, { align: 'center', alpha: .66, spacing: 2.0 });
+
+  drawWorkshopFooter(ctx, 1280);
+}
+
+function renderBack() {
+  const cv = $('#back'), ctx = cv.getContext('2d');
+  const { rows, lines, footDate } = buildBackData();
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  drawVincaSeal(ctx, 540, 72, 32, .88);
+  drawFoilText(ctx, '宝石花工坊', 540, 126, 22, `22px ${CN_FONT}`, { align: 'center', alpha: .82, spacing: 5.5 });
+  drawFoilText(ctx, `GEMOLOGICAL RECORD · ${noStr}`, 540, 166, 22, `22px ${EN_FONT}`, { align: 'center', alpha: .66, spacing: 3.0 });
+  drawSoftRule(ctx, 410, 670, 186, .34);
+
+  const startY = 248, rowH = 56, colW = 358, gap = 64, xL = 150, xR = xL + colW + gap;
+  for (let i = 0; i < rows.length; i++) {
+    const col = i % 2, r = Math.floor(i / 2);
+    const x = col === 0 ? xL : xR;
+    const yBase = startY + r * rowH + 34;
+    const yLine = startY + (r + 1) * rowH;
+    drawFoilText(ctx, rows[i][0], x, yBase, 22, `22px ${CN_FONT}`, { align: 'left', alpha: .66, spacing: 2.8 });
+    drawFoilText(ctx, rows[i][1], x + colW, yBase, 22, `22px ${CN_FONT}`, { align: 'right', alpha: .92, spacing: 0.8 });
+    ctx.save();
+    ctx.strokeStyle = 'rgba(229, 212, 166, .22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, yLine + 0.5);
+    ctx.lineTo(x + colW, yLine + 0.5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const totalRows = Math.ceil(rows.length / 2);
+  const tableEnd = startY + totalRows * rowH;
+  const dedTop = Math.max(730, tableEnd + 74);
+
+  drawDiamondDivider(ctx, 540, dedTop, 190, .85);
+  const l1Y = dedTop + 88;
+  if (lines.length === 1) {
+    drawFoilText(ctx, lines[0], 540, l1Y + 34, 48, `48px ${HAND_FONT}`, { align: 'center', alpha: .92 });
+    drawDiamondDivider(ctx, 540, l1Y + 94, 190, .85);
+  } else if (lines.length >= 2) {
+    drawFoilText(ctx, lines[0], 540, l1Y, 48, `48px ${HAND_FONT}`, { align: 'center', alpha: .92 });
+    drawFoilText(ctx, lines[1], 540, l1Y + 84, 48, `48px ${HAND_FONT}`, { align: 'center', alpha: .92 });
+    drawDiamondDivider(ctx, 540, l1Y + 146, 190, .85);
+  }
+
+  drawFoilText(ctx, footDate, 540, 1280, 22, `22px ${EN_FONT}`, { align: 'center', alpha: .82, spacing: 2.2 });
+}
+
+await ensureFonts();
+await refreshStoneImg();
+renderFront();
+renderBack();
+const firstFrameMs = Math.round(performance.now() - T0);
+window.__cardReadyMs = firstFrameMs;
+console.log('card first frame ready ms:', firstFrameMs);
+
+const slot = $('#slot');
+let settleTimer = 0;
+stone.addEventListener('pointerdown', () => {
+  clearTimeout(settleTimer);
+  slot.classList.add('active');
+});
+function waitSettle() {
+  clearTimeout(settleTimer);
+  const poll = async () => {
+    if (stone.held || stone.moving) {
+      settleTimer = setTimeout(poll, 120);
+      return;
+    }
+    await refreshStoneImg();
+    renderFront();
+    slot.classList.remove('active');
+  };
+  settleTimer = setTimeout(poll, 180);
+}
+for (const ev of ['pointerup', 'pointercancel']) stone.addEventListener(ev, waitSettle);
+
+let drawSeq = 0;
+async function redrawCard() {
+  const seq = ++drawSeq;
+  await ensureFonts();
+  if (seq !== drawSeq) return;
+  renderFront();
+  renderBack();
+}
+
+for (const inp of [byInput, msgInput, dateInput]) {
+  inp.addEventListener('input', () => {
+    syncURL();
+    redrawCard();
+  });
+}
+
+$('#flip').onclick = () => $('#stage').classList.toggle('flipped');
+
+async function exportPNG(canvasId, suffix) {
+  await ensureFonts();
+  renderFront();
+  renderBack();
+  const cv = $(canvasId);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (!blob) return;
+  const filename = `${cnName}-${cutWord}-${suffix}.png`;
+  const file = new File([blob], filename, { type: 'image/png' });
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isIOS && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: `${cnName} · ${cutWord}` });
+      return;
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+    }
+  }
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('#save-front').onclick = () => exportPNG('#front', 'front');
+$('#save-back').onclick = () => exportPNG('#back', 'back');
+$('#save-glb').onclick = async () => {
+  const blob = await stone.toGLB();
+  if (!blob) return;
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = `${cnName}-${cutWord}-${L.toFixed(2)}mm.glb`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('#copy-link').onclick = () => {
+  syncURL();
+  navigator.clipboard.writeText(location.href).then(() => '已复制链接', () => '没复制上').then(t => {
+    $('#status').textContent = t;
+    setTimeout(() => { $('#status').textContent = ''; }, 1500);
+  });
+};
+
+window.__exportCardDataURL = side => $(side === 'back' ? '#back' : '#front').toDataURL('image/png');
+document.title = '纪念卡 · ready';
+</script>
+</body>
+</html>

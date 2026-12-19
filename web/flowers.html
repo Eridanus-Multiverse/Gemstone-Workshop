@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>花册 · 宝石花工坊</title>
+<meta name="description" content="宝石做的花头摆在丝绒上，从花苞、半开到全开；点一朵，它慢慢开。">
+<meta property="og:title" content="花册 · 宝石花工坊">
+<meta property="og:description" content="宝石做的花头摆在丝绒上，从花苞、半开到全开；点一朵，它慢慢开。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/flowers.html">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010204">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/serif.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #010204; color: #d9d5cc; overflow: hidden;
+    font: 13px/1.45 "Baskerville", "Iowan Old Style", "Palatino", "Georgia", "Songti SC", "Gem Serif", serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; overflow-y: auto; }   /* 矮窗口（手机横过来）装不下底下几排：台子守住下限，底下的滚着看 */
+  button { all: unset; cursor: pointer; }
+  #shelf { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 16px 0; }
+  #shelf button { opacity: .45; padding-bottom: 3px; border-bottom: 1px solid transparent; }
+  #shelf button.on { opacity: 1; border-bottom-color: #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; }
+  #head { margin: 10px 16px 0; }
+  #head h1 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: .04em; }
+  #head p { margin: 4px 0 0; font-size: 12px; opacity: .55; max-width: 46em; }
+  #cardlink { margin: 8px 0 0; font-size: 12px; opacity: 1 !important; }
+  #makecard { padding-bottom: 3px; border-bottom: 1px solid #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; text-decoration: none; }
+  #stage { position: relative; flex: 1; min-height: max(240px, 45vh); overflow: hidden; }
+  #stage canvas { display: block; touch-action: none; cursor: pointer; }
+  .tag { position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font-size: 12px; opacity: .55; }
+  #err { position: fixed; left: 8px; bottom: 8px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
+  @media (pointer: coarse) { #stage canvas { touch-action: pan-y; } }
+</style>
+<nav id="shelf"></nav>
+<header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><a id="makecard" href="card.html">做纪念卡</a></p></header>
+<div id="stage"></div>
+<pre id="err"></pre>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 花册：一种种花头摆在丝绒上，从左到右是花苞、半开、全开；点哪一朵，它就慢慢开，开着的点一下慢慢合上。
+// ?k=sakura 先翻到哪种花（英文键或中文名都认，all 是每种开足一朵） ?b=0,0.5,1 摆几朵、各开到几成 ?st=粉晶,日长石 一朵换一种石头 ?elev=相机仰角 ?shot（截图：不动）
+// ?aa=16 停稳后攒几个错开的样本取平均（1 是不累积，出对照图用；截图嫌慢用 8）；?shot 攒够了才标 ready
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { resolvePass } from './msaa.js';
+import { AccumPass } from './accum.js';
+import { studio, rooms, velvet, WORLD, flare } from './studio.js';
+import { KINDS, rollHead, headMesh, rand } from './flower.js';
+import { GEMS } from './gems.js';
+import { findStone, cutFor, tAt } from './stone.js';
+import { format } from './loose.js';
+
+const $ = s => document.querySelector(s);
+const say = s => { $('#err').textContent += s + '\n'; };
+addEventListener('error', e => say(e.message));
+const q = new URLSearchParams(location.search), shot = q.has('shot');
+const TRY = q.get('try')?.split(',').map(t => t.split(':').map(Number));   // 试合拢的姿势：?try=62:12,68:20 一朵一个 [翘, 扭]（度），都摆成花苞
+const STAGES = TRY ? TRY.map(() => 0) : (q.get('b') ?? '0,0.5,1').split(',').map(Number), ELEV = +(q.get('elev') ?? 62);
+const NAME = b => b <= 0.02 ? '花苞' : b >= 0.98 ? '全开' : '半开';
+const ABOUT = {
+  forgetmenot: '天蓝五瓣，黄心。瓣石边挨边拼成一朵，合拢时五片旋着包。',
+  sakura: '五瓣，瓣尖一道小口子；花丝是细金丝，顶上一粒小黄石当花药。五片金萼长在两瓣之间，合着时兜住花苞，开了往下卷。',
+  daisy: '二十一片细长白瓣围着一大颗黄心。雏菊夜里合上、早上再开，英文名 day\'s eye 就是这么来的。',
+  violet: '照真花长：两片上瓣窄长往后仰，两片侧瓣朝两边，下瓣最宽朝下盖在最上面；坦桑石的蓝紫。正中一粒小黄石，三粒小白钻围着是喉部那块白，背后一截金距。',
+  rose: '整颗石头雕成一朵玫瑰：十五片厚瓣连成一块，正中裹着一个旋；瓣面切成一个个平的刻面，棱利落。料是透的，封底镶、托里衬一层跟石头同色的箔，往下漏的光被箔反回来，整朵透亮、看得出颜色。默认粉色蓝宝石；换成日长石，石头里一片片铜片会闪，像参考里的金箔。花苞是一颗小小的尖卵形刻面苞；开的时候瓣一边松开一边长大。',
+  lily: '铃兰的花是一只铃：贝母车的钟，圆顶、腰微收，铃口六片短短圆圆的小裂片往外翻。挂在一小截金花梗上，苞是一粒小圆珠。',
+  'lily-pearl': '同一朵铃兰，铃换成一颗圆珍珠，顶上一粒小金帽接着花梗；苞是小一号的珠。',
+  narcissus: '六片白瓣托着一只小金盏，单瓣的中国水仙就叫金盏银台。瓣分两轮，外三片稍大，内三片压在上面；金盏里坐一颗黄色蓝宝石，镶住它的六粒小金珠既是爪，也是六枚花药。花苞时外三片合成一颗小尖苞，内三片和金盏小小地藏在里面；开的时候瓣一边张开一边长大，金盏也跟着长。',
+  platycodon: '桔梗的花冠是合生的一整只钟，所以把五片裂片雕成一整颗坦桑石：下半截一片叠着一片并在一起，是合生的碗，上半截各自收成一个尖，瓣面切成刻面，底下衬一层同色的箔。苞是一只鼓鼓的五瓣小气球，五道缝在顶上聚成一点；开的时候沿五道缝裂开，裂片往外翻，开成五角的浅钟。花心一根短金花柱，顶上一粒白色的小星形石是它五裂的柱头，柱根五粒小金珠是花药。',
+  mume: '红梅：五片圆圆的红宝石瓣，圆头，没有樱花瓣尖那道口子，微微兜着。花蕊是十六根短金丝，一高一低放射着，每根顶一粒小金珠当花药，正中一根短花柱。花苞是一颗圆圆的小红宝石坐在五片缩小的瓣里，五片瓣斜着抱住它；开的时候它一边缩小一边沉进花心，花蕊长出来。',
+  hydrangea: '绣球的一朵小花：四片宽宽的萼片近乎平铺，圆里带一点尖，是淡淡的蓝宝石；正中一颗小圆珍珠坐在浅浅的小金碟里。花苞时四片小瓣斜着立起，从下面、四周抱住珍珠；开的时候瓣长开，珍珠长回原大。',
+  tulip: '一支斜放着的郁金香，从侧面看它的杯，正前方一片外瓣朝着你。六片花被片外三内三，雕成一整颗帕帕拉恰，瓣面切成大的刻面，底下衬同色的箔。苞是一颗尖头的蛋，半开是一只杯，开足是一只敞口的杯。杯里六枚短金蕊围着短花柱，杯底一只小金托接一截弯的金梗。',
+};
+
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: shot });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.debug.onShaderError = (gl, prog, vs, fs) => say('着色器没编过：\n' + gl.getShaderInfoLog(fs) + gl.getShaderInfoLog(vs));
+stage.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(...WORLD);
+scene.environment = (await studio(renderer, new THREE.Vector3(0, 0, 0.3), { metal: true, elev: 75 })).soft;   // 金面照那一间
+scene.add(velvet(200));
+const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 500);
+camera.up.set(0, 0, 1);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(resolvePass());   // 石头按亮度加权画进靶，这里除回去（msaa.js）
+// 泛光取亮按三通道最亮的、过亮的先压到 16，再亮也只泛一小圈、不成雾（studio.js 的 flare）；只改泛光取亮那一步，画面本身不动
+const bloom = flare(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0, 8.0), 16);
+composer.addPass(bloom);
+const accum = new AccumPass(), AA = Math.max(1, +(q.get('aa') ?? 16));   // fit() 里 composer.setSize 会把它清零：换花、重排、换尺寸都重新攒
+composer.addPass(accum);
+composer.addPass(new OutputPass());
+const envFor = await rooms(renderer, new THREE.Vector3(0, 0, 0.3), ELEV);   // 石头进哪间棚：宝石册那一套（studio.js 的 rooms），绿松石、玉这些当瓣也进亮棚
+
+// 这种花默认配的石头（宝石册里的名字）
+const order = kind => {
+  const st = (role, text) => { const f = findStone(text); return { key: f.key, k: f.k, cut: cutFor(role, f.key, f.cut) }; };
+  const d = KINDS[kind].stones;
+  return { petal: st('petal', d.petal), center: st('center', d.center ?? d.petal), metal: 'yellow' };
+};
+
+const WIDE = 1.3, GAP = 1.75, GAPY = 2.3;   // 每朵花开足了多宽（厘米）、朵与朵隔多远（上下隔得开些：玫瑰高，顶会盖住上一排的花名）
+let kind = KINDS[q.get('k')] || q.get('k') === 'all' ? q.get('k') : Object.keys(KINDS).find(k => KINDS[k].cn === q.get('k')) ?? 'sakura', flowers = [], COLS = 1, ROWS = 1;
+// k 是一种花：摆成花苞、半开、全开一排；'all' 是每种花开足一朵，一排几朵照窗口挑（fit）
+function show(k) {
+  kind = k;
+  for (const f of flowers) {
+    scene.remove(f.group);
+    f.group.traverse(m => { if (m.isMesh) { for (const u of Object.values(m.material.uniforms ?? {})) if (u.value?.isDataTexture) u.value.dispose(); m.geometry.dispose(); m.material.dispose(); } });
+    f.tag.remove();
+  }
+  [...$('#shelf').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const all = k === 'all', ST = q.get('st')?.split(',');   // ?st=粉晶,日长石 一朵换一种石头，都开足
+  const items = all ? Object.keys(KINDS).map(kk => ({ kk, b: 1 })) : ST ? ST.map(st => ({ kk: k, b: 1, st })) : STAGES.map(b => ({ kk: k, b }));
+  $('#title').textContent = all ? '花册' : KINDS[k].cn;
+  $('#about').textContent = all ? '每种花开足一朵。点哪一朵，它慢慢合成花苞；再点一下，慢慢开。' : ABOUT[k] ?? '';
+  const f0 = !all && findStone(ST?.[0] ?? KINDS[k].stones.petal);
+  $('#cardlink').hidden = !f0;
+  if (f0) $('#makecard').href = `card.html?r=${encodeURIComponent(format({ key: f0.key, cut: GEMS[f0.key].cut, t: tAt(GEMS[f0.key], f0.k) }))}`;
+  COLS = all ? 3 : ST ? Math.min(3, items.length) : items.length; ROWS = Math.ceil(items.length / COLS);
+  flowers = items.map(({ kk, b, st }, i) => {
+    const K = KINDS[kk], s = WIDE / K.head, h = { ...rollHead(rand(1009 + 31 * i), s, kk), bloom: b, shut: TRY?.[i] }, o = order(kk);
+    if (st) { const f = findStone(st); if (f) o.petal = { key: f.key, k: f.k, cut: cutFor('petal', f.key, f.cut) }; else say(`认不出石头：${st}`); }
+    const { group, setBloom } = headMesh(h, o, envFor);
+    const z = K.drop * s + 0.002;   // 摆的位置在 fit() 里定（「全部」那页一排几朵跟着窗口变）
+    scene.add(group);
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = all ? K.cn : st ?? (TRY ? TRY[i].join(' : ') : NAME(b));
+    stage.append(tag);
+    return { group, setBloom, b, from: b, to: b, t0: 0, tag, z };
+  });
+  fit();
+}
+for (const k of ['all', ...Object.keys(KINDS)]) {
+  const b = document.createElement('button');
+  b.textContent = k === 'all' ? '全部' : KINDS[k].cn;
+  b.dataset.k = k;
+  b.onclick = () => show(k);
+  $('#shelf').append(b);
+}
+
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  const e = ELEV * Math.PI / 180, tv = Math.tan(camera.fov * Math.PI / 360);
+  const need = C => {   // 一排 C 朵时镜头要退多远，才装得下整页（底下留出最后一排的名字）
+    const R = Math.ceil(flowers.length / C), W = (C - 1) * GAP + WIDE + 0.5, H = ((R - 1) * GAPY + WIDE) * Math.sin(e) + 1.35;
+    return Math.max(W / 2 / (tv * camera.aspect), H / 2 / tv);
+  };
+  // 「全部」那页一排几朵照窗口挑：整页都装得下的前提下，挑镜头离得最近（每朵画得最大）的那种排法；宽屏上是一排五朵、两排
+  if (kind === 'all') { COLS = 1; for (let c = 2; c <= flowers.length; c++) if (need(c) < need(COLS)) COLS = c; ROWS = Math.ceil(flowers.length / COLS); }
+  flowers.forEach((f, i) => f.group.position.set((i % COLS - (COLS - 1) / 2) * GAP, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * GAPY, f.z));
+  const dist = need(COLS);
+  const target = new THREE.Vector3(0, 0, 0.25);
+  camera.position.set(0, -Math.cos(e) * dist, target.z + Math.sin(e) * dist);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  for (const f of flowers) {
+    const p = f.group.position.clone();
+    p.y -= WIDE / 2 + 0.12; p.z = 0;
+    p.project(camera);
+    f.tag.style.left = `${(p.x + 1) / 2 * w}px`;
+    f.tag.style.top = `${(1 - p.y) / 2 * h}px`;
+  }
+}
+addEventListener('resize', fit);
+
+// 点哪一朵：没开足的慢慢开，开足的慢慢合。宁慢勿快，不回弹
+const DUR = 2.6, ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+renderer.domElement.addEventListener('click', e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(flowers.map(f => f.group), true)[0];
+  const f = hit && flowers.find(f => { let o = hit.object; while (o && o !== f.group) o = o.parent; return o === f.group; });
+  if (!f) return;
+  f.from = f.b; f.to = f.to > 0.5 ? 0 : 1; f.t0 = performance.now() / 1000;
+});
+
+show(kind);
+let frames = 0;
+renderer.setAnimationLoop(() => {
+  const now = performance.now() / 1000;
+  for (const f of flowers) if (f.b !== f.to) {
+    const u = Math.min(1, (now - f.t0) / (DUR * Math.max(0.3, Math.abs(f.to - f.from)))), e = u * u * (3 - 2 * u);
+    f.b = u >= 1 ? f.to : f.from + (f.to - f.from) * e;
+    f.setBloom(f.b);
+    accum.n = 0;   // 开合着：不错开、不累积，没有拖影
+  }
+  if (frames < 3) accum.n = 0;   // 头三帧照旧当热身
+  accum.step(composer, camera, AA);   // 攒够了就不再画，停着不白烧显卡
+  if (++frames >= 3 && accum.n >= AA && !document.title.includes('ready')) document.title = '花册 · ready';
+  if (shot && document.title.includes('ready')) renderer.setAnimationLoop(null);
+});
+</script>

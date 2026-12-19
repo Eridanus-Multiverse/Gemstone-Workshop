@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>宝石花工坊 · Gemstone Workshop</title>
+<meta name="description" content="在浏览器里定制一颗裸石，照真实光学渲染折射、色散、体积吸收与包裹体；可做纪念卡、存透明底 PNG 与 GLB 模型。">
+<meta property="og:title" content="宝石花工坊 · Gemstone Workshop">
+<meta property="og:description" content="在浏览器里定制一颗裸石，照真实光学渲染，生成纪念卡、PNG 与 GLB 模型。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/">
+<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
+<link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/serif.css">
+<style>
+  :root {
+    --foil: linear-gradient(180deg, #F7EFD8 0%, #E5D4A6 52%, #C9B27D 100%);
+    --rule: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D);
+    --cn: "Songti SC", "Gem Serif", serif;
+    --it: "Baskerville", "Iowan Old Style", "Palatino", "Georgia", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #000;
+    color: #E5D4A6;
+    font-family: var(--cn);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { all: unset; cursor: pointer; }
+
+  .g {
+    display: inline-block;
+    background: var(--foil);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .light { font-weight: 300; }
+  .soft { opacity: .82; }
+  .muted { opacity: .66; }
+  .it { font-family: var(--it); font-style: italic; }
+
+  main.shell {
+    width: min(100%, 430px);
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .seal {
+    width: 22px;
+    height: 22px;
+    opacity: .88;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: .34em;
+    padding-left: .34em;
+    line-height: 1.3;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .stone-wrap {
+    margin: clamp(10px, 2.4svh, 24px) auto clamp(8px, 2svh, 20px);
+    width: clamp(150px, 22svh, 192px);
+    height: clamp(150px, 22svh, 192px);
+  }
+  .stone-wrap gem-stone {
+    width: 100%;
+    height: 100%;
+  }
+
+  .info {
+    width: 100%;
+  }
+  .stone-cn {
+    font-size: 26px;
+    letter-spacing: .5em;
+    padding-left: .5em;
+    line-height: 1.3;
+  }
+  .stone-en {
+    font-size: 15px;
+    margin-top: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+  }
+  .stone-en .en-dot {
+    font-style: normal;
+    margin: 0 .42em;
+  }
+  .gem-div {
+    display: block;
+    width: 124px;
+    height: 14.88px;
+    margin: 10px auto 0;
+  }
+  .spec1 {
+    font-size: 13px;
+    letter-spacing: .1em;
+    margin-top: 10px;
+  }
+  .spec2 {
+    font-size: 12px;
+    letter-spacing: .08em;
+    margin-top: 6px;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: clamp(22px, 4.2svh, 46px);
+  }
+  .btn {
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(229, 212, 166, .46);
+    border-image: var(--rule) 1;
+    font-size: 15px;
+    letter-spacing: .16em;
+  }
+  .nav-sep {
+    width: 9px;
+    height: 9px;
+    opacity: .78;
+    transform: translateY(-3px);
+    display: block;
+  }
+
+  .doors {
+    width: 100%;
+    padding: 0 4px;
+    margin-top: clamp(20px, 3.8svh, 42px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .door { text-align: center; display: block; }
+  .door .pic { height: clamp(82px, 11.5svh, 100px); }
+  .door .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .door .pic.tulip { position: relative; overflow: hidden; }
+  .door .pic.tulip img {
+    position: absolute;
+    width: 308px;
+    height: 308px;
+    max-width: none;
+    left: calc(50% - 154px);
+    top: -162px;
+  }
+  .door .t {
+    margin-top: 8px;
+    font-size: 16px;
+    letter-spacing: .3em;
+    padding-left: .3em;
+    font-weight: 300;
+  }
+
+  .foot-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(18px, 3.2svh, 34px);
+    font-size: 12px;
+    letter-spacing: .14em;
+  }
+  .foot-sep {
+    width: 8px;
+    height: 8px;
+    opacity: .72;
+    display: block;
+  }
+
+  @media (pointer: coarse) {
+    .stone-wrap gem-stone { touch-action: pan-y; }
+  }
+</style>
+
+<main class="shell">
+  <header class="brand">
+    <img class="seal" src="svg/vinca-seal.svg" alt="">
+    <h1><span class="g">宝石花工坊</span></h1>
+    <p class="it soft"><span class="g">The Gemstone Workshop</span></p>
+  </header>
+
+  <div class="stone-wrap">
+    <gem-stone recipe="坦桑石，长春花形，6.26 毫米，深浅0.45" tilt="-4.72,-5.17" fill="0.78"></gem-stone>
+  </div>
+
+  <section class="info">
+    <div class="light stone-cn"><span class="g" id="stone-cn">坦桑石</span></div>
+    <div class="it soft stone-en" id="stone-en"><span class="g">Zoisite var. Tanzanite</span><span class="g en-dot">·</span><span class="g">Vinca Cut</span></div>
+    <img class="gem-div" src="svg/gem-divider.svg" alt="">
+    <div class="soft spec1"><span class="g" id="spec1">长春花形 · 6.26 mm · 1.13 ct · 加热</span></div>
+    <div class="muted spec2"><span class="g" id="spec2">折射率 1.695 · 色散 0.021 · 比重 3.35 · 硬度 6–7</span></div>
+  </section>
+
+  <nav class="nav-row" aria-label="主入口">
+    <a class="btn" id="go-book" href="book.html?p=zoisite&sel=tanzanite&cut=vinca&t=0.45&mm=6.26"><span class="g">去宝石册</span></a>
+    <img class="nav-sep" src="svg/four-star.svg" alt="">
+    <a class="btn" id="go-card" href="card.html"><span class="g">做纪念卡</span></a>
+    <img class="nav-sep" src="svg/four-star.svg" alt="">
+    <button class="btn" id="copy" type="button"><span class="g">复制配方</span></button>
+  </nav>
+
+  <section class="doors" aria-label="图册入口">
+    <a class="door" href="book.html">
+      <div class="pic"><img src="share/door-sapphire.png" alt="宝石册"></div>
+      <div class="t"><span class="g">宝石册</span></div>
+    </a>
+    <a class="door" href="flowers.html">
+      <div class="pic tulip"><img src="share/door-tulip.png" alt="花册"></div>
+      <div class="t"><span class="g">花册</span></div>
+    </a>
+  </section>
+
+  <footer class="soft foot-row">
+    <span class="g" id="stat-species">50 种宝石</span>
+    <img class="foot-sep" src="svg/four-star.svg" alt="">
+    <span class="g" id="stat-colors">194 个颜色</span>
+    <img class="foot-sep" src="svg/four-star.svg" alt="">
+    <span class="g" id="stat-cuts">39 种切工</span>
+  </footer>
+</main>
+
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+import { SPECIES, GEMS, CUTN, depthAt, nameAt } from './gems.js';
+import { cutsFor } from './stone.js';
+import { carats } from './carat.js';
+import { treatCard } from './loose.js';
+
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search), shot = q.has('shot'), stone = $('gem-stone'), DEG = Math.PI / 180;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)').matches;
+if (shot) stone.setAttribute('still', '');
+
+const loaded = () => new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+const first = loaded();
+
+const nSpecies = Object.keys(SPECIES).length;
+const nColors = Object.values(SPECIES).reduce((n, sp) => n + Object.keys(sp.colors).length, 0);
+const nCuts = new Set(Object.values(GEMS).flatMap(g => cutsFor(g))).size;
+$('#stat-species').textContent = `${nSpecies} 种宝石`;
+$('#stat-colors').textContent = `${nColors} 个颜色`;
+$('#stat-cuts').textContent = `${nCuts} 种切工`;
+
+await import('./gem-stone.js');
+await first;
+
+const g = stone.gem, s = stone.parsed, k = depthAt(g, s.t);
+const [L, W, ct] = carats(stone.mesh, g, s.mm);
+const [treat] = treatCard(g);
+const span = v => [v].flat().join('–');
+const sz = W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`;
+$('#stone-cn').textContent = nameAt(g, k);
+$('#spec1').textContent = [CUTN[g.cut], `${sz} mm`, `${ct.toFixed(2)} ct`, treat].filter(Boolean).join(' · ');
+$('#spec2').textContent = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${g.disp}`, g.sg != null && `比重 ${g.sg}`, g.hard != null && `硬度 ${span(g.hard)}`].filter(Boolean).join(' · ');
+
+$('#go-book').href = `book.html?p=${encodeURIComponent(g.species)}&sel=${encodeURIComponent(s.key)}&cut=${encodeURIComponent(s.cut)}&t=${s.t}&mm=${L.toFixed(2)}`;
+$('#go-card').href = `card.html?r=${encodeURIComponent(stone.line)}`;
+$('#copy').onclick = () => navigator.clipboard.writeText(stone.line).then(() => '已复制', () => '没复制上').then(t => {
+  $('#copy .g').textContent = t;
+  setTimeout(() => { $('#copy .g').textContent = '复制配方'; }, 1500);
+});
+
+let pose = null, base = null, ref = null;
+function lean([dx, dy]) {
+  const P = stone.pose;
+  if (!P || P.roll || P.sway) return;
+  if (P !== pose) { pose = P; base = P.REST; }
+  let p = [base[0] + dx * DEG, base[1] + dy * DEG];
+  for (let i = 0; i < 4; i++) p = P.pull(P.side(P.LENS ? P.pull(p, ...P.LENS) : p, P.M), [0, 0], P.LIM);
+  P.REST = p;
+}
+const clamp = v => Math.max(-9, Math.min(9, v));
+function tilt(e) {
+  if (calm.matches || e.beta == null || (screen.orientation?.angle ?? 0) !== 0) return;
+  const v = [e.beta, e.gamma];
+  ref = ref ? ref.map((r, i) => r + (v[i] - r) * 0.008) : v;
+  lean(v.map((x, i) => clamp((x - ref[i]) * 0.35)));
+}
+const listen = () => addEventListener('deviceorientation', tilt);
+const DOE = window.DeviceOrientationEvent;
+if (!shot && coarse && DOE && !calm.matches) {
+  if (typeof DOE.requestPermission === 'function') {
+    stone.addEventListener('click', () => { DOE.requestPermission().then(st => st === 'granted' && listen(), () => {}); }, { once: true });
+  } else listen();
+}
+
+if (shot) document.title = '宝石花工坊 · ready';
+</script>
+</body>
+</html>
