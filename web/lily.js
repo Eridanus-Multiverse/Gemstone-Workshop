@@ -42,6 +42,39 @@ function bellGeo(R, H, e, seg = 96, rows = 30) {
   return g;
 }
 
+// 原配的珠和贝母保留原来的车法。换刻面料时，圆铃磨成刻面珠，钟口分成六片相接的瓣石。
+function cutBell(st, R, H, round, envFor) {
+  const group = new THREE.Group(), gem = GEMS[st.key], env = envFor(gem, 'petal');
+  const points = [];
+  if (round) {
+    for (let i = 0; i <= 8; i++) {
+      const t = i * Math.PI / 8;
+      for (let j = 0; j < (i === 0 || i === 8 ? 1 : 12); j++) {
+        const a = (j + (i % 2) / 2) * Math.PI / 6;
+        points.push([R * Math.sin(t) * Math.cos(a), R * Math.sin(t) * Math.sin(a), R * Math.cos(t)]);
+      }
+    }
+  } else {
+    for (const [v, radius] of [[0, .12], [.12, .62], [.36, .94], [.62, 1], [.84, 1], [1, 1.19]]) {
+      for (let j = -2; j <= 2; j++) {
+        const a = j * Math.PI / 12, tip = v === 1 ? Math.cos(3 * a) : 0;
+        const r = R * (radius - .16 * tip);
+        points.push([r * Math.cos(a), r * Math.sin(a), H * (.29 * tip - v)]);
+      }
+    }
+    points.push([.58 * R, 0, -.55 * H]);
+  }
+  const m = gemMesh(st.key, 2 * R, env, 'petal', undefined, points);
+  tint(m, gem, st.k);
+  if (m.material.uniforms.unit) m.material.uniforms.unit.value = .6 / (round ? 2 * R : .64 * R);
+  for (let i = 0; i < (round ? 1 : 6); i++) {
+    const part = i ? m.clone() : m;
+    part.rotation.z = i * Math.PI / 3;
+    group.add(part);
+  }
+  return group;
+}
+
 function lilyKind(bells) {
   const pearlBells = bells === 'pearl';
   return {
@@ -55,9 +88,11 @@ function lilyKind(bells) {
       const stalk = new THREE.CatmullRomCurve3([A, A.clone().add(V3(0, 0.05 * s, 0.07 * s)), A.clone().add(V3(0.06 * s, 0.12 * s, 0.09 * s)), A.clone().add(V3(0.15 * s, 0.14 * s, 0.08 * s))]).getPoints(20);
       const sw = stalk.map((_, i) => 2 * s * lerp(0.02, 0.014, i / 20));   // 一小截弯过来的花梗
       const geos = [sweep(stalk, sw, sw)];
-      const pearl = GEMS[o.petal.key].kind === 'pearl' ? o.petal : { key: 'akoya', k: 1 };   // 铃只做珍珠层的
-      const m = gemMesh(pearl.key, 2 * R, envFor(GEMS[pearl.key], 'pearl'), 'pearl');
-      tint(m, GEMS[pearl.key], pearlBells ? pearl.k : 0.4 * pearl.k);   // 贝母比珍珠白一些
+      const st = o.petal, gem = GEMS[st.key], faceted = st.cut === 'petal';
+      const pearl = gem.kind === 'pearl' ? st : { key: 'akoya', k: 1 };
+      const m = faceted ? cutBell(st, R, H, pearlBells, envFor)
+        : gemMesh(pearl.key, 2 * R, envFor(GEMS[pearl.key], 'pearl'), 'pearl');
+      if (!faceted) tint(m, GEMS[pearl.key], pearlBells ? pearl.k : 0.4 * pearl.k);
       m.quaternion.copy(turn);
       // 珍珠铃顶上一粒压扁的小金帽，接着花梗
       if (pearlBells) { const c = A.clone().addScaledVector(dir, 0.04 * R); geos.push(new THREE.SphereGeometry(0.3 * R, 14, 10).scale(1, 1, 0.5).applyQuaternion(turn).translate(c.x, c.y, c.z)); }
@@ -69,6 +104,10 @@ function lilyKind(bells) {
         if (Math.abs(e - now) < 1e-4) return;
         now = e;
         if (pearlBells) { const sc = 0.6 + 0.4 * e; m.scale.setScalar(sc); m.position.copy(A).addScaledVector(dir, R * sc + 0.02 * R); }
+        else if (faceted) {
+          const width = .42 + .58 * e;
+          m.scale.set(width, width, .56 + .44 * e);
+        }
         else { m.geometry.dispose(); m.geometry = bellGeo(R, H, e); }
       };
       setBloom(h.bloom ?? 1);

@@ -40,7 +40,7 @@
   body.png { background: #333; }
   .png gem-stone, .png #card, .png #back { display: none; }
   .png #still { display: block; }
-  @media (pointer: coarse) { gem-stone { touch-action: pan-y; } }
+
 </style>
 <gem-stone></gem-stone>
 <button id="back">回去</button>
@@ -50,7 +50,7 @@
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 <script type="module">
-// 裸石页：一颗石头放大（<gem-stone>，见 gem-stone.js：棚、姿势、慢转、拖动和边、回弹都在那），旁边一张小卡：
+// 裸石页：一颗石头放大（<gem-stone>，见 gem-stone.js：棚、姿势、自由拖动、惯性和双击复位都在那），旁边一张小卡：
 // 名字品级、切工、多大、处理（AGTA 代码）、光学数和产地；「复制配方」复制那一行，「存图」存一张透明底、1024 见方的图，石头占八成。
 // ?r=一行配方（loose.js） ?shot（截图：不转，画好标 ready） ?rz=再转多少 ?tilt=rx,ry（度） ?png（截图时把要存的那张图摆到深灰底上）
 // ?rt 自检（carat.js 的大小、切工处理，loose.js 的配方往返）：结果进控制台和标题，标题带 ready 截图那边就收；只跑自检，石头不搭
@@ -73,12 +73,15 @@ if (q.has('rt')) {
   document.title = `${sums.join(' ')} · ready`;
   await new Promise(() => {});
 }
+import { stoneLink, setLight, setPose } from './stone-link.js';
+setLight(stone, q);
 stone.setAttribute('background', '#' + new Color(...WORLD).getHexString());   // 棚外的底：不透明，跟改用元素前一样
 if (q.has('shot')) stone.setAttribute('still', '');
 for (const [k, a] of [['tilt', 'tilt'], ['rz', 'turn']]) if (q.has(k)) stone.setAttribute(a, q.get(k));
 stone.setAttribute('recipe', q.get('r') ?? '');
 await import('./gem-stone.js');   // 属性先摆好再定义元素：接上就是这一颗，不先搭一颗默认的
 await new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+setPose(stone, q);
 const { gem: g, parsed: s, line, mesh } = stone, e = toEdits(s), k = depthAt(g, s.t);
 
 // 小卡
@@ -93,7 +96,7 @@ $('#card').innerHTML = [`<h1>${name}${grade ? `<small>${grade}</small>` : ''}</h
   `<p>${W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`} 毫米 · ${ct.toFixed(2)} 克拉</p>`,
   treat && `<p>${treat}${code ? ` <small>${code}</small>` : ''}</p>`,
   `<p class="dim">${optics}</p>`,
-  `<div id="btns"><button id="copy">复制配方</button><button id="save">存图</button><button id="glb">存模型</button><a id="makecard" href="card.html?r=${encodeURIComponent(line)}">做纪念卡</a></div>`].filter(Boolean).join('');
+  `<div id="btns"><button id="copy">复制配方</button><button id="save">存图</button><button id="glb">存模型</button><a id="makecard" href="card.html">做纪念卡</a></div>`].filter(Boolean).join('');
 
 for (const [label, words] of [['未用切工', s.unusedCuts], ['认不出', s.skipped]]) {
   if (!words.length) continue;
@@ -103,6 +106,11 @@ for (const [label, words] of [['未用切工', s.unusedCuts], ['认不出', s.sk
   $('#btns').before(note);
 }
 
+const toCard = () => {
+  $('#makecard').href = stoneLink('card.html', line, +q.get('light'), q.get('uv'), stone) + '&from=stone';
+};
+toCard();
+$('#makecard').onclick = toCard;
 $('#copy').onclick = () => navigator.clipboard.writeText(line).then(() => '已复制', () => '没复制上').then(t => { $('#copy').textContent = t; setTimeout(() => { $('#copy').textContent = '复制配方'; }, 1500); });
 $('#save').onclick = async () => {
   const a = document.createElement('a');

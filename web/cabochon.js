@@ -20,7 +20,7 @@ import { NEEDLE_GLSL, NEEDLES, needles } from './rutile.js';   // 发晶的针�
 import { FISS_GLSL, fissures, fissOf } from './fissure.js';   // 裂隙（跟刻面同一套）
 import { GLITTER_GLSL } from './glitter.js';
 import { TUBE_GLSL, DROP_GLSL, drops, tubeMix } from './fluid.js';   // 海蓝宝的雨、指纹、两相包体
-import { dome } from './studio.js';
+import { dome, plainDome } from './studio.js';
 import { WEIGH } from './msaa.js';   // 画进合成器的靶时按亮度加权（见 msaa.js）
 
 // 400–700 nm 每 20 nm 一根：CIE 1931 配色函数（Wyman–Sloan–Shirley 2013 的拟合）→ 线性 sRGB，
@@ -1124,7 +1124,7 @@ bool nextPetal(vec3 o, vec3 r) {
 }
 #define OCC 0.3   // 瓣缝里光少，映出来的隔壁那片瓣压到三成（0.5 也试过：黑缝一样没了，整朵的粉却亮出去一截，偏了定下来的那个粉）
 #endif
-#if defined(CLEAN_DOME) || defined(STAR_WINDOW)
+#if defined(CLEAN_DOME) || defined(STAR_WINDOW) || defined(LIT_PAD)
 // 镜头左上挂一扇柔窗。在反射方向上量到窗中心的角距，弧面一转，窗影也跟着变形。
 float windowShape(vec3 reflected, float halo, out float room) {
   vec3 w = mat3(viewMatrix) * reflected;
@@ -1366,7 +1366,9 @@ void main() {
 #ifndef ENVR
 #define ENVR env
 #endif
-#ifdef CLEAN_DOME
+#ifdef LIT_PAD
+  vec3 col = F * domeWindow(rw, vec3(0.96));
+#elif defined(CLEAN_DOME)
   vec3 col = F * domeWindow(rw, min(kE, vec3(0.66)));
 #elif defined(STAR_FALLOFF)
   float room;
@@ -1666,6 +1668,27 @@ void main() {
     thr *= exp(-sigT * tt);
 #endif
     o += d * tt;
+#ifdef LIT_PAD
+    // 只在折射光落到平底时取灯板。thr 已扣掉入射的菲涅耳、这段路的吸收和散射。
+    // 灯板贴着细磨底，朝边缘收到的光少；不再把同一束光送到黑绒或叠一层镜反。
+    if (M.z < -0.9) {
+      vec2 q = o.xy / R.xy - vec2(0.23, -0.30);
+      float light = 0.065 + 1.04 * exp(-1.75 * dot(q, q));
+      // 入射光穿过圆顶的距离 L，出射的实际段长 tt 已计入 thr。散开的光在逃逸锥外会折回，再穿一次身子到达底面。
+      // 用余弦加权半球的平均斜程（2 倍厚度）估计每次往返，按通道累加内反射。
+      float L = exitLen(o, upO);
+      float escape = 1.0 / (ior * ior);
+      vec3 incoming = exp(-sigT * L);
+      vec3 bounce = exp(-min(sigE, sigT) * (4.0 * exitLen(o, vec3(0.0, 0.0, 1.0))));
+#ifdef FROST
+      // 棚光在磨砂底的散射仍由透镜计算，灯板只补透光。
+      col += thr * frostBase(o, kO, Eamb, Ek, alb, sigE, upO, sigT);
+#endif
+      col += thr * light * incoming * escape / (1.0 - (1.0 - escape) * bounce);
+      thr = vec3(0.0);
+      break;
+    }
+#endif
     if (dot(d, M) < 0.0) M = -M;   // 出口的外法线一律顺着光走的方向
 #ifdef KEYIN
     // 乳白的月光石，磨砂的底（真蛋面多半只抛弧面）：主灯经弧面这只透镜收拢、落到底上的光，从里面漫反回去 KEYIN 那么多（照 frostBase，没散过的只背散回一小份）。
@@ -1800,6 +1823,20 @@ void main() {
   }
   vec3 col = colK;
 #endif
+#if SHAPE == 0 && (defined(LIT_PAD) || defined(CBASE))
+  // 从背面直接看见磨砂底时，白卡不跟石头一起翻。按圆顶到这个底点的厚度算透光，
+  // 再加来自固定棚窗的宽反光。保留一小份直透，压掉正穿底面时的全反射亮环。
+  if (vCam.z < 0.0 && I.z > 1e-6 && abs(vCam.z + t * I.z) < 1e-5) {
+    vec3 foot = vCam + I * t;
+    vec3 normal = vec3(0.0, 0.0, -1.0);
+    float lengthIn = hitEllipsoid(foot, refract(I, normal, 1.0 / ior)).y;
+    vec3 transmitted = exp(-(sigA + haze * 0.25) * max(lengthIn, 0.0));
+    float key = max(dot(toWorld(normal), normalize(vec3(-0.45, 0.45, 0.77))), 0.0);
+    float radius = length(foot.xy / R.xy);
+    vec3 back = (0.20 + 0.16 * key) * (1.0 - 0.68 * radius * radius) * transmitted;
+    col = back + 0.045 * key + 0.065 * min(col, vec3(1.0));
+  }
+#endif
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -1811,6 +1848,8 @@ const rad = d => d * Math.PI / 180;
 //   （白纸 0.85 亮三十上下、锆石里浮出一只淡内圆；再低皇家蓝发暗，到灰卡圆顶里成虹膜）。STAND_DK 料按几成深：原来的 deep 按光只穿一回倒推，
 //   垫了底座正中那份光下去、上来走两趟，料按一半深脸面才是颜色名那个颜色
 const STAND_RHO = 0.55, STAND_DK = 0.5;
+// 透光棚的灯板也按圆蛋面标定浓度，取正上方灯箱 GLASS.top 的双程档。实际大小仍按每段厘米数计算。
+const PAD_DEEP = 1.6;
 const envMip = a => Math.max(0, Math.log2(a / (Math.PI / 2 / 512))) + 0.2;   // 糊开 a 弧度，取 512 的环境图第几级
 
 // 光泽（gems.json 里写 gloss）：表面反光糊开几度（高斯 σ）、反多少。没写的是镜面，跟刻面一样利。
@@ -1924,13 +1963,14 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
     Object.assign(extra, { zS: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, zB: { value: new Array(17).fill(99) }, nZ: { value: 1 }, zW: { value: 0 } });
   }
   const frost = !g.sig && g.room === 'clear';   // 进亮棚透光那半边、写 color（不写 body）的：雾轻、看得进去的半透明蛋面，光真的在身子里走，平底磨砂（见 FROST）
+  if (plainDome(g) && (frost || g.phen === 'adularescence') && !env.uv) defines.LIT_PAD = 1;
   if (g.sig || frost) {   // 主灯：棚的灯单里第一盏
     const L = env.lights?.[0];
     Object.assign(extra, { kDir: { value: new THREE.Vector3(...(L?.dir ?? [0, 0, 1])) }, kE: { value: new THREE.Vector3(...(L?.I ?? [0, 0, 0])) } });
     if (frost) { defines.FROST = BASE.toFixed(3); extra.kR = { value: L?.rad ?? 0 }; }
     if (frost && g.polished) defines.PBASE = 1;   // 底也抛光的（见着色器 PBASE）
   }
-  if (env.key && !g.sig && !frost && g.haze && !g.autoHaze) {   // 只写 haze 的乳白石头进 pol 那间：身子从侧面那条主灯照进来（studio.js 的 keyIn）
+  if (env.key && !g.sig && !frost && (g.haze || defines.LIT_PAD) && !g.autoHaze) {   // 只写 haze 的乳白石头进 pol 那间：身子从侧面那条主灯照进来（studio.js 的 keyIn）
     defines.KEYIN = BASE.toFixed(3);   // 值是磨砂底反回去几成
     Object.assign(extra, { kDir: { value: new THREE.Vector3(...env.key.dir) }, kE: { value: new THREE.Vector3(...env.key.I) }, kR: { value: env.key.rad }, kAmb: { value: new THREE.Vector3(...env.key.amb) } });
   }
@@ -2040,7 +2080,8 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
     mat.uniforms.sh.value = env.sh.map(v => v.clone().multiplyScalar(g.cab.light));
     for (const c of mat.uniforms.lc.value) c.multiplyScalar(g.cab.light);
   }
-  mat.userData = { turn: rad(g.cab?.turn ?? 0), r: rx, deep: (g.cab?.deep ?? 1) * (env.deep && dome(g) === 'glass' ? env.deep * rx / rz * (defines.CBASE ? STAND_DK : 1) : 1), hazeK: g.cab?.haze ?? 1 };   // 灯箱那间（studio.js 的 GLASS.deep）：脸面上的颜色按圆蛋面定，矮的蛋面光穿的路短，按高换算，蛋面、圆蛋面一样深
+  const deep = defines.LIT_PAD && frost ? PAD_DEEP : env.deep && dome(g) === 'glass' ? env.deep * (defines.CBASE ? STAND_DK : 1) : 0;
+  mat.userData = { turn: rad(g.cab?.turn ?? 0), r: rx, deep: (g.cab?.deep ?? 1) * (deep ? deep * rx / rz : 1), hazeK: g.cab?.haze ?? 1 };   // 灯箱那间（studio.js 的 GLASS.deep）：脸面上的颜色按圆蛋面定，矮的蛋面光穿的路短，按高换算，蛋面、圆蛋面一样深
   // g.cab：切蛋面的料跟刻面料不是一档，另乘的吸收（deep）、雾（haze，gems.js 的 tint 也乘它），另给的片子（glitter）。印度日长石：刻面挑片少、干净的料，
   //   颜色名说的是台面上的金橙；磨蛋面的是片多、裂多的那档，红褐的身子是片子和裂把光散开、在身子里走出来的，片子也排得乱
   const box = g.rose && new THREE.BoxGeometry(...[0, 1, 2].map(i => g.rose.hi[i] - g.rose.lo[i])).translate(...[0, 1, 2].map(i => (g.rose.hi[i] + g.rose.lo[i]) / 2));

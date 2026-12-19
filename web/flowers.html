@@ -28,7 +28,16 @@
   #head h1 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: .04em; }
   #head p { margin: 4px 0 0; font-size: 12px; opacity: .55; max-width: 46em; }
   #cardlink { margin: 8px 0 0; font-size: 12px; opacity: 1 !important; }
-  #makecard { padding-bottom: 3px; border-bottom: 1px solid #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; text-decoration: none; }
+  #cardlink:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; }
+  #petal-label { opacity: .7; margin-right: 10px; }
+  #petal { appearance: none; -webkit-appearance: none; cursor: pointer; font: inherit; padding: 0 2px 3px;
+    min-width: 7em; max-width: 12em; border: 0; border-radius: 0; background: transparent; color-scheme: dark; }
+  #makecard, #petal { padding-bottom: 3px; border-bottom: 1px solid #E5D4A6; border-image: linear-gradient(90deg, #C9B27D, #F2E7C9 50%, #C9B27D) 1; color: #E5D4A6; text-decoration: none; }
+  @media (pointer: coarse) {
+    #cardlink:not([hidden]) { gap: 6px 16px; font-size: 14px; }
+    #petal, #makecard { padding-top: 10px; padding-bottom: 10px; }
+    #petal { font-size: 16px; min-width: 5em; max-width: min(11em, 42vw); }
+  }
   #stage { position: relative; flex: 1; min-height: max(240px, 45vh); overflow: hidden; }
   #stage canvas { display: block; touch-action: none; cursor: pointer; }
   .tag { position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font-size: 12px; opacity: .55; }
@@ -36,7 +45,7 @@
   @media (pointer: coarse) { #stage canvas { touch-action: pan-y; } }
 </style>
 <nav id="shelf"></nav>
-<header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><a id="makecard" href="card.html">做纪念卡</a></p></header>
+<header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><label id="choose"><span id="petal-label">换花瓣</span><select id="petal"></select></label><a id="makecard" href="card.html">做纪念卡</a></p></header>
 <div id="stage"></div>
 <pre id="err"></pre>
 <script type="importmap">
@@ -53,11 +62,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { resolvePass } from './msaa.js';
 import { AccumPass } from './accum.js';
-import { studio, rooms, velvet, WORLD, flare } from './studio.js';
+import { touchStudio, studio, rooms, velvet, WORLD, flare } from './studio.js';
 import { KINDS, rollHead, headMesh, rand } from './flower.js';
-import { GEMS } from './gems.js';
-import { findStone, cutFor, tAt } from './stone.js';
-import { format } from './loose.js';
+import { findStone, cutFor } from './stone.js';
+import { order, petals, petalFor } from './flower-order.js';
 
 const $ = s => document.querySelector(s);
 const say = s => { $('#err').textContent += s + '\n'; };
@@ -83,7 +91,8 @@ const ABOUT = {
 
 const stage = $('#stage');
 const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: shot });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const touch = touchStudio(renderer), fullRatio = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(fullRatio);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.debug.onShaderError = (gl, prog, vs, fs) => say('着色器没编过：\n' + gl.getShaderInfoLog(fs) + gl.getShaderInfoLog(vs));
 stage.append(renderer.domElement);
@@ -99,20 +108,33 @@ composer.addPass(resolvePass());   // 石头按亮度加权画进靶，这里除
 // 泛光取亮按三通道最亮的、过亮的先压到 16，再亮也只泛一小圈、不成雾（studio.js 的 flare）；只改泛光取亮那一步，画面本身不动
 const bloom = flare(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0, 8.0), 16);
 composer.addPass(bloom);
-const accum = new AccumPass(), AA = Math.max(1, +(q.get('aa') ?? 16));   // fit() 里 composer.setSize 会把它清零：换花、重排、换尺寸都重新攒
+const accum = new AccumPass(), AA = Math.max(1, +(q.get('aa') ?? (touch ? 4 : 16)));   // fit() 里 composer.setSize 会把它清零：换花、重排、换尺寸都重新攒
 composer.addPass(accum);
 composer.addPass(new OutputPass());
 const envFor = await rooms(renderer, new THREE.Vector3(0, 0, 0.3), ELEV);   // 石头进哪间棚：宝石册那一套（studio.js 的 rooms），绿松石、玉这些当瓣也进亮棚
 
-// 这种花默认配的石头（宝石册里的名字）
-const order = kind => {
-  const st = (role, text) => { const f = findStone(text); return { key: f.key, k: f.k, cut: cutFor(role, f.key, f.cut) }; };
-  const d = KINDS[kind].stones;
-  return { petal: st('petal', d.petal), center: st('center', d.center ?? d.petal), metal: 'yellow' };
-};
+const picker = $('#petal');
+function choose(k, comparison) {
+  const all = k === 'all', petal = !all && petalFor(k, comparison?.[0] ?? q.get('petal'));
+  $('#cardlink').hidden = all;
+  $('#choose').hidden = !!comparison;
+  q.set('k', k);
+  if (all || comparison) q.delete('petal');
+  else {
+    const original = KINDS[k].stones.petal;
+    picker.replaceChildren(new Option(petals.has(original) || !k.startsWith('lily') ? '原配 · ' + original : '原配', original));
+    for (const name of petals.keys()) if (name !== original) picker.add(new Option(name, name));
+    picker.value = petal;
+    q.set('petal', petal);
+  }
+  if (!all) $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal });
+  history.replaceState(null, '', '?' + q + location.hash);
+  return petal;
+}
+picker.onchange = () => { q.set('petal', picker.value); show(kind); };
 
 const WIDE = 1.3, GAP = 1.75, GAPY = 2.3;   // 每朵花开足了多宽（厘米）、朵与朵隔多远（上下隔得开些：玫瑰高，顶会盖住上一排的花名）
-let kind = KINDS[q.get('k')] || q.get('k') === 'all' ? q.get('k') : Object.keys(KINDS).find(k => KINDS[k].cn === q.get('k')) ?? 'sakura', flowers = [], COLS = 1, ROWS = 1;
+let kind = Object.hasOwn(KINDS, q.get('k')) || q.get('k') === 'all' ? q.get('k') : Object.keys(KINDS).find(k => KINDS[k].cn === q.get('k')) ?? 'sakura', flowers = [], COLS = 1, ROWS = 1;
 // k 是一种花：摆成花苞、半开、全开一排；'all' 是每种花开足一朵，一排几朵照窗口挑（fit）
 function show(k) {
   kind = k;
@@ -126,12 +148,13 @@ function show(k) {
   const items = all ? Object.keys(KINDS).map(kk => ({ kk, b: 1 })) : ST ? ST.map(st => ({ kk: k, b: 1, st })) : STAGES.map(b => ({ kk: k, b }));
   $('#title').textContent = all ? '花册' : KINDS[k].cn;
   $('#about').textContent = all ? '每种花开足一朵。点哪一朵，它慢慢合成花苞；再点一下，慢慢开。' : ABOUT[k] ?? '';
-  const f0 = !all && findStone(ST?.[0] ?? KINDS[k].stones.petal);
-  $('#cardlink').hidden = !f0;
-  if (f0) $('#makecard').href = `card.html?r=${encodeURIComponent(format({ key: f0.key, cut: GEMS[f0.key].cut, t: tAt(GEMS[f0.key], f0.k) }))}`;
+  const choice = choose(k, ST);
+  if (!all && !ST && choice !== KINDS[k].stones.petal) {
+    $('#about').textContent = '花瓣用' + choice + '。' + (KINDS[k].stones.center ? '花心用' + KINDS[k].stones.center + '。' : '');
+  }
   COLS = all ? 3 : ST ? Math.min(3, items.length) : items.length; ROWS = Math.ceil(items.length / COLS);
   flowers = items.map(({ kk, b, st }, i) => {
-    const K = KINDS[kk], s = WIDE / K.head, h = { ...rollHead(rand(1009 + 31 * i), s, kk), bloom: b, shut: TRY?.[i] }, o = order(kk);
+    const K = KINDS[kk], s = WIDE / K.head, h = { ...rollHead(rand(1009 + 31 * i), s, kk), bloom: b, shut: TRY?.[i] }, o = order(kk, all || ST ? null : choice);
     if (st) { const f = findStone(st); if (f) o.petal = { key: f.key, k: f.k, cut: cutFor('petal', f.key, f.cut) }; else say(`认不出石头：${st}`); }
     const { group, setBloom } = headMesh(h, o, envFor);
     const z = K.drop * s + 0.002;   // 摆的位置在 fit() 里定（「全部」那页一排几朵跟着窗口变）
@@ -148,7 +171,7 @@ for (const k of ['all', ...Object.keys(KINDS)]) {
   const b = document.createElement('button');
   b.textContent = k === 'all' ? '全部' : KINDS[k].cn;
   b.dataset.k = k;
-  b.onclick = () => show(k);
+  b.onclick = () => { if (kind !== k) q.delete('petal'); show(k); };
   $('#shelf').append(b);
 }
 
@@ -204,6 +227,8 @@ renderer.setAnimationLoop(() => {
     f.setBloom(f.b);
     accum.n = 0;   // 开合着：不错开、不累积，没有拖影
   }
+  const pr = touch && flowers.some(f => f.b !== f.to) ? Math.min(1, fullRatio) : fullRatio;
+  if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); fit(); }
   if (frames < 3) accum.n = 0;   // 头三帧照旧当热身
   accum.step(composer, camera, AA);   // 攒够了就不再画，停着不白烧显卡
   if (++frames >= 3 && accum.n >= AA && !document.title.includes('ready')) document.title = '花册 · ready';

@@ -462,7 +462,7 @@ export const KINDS = {
       slots.push({ az: 0, base: [0, 0], open: [0, 0], shut: [0, 0], lag: 0.35, grow: 0.1, objs: [], metal: [wire([V3(0, 0, 0), V3(0, 0, 0.17 * s)], 0.012 * s), ball(V3(0, 0, 0.17 * s), 0.016 * s)] });   // 花柱
       // 苞石：跟瓣同一种料，圆形明亮式，台面朝上，直径 0.17（再大腰就碰着瓣），台面跟瓣梢齐，把苞口填满；
       // 底尖坐在轴上 ZC 高（花柱尖、花蕊顶的上面），开的时候朝底尖缩，一边缩一边往花心里沉，开到五成没了
-      const BR = 0.17 * s, ZC = 0.08 * s, bud = stoneMesh(o.center, BR, envFor);
+      const BR = 0.17 * s, ZC = 0.08 * s, bud = stoneMesh(o.petal.cut === 'petal' ? { ...o.petal, cut: 'brilliant' } : o.center, BR, envFor);
       bud.geometry.computeBoundingBox();
       bud.position.z = -bud.geometry.boundingBox.min.z;
       slots.push({ az: 0, base: [0, ZC], open: [0, 0], shut: [0, 0], grow: b => 1 - smooth(0, 0.5, b), objs: [bud] });

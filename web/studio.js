@@ -306,6 +306,15 @@ const glassFloor = (x, y, z, t) => {
 //   第四、五个数给了就在几度到几度又暗下去，成一圈环（DARKB.darkfield）；不给是 91°、92°，往下最多 90°，碰不到
 const glossFloor = (d, [f, d0, d1, d2 = 91, d3 = 92] = DARKB.gloss.floor, a = Math.asin(Math.min(1, d)) * 180 / Math.PI) => f * THREE.MathUtils.smoothstep(a, d0, d1) * (1 - THREE.MathUtils.smoothstep(a, d2, d3));
 const silkKey = (elev, at) => { const [[e0, a0], [e1, a1]] = SILKR.key, a = (at ?? a0 + (a1 - a0) * (elev - e0) / (e1 - e0)) * Math.PI / 180; return [0, 40 * Math.cos(a), 40 * Math.sin(a)]; };   // at：宝石册暗星光那间直接给仰角（DARKB.silk）
+// 只给触屏交互页缩棚。每间棚都要保留六面半浮点贴图，还要把六面读回算球谐。
+// 刻面的小射灯留 256，蛋面的大柔光用 128。截图、桌面和其它调用方仍用原尺寸。
+const compact = new WeakSet();
+export function touchStudio(renderer) {
+  if (!matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('shot')) return false;
+  compact.add(renderer);
+  return true;
+}
+
 function studioCube(renderer, center = new THREE.Vector3(), { tent, uv, elev = 68, metal, dark, box, silk, book, dim = 1 } = {}) {
   const room = new THREE.Scene(), B = { ...BOX, ...box }, GL = { ...DARKB.gloss, ...book?.gloss };   // box 可以给一份要换的字段（DIM）；book.gloss：条灯那间换几样（DARKB 里月光石、珍珠、透光的几间）
   room.background = new THREE.Color(...WORLD);
@@ -423,7 +432,8 @@ function studioCube(renderer, center = new THREE.Vector3(), { tent, uv, elev = 6
   const gain = dim * (box ? B.gain ?? 1 : silk ? SILKR.gain : tent === 'side' ? SIDE.gain : tent === 'glass' ? GLASS.gain : tent === 'ring' || tent === 'fill' ? RING : 1);   // dim：同一间整体调暗（WHITE_LAM）
   if (gain !== 1) { room.traverse(o => o.material?.color.multiplyScalar(gain)); for (const l of lights) l.I = l.I.map(x => x * gain); }
   // 石头和珍珠用这张：刻面石只取最锐那一级（亮点要锐才打得出火彩），珍珠层的反光和体色取糊的几级
-  const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  const size = compact.has(renderer) ? (tent ? 128 : 256) : 512;
+  const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cam = new THREE.CubeCamera(0.05, 500, rt);
   cam.position.copy(center); cam.update(renderer, room);
   return { room, lights, rt, cam, GL };
@@ -435,9 +445,13 @@ export async function studio(renderer, center = new THREE.Vector3(), options = {
   if (tent === 'silk') return silkOf(await studio(renderer, center, { tent: 'star', elev, silk: true, book }), await studio(renderer, center, { tent: 'ring', elev }));
   const { room, lights, rt, cam, GL } = studioCube(renderer, center, options);
   // 金面、布、珍珠用这张：预滤过的
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const soft = pmrem.fromScene(room, 0, 0.05, 500).texture;
-  pmrem.dispose();
+  let soft;
+  // 自写的宝石着色器只读 sharp 和球谐，只有台布、紫外灯下的台布和花托读 scene.environment。
+  if (!compact.has(renderer) || book === BOOK || uv || options.metal) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    soft = pmrem.fromScene(room, 0, 0.05, 500).texture;
+    pmrem.dispose();
+  }
   // 珍珠的体色用：把四周的光收成九个球谐系数
   const probe = await LightProbeGenerator.fromCubeRenderTarget(renderer, rt);
   if (silk) { room.getObjectByName('silkKey').visible = false; cam.update(renderer, room); }   // 带丝那间：小主灯只进灯单和球谐，镜面里不映（见 SILKR）
@@ -455,7 +469,7 @@ export async function studio(renderer, center = new THREE.Vector3(), options = {
   // 暗场（GL.under）：石头里散开的光（gems.js 的 hazeL、蛋面的身子）都按「上面照进来」估，暗场的光全从下面那圈进来，照原样包裹体一片黑。
   //   交出去的球谐上下翻（z 的奇次项取反）：进了石头的光就是环的光，包裹体把它散上来；镜面反光照旧查环境图，环还在下面
   const sh = tent === 'gloss' && GL.under ? probe.sh.coefficients.map((c, i) => [2, 5, 7].includes(i) ? c.clone().negate() : c) : probe.sh.coefficients;
-  return { sharp: rt.texture, soft, sh, lights, ...((tent === 'glass' || uv) && { deep: elev >= 90 ? GLASS.top : GLASS.deep }), ...(side && { side }) };
+  return { sharp: rt.texture, soft, sh, lights, uv, ...((tent === 'glass' || uv) && { deep: elev >= 90 ? GLASS.top : GLASS.deep }), ...(side && { side }) };
 }
 
 // 柔光箱的布按像素算（墙脚、两盏灯、镜头孔、黑卡）：每个像素各算一回，黑卡、孔边的亮暗交界利落。原来按 128×64 段的顶点插值，交界糊开约 3°，比色散分开红蓝两路的角度还宽
@@ -528,10 +542,16 @@ export function cameraFit(camera, wx, wy, targetZ, elev = 55, lens = 100, margin
 //   光滑的圆顶（蛋面、圆蛋面、葡萄状）进交叉偏振那间（pol）：环形灯套在相机方向上，在光滑圆顶上永远映在正中、跟主灯那个点叠成一对，石头歪也挪不开，偏振片把这圈反光滤掉、身子照旧被它托亮；糖塔的刻面把它打散成几个小白点。
 //   刻面：room: dark 的进暗场；其余进打火彩的刻面棚（刻面的着色器不画月光，刻面的长石就是一颗透明的彩色石头）。
 // elev 是相机仰角（环形灯套在相机方向上）。
-// 光滑圆顶里身子看得进去的（没有 body、phen，料本身不带雾；换蛋面时自己落的那层冰体不算）：暗棚里透过去看见的是黑，只剩弧面一圈反光，颜色读不出；拍透明的蛋面行里底下垫灯箱，颜色从身子里透出来（glass）
-export const dome = g => g.body || g.phen || g.haze && !g.autoHaze ? 'pol' : 'glass';
-// 透光料把体雾拉到零，平底下会垫白卡，换到玻璃棚。透光棚的大灯是给雾照的，会把白卡打得过曝。
-export const useCabRoom = (g, cut) => g.room === 'clear' ? cut === 'sugarloaf' || dome(g) !== 'glass' : g.room === 'bright' || g.room === 'side';
+// 普通蛋面把雾拉到零也不换棚。透光料和月光石保留照雾、游彩的灯，平底另垫漫射灯板。
+// 其余透明圆顶始终在玻璃棚用白卡。特殊包体、星线、雕花和糖塔各走自己的光路。
+export const plainDome = (g, cut = g.cut) => /^(round-)?cabochon$/.test(cut) && !g.body && !g.opaque &&
+  !g.rose && !g.grape && !g.sugar && !g.zones && !g.phantom && !g.rutile && !g.vein &&
+  !(g.silk?.fill > 0) && g.book !== 'ice' && (!g.phen || g.phen === 'adularescence');
+export function dome(g, cut = g.cut) {
+  if (plainDome(g, cut)) return g.room === 'clear' || g.phen ? 'pol' : 'glass';
+  return g.body || g.phen || g.haze && !g.autoHaze ? 'pol' : 'glass';
+}
+export const useCabRoom = (g, cut) => g.room === 'clear' ? cut === 'sugarloaf' || dome(g, cut) !== 'glass' : g.room === 'bright' || g.room === 'side';
 // 欧泊色层看一块长柔光。灯位相对镜头固定，册子的镜头比裸石低 22°。
 export function opalRoom(renderer, center, elev) {
   const opKey = new THREE.Vector3(-3, 8, 38).applyAxisAngle(new THREE.Vector3(1, 0, 0), (90 - elev) * Math.PI / 180);
@@ -561,6 +581,6 @@ export async function rooms(renderer, center = new THREE.Vector3(), elev = 68) {
   const op = opalRoom(renderer, center, elev);
   const low = await studio(renderer, center, { tent: 'gloss', elev, book: { gloss: DARKB.sugar } }), sug = [new Map(), new Map()];   // 糖塔：反光换进低处打光那间（见 DARKB.sugar），身子照旧；写 body 的、透光的各记一份
   return (g, cut = g.cut) => (e => g.phen === 'opal' ? op(e) : cut === 'sugarloaf' ? (m => m.get(e) ?? m.set(e, sugarOf(e, low, elev, !!g.body)).get(e))(sug[+!!g.body]) : e)(/cabochon|sugarloaf/.test(cut)
-    ? tent[g.book === 'ice' && (g.room === 'clear' || dome(g) === 'glass') ? g.rutile ? 'rut' : 'ice' : useCabRoom(g, cut) ? g.room : g.silk?.fill > 0 && !g.silk.fluid ? 'silk' : cut === 'sugarloaf' && dome(g) === 'pol' ? 'ring' : dome(g) === 'pol' && g.phen === 'adularescence' && !g.stack ? 'polw' : dome(g)]
+    ? tent[g.book === 'ice' && (g.room === 'clear' || dome(g, cut) === 'glass') ? g.rutile ? 'rut' : 'ice' : useCabRoom(g, cut) ? g.room : g.silk?.fill > 0 && !g.silk.fluid ? 'silk' : cut === 'sugarloaf' && dome(g, cut) === 'pol' ? 'ring' : dome(g, cut) === 'pol' && g.phen === 'adularescence' && !g.stack ? 'polw' : dome(g, cut)]
     : g.room === 'dark' ? dark : facet);
 }

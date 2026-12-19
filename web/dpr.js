@@ -5,15 +5,11 @@
 // 每帧更新，平滑后的间隔超过预算 1.5 倍（掉到刷新率三分之二以下）就降一级；回到预算 1.15 倍以内、离上次降级过了 wait 毫秒就升一级，
 // 升上去约一秒内又掉下来，wait 翻倍（最多 32 秒），免得在两级之间来回跳。
 const STEPS = [1, 0.79, 0.63, 0.5, 0.4];   // 每级像素少约四成；最低四成像素比：再低石头的刻面糊成一片
-const KEY = 'gem-render-level';
+// 降档只跟着当前渲染器走，换页后重新量。
 
 export class Scaler {
   constructor() {
     Object.assign(this, { level: 0, avg: null, P: Infinity, wait: 2000, since: 0, upAt: -1e9 });   // P：见过的最短帧间隔
-    try {
-      const level = Number(sessionStorage.getItem(KEY));
-      if (Number.isInteger(level) && level >= 0 && level < STEPS.length) this.level = level;
-    } catch {}   // 禁用存储时只记本页
   }
   get scale() { return STEPS[this.level]; }
   // 每帧报一次：dt 毫秒（两帧 rAF 时间戳之差），moving 这一帧在不在动；返回现在该用的倍数（停着是 1）
@@ -32,7 +28,6 @@ export class Scaler {
       this.level--; this.since = 0; this.upAt = 0;
     } else return this.scale;
     this.avg = 1.325 * P;   // 换级后从两条阈值的中间重新量
-    try { sessionStorage.setItem(KEY, String(this.level)); } catch {}
     return this.scale;
   }
 }

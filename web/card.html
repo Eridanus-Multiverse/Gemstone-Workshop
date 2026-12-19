@@ -62,6 +62,12 @@
   .topbar a, .topbar span { opacity: .72; }
   .topbar a { padding-bottom: 2px; border-bottom: 1px solid rgba(229, 212, 166, .32); }
 
+  #return { flex: none; margin-right: 14px; padding: 10px 0; }
+  #recipe-label { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  @media (pointer: coarse) {
+    .topbar { position: sticky; top: 0; z-index: 2; background: #000; }
+    .fields input { font-size: 16px; min-height: 38px; }
+  }
   .stage {
     width: min(100%, 430px);
     aspect-ratio: 4 / 5;
@@ -108,7 +114,7 @@
     opacity: 0;
     transition: opacity 120ms ease;
   }
-  .stone-slot.active { opacity: 1; }
+  .stone-slot.active { opacity: 1; background: #000; }
   .stage.flipped .stone-slot { pointer-events: none; }
   .stone-slot gem-stone {
     width: 100%;
@@ -186,7 +192,7 @@
 </style>
 
 <nav class="topbar">
-  <a href="index.html">宝石花工坊</a>
+  <a id="return" href="index.html">回工坊</a>
   <span id="recipe-label"></span>
 </nav>
 
@@ -195,7 +201,7 @@
     <div class="face front">
       <canvas id="front" width="1080" height="1350"></canvas>
       <div class="stone-slot" id="slot">
-        <gem-stone no-spin fill="0.8"></gem-stone>
+        <gem-stone fill="0.8"></gem-stone>
       </div>
     </div>
     <div class="face back">
@@ -233,10 +239,9 @@
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 <script type="module">
-import { SPECIES, CUTN, PATS, depthAt, nameAt } from './gems.js';
-import { carats } from './carat.js';
-import { treatCard } from './loose.js';
-import { SHAPEN } from './pearl.js';
+import { stoneCard, flowerCard } from './card-data.js';
+import { stoneLink, setLight, setPose } from './stone-link.js';
+import { toEdits } from './loose.js';
 
 const T0 = performance.now();
 const $ = s => document.querySelector(s);
@@ -266,50 +271,6 @@ function parseDateISO(s) {
   const iso = todayISO();
   const [y, m, d] = iso.split('-').map(Number);
   return { iso, y, m, d };
-}
-
-function hashNo(line) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < line.length; i++) {
-    h ^= line.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return 'No. ' + String(1 + ((h >>> 0) % 9999)).padStart(4, '0');
-}
-
-function titleKey(key) {
-  return key.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
-}
-
-function pleoHueName(hex) {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
-  if (s < 0.18 && l > 0.85) return '近无色';
-  if (s < 0.25 && l > 0.78) return '米白';
-  let h = 0;
-  if (d) {
-    h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
-    h *= 60;
-  }
-  if (h < 18 || h >= 342) return s < 0.45 && l > 0.72 ? '粉红' : '红';
-  if (h < 42) return l < 0.72 ? '褐黄' : '橙';
-  if (h < 68) return '黄';
-  if (h < 95) return '黄绿';
-  if (h < 155) return '绿';
-  if (h < 252) return l > 0.82 ? '浅蓝' : '蓝';
-  if (h < 292) return '紫';
-  return l > 0.78 ? '浅粉紫' : '品红';
-}
-
-function pleoEntry(g) {
-  if (!g.pleo?.length) return null;
-  const uniq = [...new Set(g.pleo)];
-  if (uniq.length !== 2 && uniq.length !== 3) return null;
-  const names = uniq.map(pleoHueName);
-  return [uniq.length === 3 ? '三色性' : '二色性', names.join(' · ')];
 }
 
 function splitDedication(raw) {
@@ -514,30 +475,53 @@ function drawWorkshopFooter(ctx, y = 1280) {
   ctx.restore();
 }
 
-const stone = $('gem-stone');
-const recipeParam = q.get('r') || DEFAULT_RECIPE;
-stone.setAttribute('recipe', recipeParam);
-const firstLoad = new Promise(ok => stone.addEventListener('load', ok, { once: true }));
-await import('./gem-stone.js');
-await firstLoad;
-
-const g = stone.gem, s = stone.parsed, line = stone.line, k = depthAt(g, s.t);
-const sp = SPECIES[g.species] ?? {};
-const cnName = (g.synth ? '合成' : '') + nameAt(g, k);
-const [L, W, ct] = carats(stone.mesh, g, s.mm);
-const [treat] = treatCard(g);
-const sz = W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`;
-const span = v => [v].flat().join('–');
-const noStr = hashNo(line);
-const cutWord = CUTN[g.cut] ?? '珍珠';
-
-$('#recipe-label').textContent = line;
-if (q.get('side') === 'back') $('#stage').classList.add('flipped');
-
 const byInput = $('#in-by'), msgInput = $('#in-msg'), dateInput = $('#in-date');
 byInput.value = (q.get('by') ?? '').trim();
 msgInput.value = q.get('msg') ?? DEFAULT_MSG;
 dateInput.value = parseDateISO(q.get('d')).iso;
+
+const flower = q.has('f') && await flowerCard(q.get('f'), q.get('petal'));
+const stone = flower ? null : $('gem-stone');
+const back = $('#return');
+if (flower) {
+  $('#slot').remove();
+  $('#save-glb').remove();
+  back.textContent = '回花册';
+  back.href = 'flowers.html?' + new URLSearchParams({ k: flower.kind, petal: flower.petal });
+} else {
+  setLight(stone, q);
+  stone.setAttribute('recipe', q.get('r') || DEFAULT_RECIPE);
+  const firstLoad = new Promise(ok => stone.addEventListener('load', ok, { once: true }));
+  await import('./gem-stone.js');
+  await firstLoad;
+  setPose(stone, q);
+}
+const card = flower || stoneCard(stone);
+const { cnName, line, noStr, cutWord, L } = card;
+const bare = () => stoneLink('stone.html', line, +q.get('light'), q.get('uv'), stone);
+if (stone && q.get('from') === 'book') {
+  back.textContent = '回宝石册';
+  back.href = 'book.html';
+  back.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (document.referrer.split('?')[0] === back.href && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    } else {
+      const s = stone.parsed, g = stone.gem, edits = toEdits(s);
+      if (s.mm != null) edits.mm = s.mm;
+      const light = +stone.getAttribute('light');
+      const lamp = Math.log(1 / (1900 / 6500 + light * (1 - 1900 / 6500))) / Math.log(6500 / 1900);
+      sessionStorage.setItem('book', JSON.stringify({ p: g.species, t: s.t, sel: s.key, edits: { [s.key]: edits }, lamp, uv: stone.getAttribute('uv') }));
+    }
+  };
+} else if (stone && q.has('r')) {
+  back.textContent = '回裸石页';
+  back.href = bare();
+  back.onclick = () => { back.href = bare(); };
+}
+$('#recipe-label').textContent = line;
+if (q.get('side') === 'back') $('#stage').classList.add('flipped');
 
 function currentState() {
   const by = byInput.value.trim();
@@ -547,8 +531,18 @@ function currentState() {
 }
 
 function syncURL() {
+  clearTimeout(syncTimer);
   const u = new URL(location.href);
-  u.searchParams.set('r', line);
+  if (flower) {
+    u.searchParams.delete('r');
+    u.searchParams.set('f', flower.kind);
+    u.searchParams.set('petal', flower.petal);
+  } else {
+    u.searchParams.delete('f');
+    u.searchParams.delete('petal');
+    u.searchParams.set('r', line);
+    if (q.has('pose') || stone.turn.q.w !== 1) u.searchParams.set('pose', stone.mesh.quaternion.toArray().join(','));
+  }
   const { by, msg, date } = currentState();
   if (by) u.searchParams.set('by', by); else u.searchParams.delete('by');
   if (msg !== DEFAULT_MSG) u.searchParams.set('msg', msg); else u.searchParams.delete('msg');
@@ -556,44 +550,21 @@ function syncURL() {
   history.replaceState(null, '', u);
 }
 
-let stoneImg = null;
-async function refreshStoneImg() {
-  const blob = await stone.toBlob(900);
-  if (!blob) return;
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  URL.revokeObjectURL(url);
-  stoneImg = img;
+let mainImg;
+async function refreshImage() {
+  mainImg = await card.image();
 }
 
 function buildFrontData() {
   const { date } = currentState();
   const dateFront = `${date.d} · ${ROMAN[date.m - 1]} · ${date.y}`;
-  const enSub = s.key === g.species ? (sp.en ?? titleKey(s.key)) : `${sp.en ?? ''} var. ${titleKey(s.key)}`.trim();
-  const line1 = [cutWord, `${sz} 毫米`, `${ct.toFixed(2)} 克拉`, treat].filter(Boolean).join(' · ');
-  const line2 = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${g.disp}`, g.sg != null && `比重 ${g.sg}`, g.hard != null && `硬度 ${span(g.hard)}`].filter(Boolean).join(' · ');
+  const { enSub, line1, line2 } = card;
   return { dateFront, enSub, line1, line2 };
 }
 
 function buildBackData() {
   const { by, msg, date } = currentState();
-  const rows = [];
-  rows.push(['品名', sp.cn && sp.cn !== cnName ? `${sp.cn} · ${cnName}` : cnName]);
-  const pat = PATS[g.cut]?.[s.pattern];
-  const cutText = [cutWord, SHAPEN[s.shape], pat && `亭部${pat}`].filter(Boolean).join(' · ');
-  rows.push(['切工', cutText]);
-  rows.push(['尺寸', `${sz} 毫米`]);
-  rows.push(['重量', `${ct.toFixed(2)} 克拉`]);
-  if (g.ior != null) rows.push(['折射率', span(g.ior)]);
-  if (g.disp != null) rows.push(['色散', String(g.disp)]);
-  if (g.sg != null) rows.push(['比重', String(g.sg)]);
-  if (g.hard != null) rows.push(['硬度', span(g.hard)]);
-  const pleo = pleoEntry(g);
-  if (pleo) rows.push(pleo);
-  if (g.from) rows.push(['产地', g.from]);
-  if (treat) rows.push(['处理', treat]);
+  const rows = card.rows.slice();
   if (by) {
     rows.push(['日子', `${date.y} 年 ${date.m} 月 ${date.d} 日`]);
     rows.push(['切磨', by]);
@@ -634,7 +605,8 @@ function renderFront() {
   drawFoilText(ctx, noStr, 80, 92, 22, `22px ${EN_FONT}`, { align: 'left', alpha: .82, spacing: 1.8 });
   drawFoilText(ctx, dateFront, 1000, 92, 22, `22px ${EN_FONT}`, { align: 'right', alpha: .82, spacing: 1.8 });
 
-  if (stoneImg) ctx.drawImage(stoneImg, 340, 255, 400, 400);
+  ctx.imageSmoothingQuality = 'high';
+  if (mainImg) ctx.drawImage(mainImg, 340, 255, 400, 400);
 
   const titleGap = [...cnName].length <= 4 ? 42 : [...cnName].length <= 6 ? 26 : 14;
   drawFoilText(ctx, cnName, 540, 796, 72, `300 72px ${CN_FONT}`, { align: 'center', spacing: titleGap });
@@ -695,36 +667,33 @@ function renderBack() {
   drawFoilText(ctx, footDate, 540, 1280, 22, `22px ${EN_FONT}`, { align: 'center', alpha: .82, spacing: 2.2 });
 }
 
-await ensureFonts();
-await refreshStoneImg();
-renderFront();
-renderBack();
-const firstFrameMs = Math.round(performance.now() - T0);
-window.__cardReadyMs = firstFrameMs;
-console.log('card first frame ready ms:', firstFrameMs);
+const ready = Promise.all([ensureFonts(), refreshImage()]);
 
-const slot = $('#slot');
-let settleTimer = 0;
-stone.addEventListener('pointerdown', () => {
-  clearTimeout(settleTimer);
-  slot.classList.add('active');
-});
-function waitSettle() {
-  clearTimeout(settleTimer);
-  const poll = async () => {
-    if (stone.held || stone.moving) {
-      settleTimer = setTimeout(poll, 120);
-      return;
-    }
-    await refreshStoneImg();
-    renderFront();
-    slot.classList.remove('active');
-  };
-  settleTimer = setTimeout(poll, 180);
+if (stone) {
+  const slot = $('#slot');
+  let settleTimer = 0;
+  stone.addEventListener('pointerdown', () => {
+    clearTimeout(settleTimer);
+    slot.classList.add('active');
+  });
+  function waitSettle() {
+    clearTimeout(settleTimer);
+    const poll = async () => {
+      if (stone.held || stone.moving) {
+        settleTimer = setTimeout(poll, 120);
+        return;
+      }
+      await refreshImage();
+      if (stone.held || stone.moving) return;
+      slot.classList.remove('active');
+      renderFront();
+    };
+    settleTimer = setTimeout(poll, 180);
+  }
+  for (const ev of ['pointerup', 'pointercancel']) stone.addEventListener(ev, waitSettle);
 }
-for (const ev of ['pointerup', 'pointercancel']) stone.addEventListener(ev, waitSettle);
 
-let drawSeq = 0;
+let drawSeq = 0, syncTimer = 0;
 async function redrawCard() {
   const seq = ++drawSeq;
   await ensureFonts();
@@ -735,14 +704,19 @@ async function redrawCard() {
 
 for (const inp of [byInput, msgInput, dateInput]) {
   inp.addEventListener('input', () => {
-    syncURL();
+    if (inp !== dateInput) $('#stage').classList.add('flipped');
+    else if (!byInput.value.trim()) $('#stage').classList.remove('flipped');
     redrawCard();
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncURL, 180);
   });
 }
 
 $('#flip').onclick = () => $('#stage').classList.toggle('flipped');
 
 async function exportPNG(canvasId, suffix) {
+  await ready;
+  if (canvasId === '#front' && stone && $('#slot').classList.contains('active')) await refreshImage();
   await ensureFonts();
   renderFront();
   renderBack();
@@ -751,7 +725,7 @@ async function exportPNG(canvasId, suffix) {
   if (!blob) return;
   const filename = `${cnName}-${cutWord}-${suffix}.png`;
   const file = new File([blob], filename, { type: 'image/png' });
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIOS && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: `${cnName} · ${cutWord}` });
@@ -770,7 +744,7 @@ async function exportPNG(canvasId, suffix) {
 
 $('#save-front').onclick = () => exportPNG('#front', 'front');
 $('#save-back').onclick = () => exportPNG('#back', 'back');
-$('#save-glb').onclick = async () => {
+if (stone) $('#save-glb').onclick = async () => {
   const blob = await stone.toGLB();
   if (!blob) return;
   const a = document.createElement('a');
@@ -782,11 +756,20 @@ $('#save-glb').onclick = async () => {
 };
 $('#copy-link').onclick = () => {
   syncURL();
-  navigator.clipboard.writeText(location.href).then(() => '已复制链接', () => '没复制上').then(t => {
+  const share = new URL(location.href);
+  share.searchParams.delete('from');
+  navigator.clipboard?.writeText(share.href).then(() => '已复制链接', () => '没复制上').then(t => {
     $('#status').textContent = t;
     setTimeout(() => { $('#status').textContent = ''; }, 1500);
   });
 };
+
+await ready;
+renderFront();
+renderBack();
+const firstFrameMs = Math.round(performance.now() - T0);
+window.__cardReadyMs = firstFrameMs;
+console.log('card first frame ready ms:', firstFrameMs);
 
 window.__exportCardDataURL = side => $(side === 'back' ? '#back' : '#front').toDataURL('image/png');
 document.title = '纪念卡 · ready';

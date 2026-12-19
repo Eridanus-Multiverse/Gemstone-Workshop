@@ -204,7 +204,7 @@
   }
 
   @media (pointer: coarse) {
-    .stone-wrap gem-stone { touch-action: pan-y; }
+
   }
 </style>
 
@@ -265,8 +265,7 @@ import { carats } from './carat.js';
 import { treatCard } from './loose.js';
 
 const $ = s => document.querySelector(s);
-const q = new URLSearchParams(location.search), shot = q.has('shot'), stone = $('gem-stone'), DEG = Math.PI / 180;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)').matches;
+const q = new URLSearchParams(location.search), shot = q.has('shot'), stone = $('gem-stone');
 if (shot) stone.setAttribute('still', '');
 
 const loaded = () => new Promise(ok => stone.addEventListener('load', ok, { once: true }));
@@ -297,30 +296,6 @@ $('#copy').onclick = () => navigator.clipboard.writeText(stone.line).then(() => 
   $('#copy .g').textContent = t;
   setTimeout(() => { $('#copy .g').textContent = '复制配方'; }, 1500);
 });
-
-let pose = null, base = null, ref = null;
-function lean([dx, dy]) {
-  const P = stone.pose;
-  if (!P || P.roll || P.sway) return;
-  if (P !== pose) { pose = P; base = P.REST; }
-  let p = [base[0] + dx * DEG, base[1] + dy * DEG];
-  for (let i = 0; i < 4; i++) p = P.pull(P.side(P.LENS ? P.pull(p, ...P.LENS) : p, P.M), [0, 0], P.LIM);
-  P.REST = p;
-}
-const clamp = v => Math.max(-9, Math.min(9, v));
-function tilt(e) {
-  if (calm.matches || e.beta == null || (screen.orientation?.angle ?? 0) !== 0) return;
-  const v = [e.beta, e.gamma];
-  ref = ref ? ref.map((r, i) => r + (v[i] - r) * 0.008) : v;
-  lean(v.map((x, i) => clamp((x - ref[i]) * 0.35)));
-}
-const listen = () => addEventListener('deviceorientation', tilt);
-const DOE = window.DeviceOrientationEvent;
-if (!shot && coarse && DOE && !calm.matches) {
-  if (typeof DOE.requestPermission === 'function') {
-    stone.addEventListener('click', () => { DOE.requestPermission().then(st => st === 'granted' && listen(), () => {}); }, { once: true });
-  } else listen();
-}
 
 if (shot) document.title = '宝石花工坊 · ready';
 </script>
