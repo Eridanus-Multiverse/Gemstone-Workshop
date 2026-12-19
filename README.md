@@ -120,6 +120,11 @@ python3 -m http.server -d web
 
 ## 许可证
 
-- 本项目的代码和数据采用 [MIT 许可证](LICENSE)。
+本仓库用两份许可证：
+
+- 程序代码采用 [MIT 许可证](LICENSE)：渲染引擎、各个页面、命令行工具、构建脚本，以及宝石数据 `web/gems.json`。
+- 设计和内容采用 [CC BY-NC-SA 4.0](LICENSE-CONTENT.md)：可以转载、可以改，但要署名、不能商用，改过的也要用同样的许可证分享。包括切工设计 `web/cuts/`，宝石花设计 `web/flower.js`、`web/lily.js`，纪念卡的设计和小饰 `web/card.html`、`web/svg/`，图片 `web/share/`、`docs/img/`，以及 `docs/` 下的文档文字。
 - 内置的 [three.js](web/vendor/three/LICENSE) 采用 MIT 许可证。
 - 网页里的中文字体切自 Noto Serif CJK（和思源宋体同源），采用 [SIL OFL 1.1](web/fonts/OFL.txt) 许可证。
+
+Code is MIT. The designs and content listed in [LICENSE-CONTENT.md](LICENSE-CONTENT.md) are CC BY-NC-SA 4.0.
