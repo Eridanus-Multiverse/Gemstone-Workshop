@@ -80,6 +80,8 @@ export function bookView() {
       if (cut === 'sugarloaf') env = sugarOf(env, await get('sugar'), ELEV, !!g.body);
     }
     const m = gemMesh(key, sizeOf(cut), env, cut, edits);
+    // 与裸石和制卡共用刻面高光处理；荧光、黑色镜面和蛋面用各自的材质。
+    if (!uv && ['book', 'diamond', 'step', 'gray'].includes(name)) m.material.defines.PHOTO_GLARE = 1;
     m.userData.key = key;
     const roll = spinOf(g) === 'roll';
     const rz = g.opalBlack ? Math.PI / 2 : j * 2.1 + 33.75 * DEG;

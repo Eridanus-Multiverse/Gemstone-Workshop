@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>宝石花工坊 · Gemstone Workshop</title>
-<meta name="description" content="在浏览器里定制一颗裸石，照真实光学渲染折射、色散、体积吸收与包裹体；可做纪念卡、存透明底 PNG 与 GLB 模型。">
+<meta name="description" content="挑选宝石、切工和颜色深浅，转动欣赏火彩。用中文配方和 AI 一起设计，制作宝石花与双面纪念卡，下载 PNG 或 GLB。">
 <meta property="og:title" content="宝石花工坊 · Gemstone Workshop">
-<meta property="og:description" content="在浏览器里定制一颗裸石，照真实光学渲染，生成纪念卡、PNG 与 GLB 模型。">
+<meta property="og:description" content="定制宝石，种一朵宝石花，选一张双面纪念卡。还可以把中文配方发给 AI 一起玩。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/">
 <meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
@@ -189,6 +189,7 @@
 
   .foot-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
     gap: 12px;
@@ -196,6 +197,27 @@
     font-size: 12px;
     letter-spacing: .14em;
   }
+  .ai-help {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    font: inherit;
+    letter-spacing: .08em;
+  }
+  .ai-help a, .ai-help button {
+    padding: 9px 3px;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .ai-help :is(a, button):is(:hover, :focus-visible) { color: #fce5b5; }
   .foot-sep {
     width: 8px;
     height: 8px;
@@ -252,11 +274,15 @@
   </section>
 
   <footer class="soft foot-row">
-    <span class="g" id="stat-species">50 种宝石</span>
+    <span class="g" id="stat-species">49 种宝石</span>
     <img class="foot-sep" src="svg/four-star.svg" alt="">
-    <span class="g" id="stat-colors">194 个颜色</span>
+    <span class="g" id="stat-colors">189 个颜色</span>
     <img class="foot-sep" src="svg/four-star.svg" alt="">
     <span class="g" id="stat-cuts">39 种切工</span>
+    <div class="ai-help">
+      <a href="llms.txt">和 AI 一起玩</a>
+      <button id="copy-ai" type="button" hidden aria-live="polite">复制玩法</button>
+    </div>
   </footer>
 </main>
 
@@ -266,7 +292,7 @@
 <script type="module">
 import { copyText } from './actions.js';
 import { stoneLink } from './stone-link.js';
-import { SPECIES, GEMS, CUTN, depthAt, nameAt } from './gems.js';
+import { GEMS, CUTN, depthAt, nameAt } from './gems.js';
 import { cutsFor } from './stone.js';
 import { carats } from './carat.js';
 import { treatCard } from './loose.js';
@@ -278,12 +304,27 @@ if (shot) stone.setAttribute('still', '');
 const loaded = () => new Promise(ok => stone.addEventListener('load', ok, { once: true }));
 const first = loaded();
 
-const nSpecies = Object.keys(SPECIES).length;
-const nColors = Object.values(SPECIES).reduce((n, sp) => n + Object.keys(sp.colors).length, 0);
-const nCuts = new Set(Object.values(GEMS).flatMap(g => cutsFor(g))).size;
+const available = Object.values(GEMS).filter(g => !g.todo);
+const nSpecies = new Set(available.map(g => g.species)).size;
+const nColors = available.length;
+const nCuts = new Set(available.flatMap(cutsFor)).size;
 $('#stat-species').textContent = `${nSpecies} 种宝石`;
 $('#stat-colors').textContent = `${nColors} 个颜色`;
 $('#stat-cuts').textContent = `${nCuts} 种切工`;
+
+// 先取好文字，点击时直接写入剪贴板。无法取到说明时仍可打开原文。
+const ai = $('#copy-ai');
+if (!shot) fetch('llms.txt').then(r => r.ok ? r.text() : '').then(text => {
+  if (!text) return;
+  ai.hidden = false;
+  let timer;
+  ai.onclick = async () => {
+    if (!await copyText(text)) return;
+    clearTimeout(timer);
+    ai.textContent = '已复制';
+    timer = setTimeout(() => { ai.textContent = '复制玩法'; }, 1800);
+  };
+}).catch(() => { ai.hidden = true; });
 
 await import('./gem-stone.js');
 await first;

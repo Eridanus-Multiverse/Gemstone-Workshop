@@ -23,6 +23,29 @@ async function run() {
     });
     const go = page => p.goto(new URL(page,root).href);
     const finish = () => p.waitForFunction(()=>document.title.includes('ready'));
+    await go('index.html');
+    await p.waitForSelector('#copy-ai:visible');
+    const recipes = await p.evaluate(async()=>{
+      const { GEMS } = await import('./gems.js');
+      const { cutsFor } = await import('./stone.js');
+      const { parse, format, looseCheck } = await import('./loose.js');
+      const errors=looseCheck().rows.filter(r=>r.bad).map(r=>r.bad);
+      const live=Object.entries(GEMS).filter(([,g])=>!g.todo);
+      let cases=0;
+      for (const [key,g] of live) {
+        const cuts=cutsFor(g);
+        for (const cut of cuts.length ? cuts : [g.cut]) {
+          const line=format({key,cut,t:0.5}), read=parse(line);
+          if (read.key!==key || read.cut!==cut || read.skipped.length || read.unusedCuts.length) errors.push(line);
+          cases++;
+        }
+      }
+      if (parse('海蓝宝石').key!=='aquamarine' || parse('蓝宝石').key!=='sapphire') errors.push('海蓝宝和蓝宝石');
+      if (parseInt(document.querySelector('#stat-colors').textContent)!==live.length) errors.push('可用颜色数');
+      return { cases, errors };
+    });
+    assert.deepEqual(recipes.errors,[]);
+    console.log(recipes.cases+' 种宝石与切工组合的配方往返通过');
     await go('flowers.html?k=sakura');
     await finish();
     const count = () => p.evaluate(()=>counters.drawArrays+counters.drawElements);
@@ -97,6 +120,12 @@ async function run() {
     for (const angles of [[-51,-23,30],[-15,-17,25]]) {
       const shot=await sample(angles);
       assert(shot.light<500 && shot.blue>900,'蓝钻迎灯时应保留蓝色亮面，避免大面积泛白 '+angles);
+    }
+    for (const line of ['紫尖晶，长春花形，7毫米，深浅0.68','粉尖晶，垫形','紫尖晶，长阶梯','摩根石，祖母绿切']) {
+      await go('stone.html?shot=1&r='+encodeURIComponent(line));
+      await finish();
+      const shot=await sample([-15,-17,25]);
+      assert(shot.light<1000 && shot.light+shot.shadow<9900,'迎灯时需要保留内部切面 '+line);
     }
     assert.deepEqual(failures,[]);
     console.log('玻璃体正面与斜视、奶油体、白钻亮暗、蓝钻迎灯和彩光开关通过');

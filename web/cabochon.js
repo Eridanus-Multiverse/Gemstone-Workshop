@@ -1788,7 +1788,16 @@ void main() {
 #ifdef GBASE
     // 细磨的平底（幽灵水晶、带丝的、分色的用，各自的道理见 cabochonMesh）：落到底上看见的是底下那半个棚透过磨砂面漫进来的匀光，透过的约八成五，到此为止。
     //   身子里这层匀光托着幻影；换成抛光底加白底座，亮底把幻影洗淡
-    if (M.z < -0.9) { col += thr * 0.85 * irradiance(toWorld(vec3(0.0, 0.0, -1.0))) / 3.1415927; thr = vec3(0.0); break; }
+    if (M.z < -0.9) {
+      vec3 pad = 0.85 * irradiance(toWorld(vec3(0.0, 0.0, -1.0))) / 3.1415927;
+#if defined(PHANTOM) && !defined(PIECE)
+      // 幽灵水晶本身无色，斜向亮棚时磨砂底会透成白板。收住底光，保留晶内的层次。
+      pad /= 1.0 + 1.7 * max(pad.r, max(pad.g, pad.b));
+#endif
+      col += thr * pad;
+      thr = vec3(0.0);
+      break;
+    }
 #endif
     vec3 tr = refract(d, -M, ior);
     if (dot(tr, tr) > 0.0) {
@@ -1873,6 +1882,12 @@ void main() {
     vec3 back = (0.20 + 0.16 * key) * (1.0 - 0.68 * radius * radius) * transmitted;
     col = back + 0.045 * key + 0.065 * min(col, vec3(1.0));
   }
+#endif
+#ifdef CLEAR_SUGAR
+  // 透明糖塔的四块宽面会把整扇柔窗送进相机。保留背光一侧和细小的色差。
+  float peakLight = max(col.r, max(col.g, col.b));
+  float over = max(peakLight - 0.48, 0.0);
+  col *= (0.48 + over / (1.0 + 2.5 * over)) / max(peakLight, 0.48);
 #endif
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -2044,6 +2059,7 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
   if (g.sugar) {   // 糖塔：低处的白卡跟着棚走（studio.js 的 DARKB.sugar，sugarOf 给 env.cards），别的棚里不摆；不透光的顶抛圆（SUGAR），透光的弧面反光另取低处那间（env.surf）
     const C = env.cards ?? [];
     if (g.sig) defines.TIP = SUGAR.tip.toFixed(3);
+    else if (!g.phen && !env.uv) defines.CLEAR_SUGAR = 1;
     else extra.envS = { value: env.surf ?? env.sharp };
     extra.cW = { value: [0, 1, 2, 3, 4, 5].map(i => new THREE.Vector4(...(C[i] ?? [0, 0, 1, 1]).slice(0, 4).map(rad))) };
     extra.cB = { value: [0, 1, 2, 3, 4, 5].map(i => C[i]?.[4] ?? 0) };
