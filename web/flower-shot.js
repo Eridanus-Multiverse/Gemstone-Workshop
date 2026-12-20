@@ -8,6 +8,7 @@ import { resolvePass } from './msaa.js';
 import { AccumPass } from './accum.js';
 import { touchStudio, studio, rooms, flare } from './studio.js';
 import { KINDS, rollHead, headMesh, rand } from './flower.js';
+import { collectLight } from './caustics.js';
 import { order } from './flower-order.js';
 
 const ELEV = 62;
@@ -68,6 +69,7 @@ export async function flowerShot(kind, petal, size = 900, t) {
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(r.domElement, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
+    canvas.optics = collectLight(group, camera);
     return canvas;
   } finally {
     mask.dispose();
