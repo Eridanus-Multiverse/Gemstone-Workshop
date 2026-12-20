@@ -2,7 +2,10 @@
 
 [![宝石花工坊](docs/img/hero.png)](https://eridanus-multiverse.github.io/Gemstone-Workshop/)
 
-**[打开工坊](https://eridanus-multiverse.github.io/Gemstone-Workshop/) · [定制一颗宝石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html) · [逛花册](https://eridanus-multiverse.github.io/Gemstone-Workshop/flowers.html) · [做双面纪念卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html)**
+- 🌷 **[自己玩](https://eridanus-multiverse.github.io/Gemstone-Workshop/)**　打开[宝石册](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html)挑颗宝石，逛逛[花册](https://eridanus-multiverse.github.io/Gemstone-Workshop/flowers.html)，或做一张[双面纪念卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html)。
+- 🤖 **让 AI 送你一颗**　把[这个仓库的链接](https://github.com/Eridanus-Multiverse/Gemstone-Workshop)发给 AI，附上一句「请读 README，帮我选一颗宝石，挑好卡片款式和配色，把裸石和纪念卡的链接都发给我。」
+
+**AI 打不开链接？** 你可以在[工坊首页](https://eridanus-multiverse.github.io/Gemstone-Workshop/)底部点「复制玩法」，也可以自己打开[纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)，把全文粘贴到聊天框。只发网址的话，读不了网页的 AI 看不到里面的规则。
 
 想送给一个人一颗宝石，你会选什么颜色？
 
@@ -14,13 +17,16 @@ A browser-based gemstone customizer, flower gallery and keepsake card maker buil
 
 ## 和 AI 一起玩
 
-在工坊首页底部点「复制玩法」，粘贴到聊天窗口。能读取网页的助手也可以直接打开[纯文字说明](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)。试试这样许愿。
+**AI 不用访问网站也能写出成品链接。** [纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)里有可选的宝石、切工、卡片款式和两个网址模板。把它贴给 AI，再说说你想收到什么。
 
-> 想请你送我一颗像傍晚第一盏灯的宝石。你来选材质、颜色深浅、切工和大小，告诉我为什么。给我一行中文配方、能打开的裸石和纪念卡链接，再写一句卡背赠言。
+> 想请你送我一颗像傍晚第一盏灯的宝石。材质、颜色深浅、切工、大小和卡片样式都由你定。给我一行中文配方、裸石和纪念卡的链接，再写一句卡背赠言。
 
-- **聊天里选石**　AI 可以根据配方词表选择宝石、深浅和切工。想修改时接着说「保留切工，换成更淡的粉色」就好。由浏览器打开链接显示结果。
+比如 AI 选了 `紫尖晶，长春花形，7毫米，深浅0.68`，它只要把这行字填到网址的 `r=` 后面，再用 `design=F` 和 `tone=light` 选好雾紫格纸，就能写出[裸石链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68)和[纪念卡链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68)。
+
+**你点开链接时，浏览器才会按配方画出 3D 宝石。** 如果你的设备也没联网，先存下配方和链接，等联网后再打开。想换颜色，接着告诉 AI「保留切工，把紫色调浅一点」就好。
+
 - **用工具看成品**　能读取网页文字的工具可以查规则。要实际转动、预览或导出，还要有能运行 WebGL2 的浏览器和相应的操作权限。聊天窗口内的链接预览可能只显示站点封面。
-- **分享配方**　把中文配方放进裸石页或纪念卡页的 `r` 参数。用程序生成链接时对参数值做一次 URL 编码。一个例子是 `stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68`。请对照页面读回的品种和未识别提示，切工选项因宝石而异。
+- **分享配方**　用程序生成链接时对参数值做一次 URL 编码。切工选项因宝石而异，打开后可以核对页面读回的品种和未识别提示。
 
 更多示例见[配方说明](docs/recipe.md)。使用 Linux、Python 3 和 Chrome 或 Chromium 的命令行 Agent 可参考 [tools/gem.py](tools/gem.py) 里的裸石、花朵截图示例。
 
