@@ -468,6 +468,8 @@ vec3 keyAt(vec3 x, vec3 kO, vec3 sE, vec3 sT, vec3 v, out vec3 ed, out vec3 edp)
     float a = 1.5707963 * float(i), L;
     vec3 k = i == 0 ? kO : normalize(kO + 0.6 * kR * (cos(a) * t1 + sin(a) * t2));
     float G = lensIn(x, k, L, u), ph = (1.0 - HG * HG) / (4.0 * pow(1.0 + HG * HG - 2.0 * HG * dot(u, v), 1.5));
+    // 主灯降到腰线以下时，弧顶聚光逐渐消失，避免把底面背光算成细亮纹。
+    G *= smoothstep(-0.16, 0.12, k.z);
     vec3 dir = G * exp(-sT * L);
     ef += G * max(exp(-min(sE, sT) * L) - exp(-sT * L), 0.0);
     ed += dir;
@@ -475,7 +477,10 @@ vec3 keyAt(vec3 x, vec3 kO, vec3 sE, vec3 sT, vec3 v, out vec3 ed, out vec3 edp)
   }
   ed *= 0.2; edp *= 0.2;
   vec3 u0 = refract(-kO, vec3(0.0, 0.0, 1.0), 1.0 / ior);
-  float Ls = exitLen(x, -u0), G0 = (1.0 - fresnel(kO.z, -u0.z, 1.0, ior)) * kO.z;
+  // 扩散近似把弧顶当平面。灯转到底面一侧时，顶面直射为零。
+  // 负入射余弦会让菲涅耳分母过零，整块石头突然过曝。真实弧面仍由上面的五束光计算。
+  float cosTop = max(kO.z, 0.0);
+  float Ls = exitLen(x, -u0), G0 = (1.0 - fresnel(cosTop, -u0.z, 1.0, ior)) * cosTop;
   vec3 sS = max(sT - sE * sE / (3.0 * max(sT, vec3(1e-4))), 0.0);   // 散射系数（σE² = 3σa·σt 倒回去）
   return mix(0.2 * ef, G0 * max(exp(-min(sE, sT) * Ls) - exp(-sT * Ls), 0.0), 1.0 - exp(-(1.0 - HG) * sS * Ls));
 }
@@ -631,10 +636,23 @@ vec3 silkLit(vec3 x, vec3 xm, vec3 d, vec3 ext) {
   for (int i = 0; i < 18; i++) {
     if (i >= nLt) break;
     vec3 lo = normalize(toObj * lt[i].xyz), M, M2, t = -lo;
+#if defined(SATIN_BASE) && SHAPE == 0
+    // 先在完整椭球上求入射点，再按灯落在腰边的覆盖率衰减。迭代中途切换到平底法线
+    // 会把斜看的猫眼光带截断，留下一道直缝。
+    for (int k = 0; k < 2; k++) {
+      M = domeN(xm - t * hitEllipsoid(xm, -t).y);
+      t = refract(-lo, M, 1.0 / ior);
+    }
+    float ci = dot(lo, M), l = hitEllipsoid(x, -t).y;
+    float coverLight = smoothstep(-0.10, 0.15, (x.z - t.z * l) / R.z);
+    if (ci <= 0.0 || coverLight <= 0.0) continue;
+#else
     for (int k = 0; k < 2; k++) { exitT(xm, -t, M); t = refract(-lo, M, 1.0 / ior); }
     float ci = dot(lo, M), l = exitT(x, -t, M2);
     if (M.z < -0.9 || M2.z < -0.9 || ci <= 0.0) continue;   // 磨砂的底挡着、灯在这片弧面背后
-    vec3 E = lc[i] * (1.0 - fresnel(ci, -dot(t, M), 1.0, ior)) * exp(-ext * l);
+    float coverLight = 1.0;
+#endif
+    vec3 E = lc[i] * coverLight * (1.0 - fresnel(ci, -dot(t, M), 1.0, ior)) * exp(-ext * l);
     float s2 = 0.25 * lt[i].w * lt[i].w / (ior * ior) + 0.00015 + silkAA * silkAA, wS = 0.0;
 #ifdef STAR_FALLOFF
     // 两束折射光在针所在的平面里越接近反向，越靠近星心。离开交点，星线往两端衰减。
@@ -1148,7 +1166,7 @@ vec3 domeWindow(vec3 reflected, vec3 light) {
 }
 #endif
 vec3 outEnv(vec3 w, vec3 back) {
-#ifdef CLEAN_DOME
+#if defined(CLEAN_DOME) || defined(LIT_PAD) || (defined(PHANTOM) && defined(SATIN_BASE))
   // 内部折出去只取周围漫射的光，不让同一盏灯在身子里再成一次像。
   return irradiance(w) / 3.1415927;
 #else
@@ -1362,6 +1380,11 @@ void main() {
   silkAA = 0.3 * length(fwidth(d));   // 一个像素里视线扫过多宽（盒子滤波的 σ 约宽的三成）
 #endif
   float F = fresnel(ci, -dot(d, N), 1.0, ior);
+#ifdef SATIN_BASE
+  bool fromBase = vCam.z < 0.0 && N.z < -0.9999;
+  // 底面朝相机时取宽反射瓣，掠射的镜光也被磨面散开。
+  if (fromBase) F = mix(0.045, F, 0.20);
+#endif
   vec3 rw = toWorld(reflect(I, N));
 #ifndef ENVR
 #define ENVR env
@@ -1382,6 +1405,14 @@ void main() {
   vec3 col = F * gloss.z * blurEnv(ENVR, rw, gloss.x, gloss.y);   // 蜡状、油脂、树脂光泽：抛光面上满是极细的起伏，棚里的灯映出来是一块糊开的光
 #else
   vec3 col = F * textureLod(ENVR, rw, 0.0).rgb;
+#endif
+#ifdef SATIN_BASE
+  if (fromBase) {
+    col = vec3(F * (0.09 + 0.22 * max(dot(toWorld(N), normalize(vec3(-0.45, 0.45, 0.77))), 0.0)));
+#ifdef STAR_FALLOFF
+    surface = vec3(0.0);
+#endif
+  }
 #endif
 #if SHAPE == 1
 #ifdef GLOSS
@@ -1600,6 +1631,9 @@ void main() {
           vec3 x = o + d * s;
           acc += exp(-(ext - se) * s) * (sp_ / (3.0 * se)) * (silkLit(x, xm, d, ext) + 0.5 * wS * sK * Eamb * exp(-sigE * exitLen(x, upO)));
         }
+#ifdef SATIN_BASE
+        if (fromBase) acc *= 0.08;
+#endif
         col += thr * rho * sGain * acc;
         thr *= exp(-0.6 * rho * wS * tt);
       }
@@ -1673,6 +1707,26 @@ void main() {
     thr *= exp(-sigT * tt);
 #endif
     o += d * tt;
+#ifdef SATIN_BASE
+    // 从底面看进圆顶，保留首段实际穿过的颜色、纹理和包体。底面把后续方向打散，
+    // 用宽窗的平均透光代替单根镜面光线反复全反射，避免把灯拍成一圈圈白环。
+    if (fromBase) {
+      vec2 q = (vCam.xy + I.xy * t) / R.xy;
+      float lamp = 0.10 + 0.24 * max(dot(toWorld(M), normalize(vec3(-0.40, 0.46, -0.79))), 0.0);
+#ifdef RUTILE
+      lamp *= 0.04;   // 发晶背后是黑绒，保留金红石针的反差
+#elif defined(LABRADOR)
+      lamp *= 0.32;   // 暗棚的透射补光也随棚压低
+#endif
+      col += thr * lamp * (1.0 - 0.38 * dot(q, q));
+      sh_ *= 0.20;
+#ifdef MOON_GLASS
+      seeThrough = 0.46 * clearBody * dot(thr, vec3(0.33333));
+#endif
+      thr = vec3(0.0);
+      break;
+    }
+#endif
 #ifdef MOON_GLASS
     if (clearBody > 0.0 && b == 0) {
       // 细磨底把出射光散到一束方向。用圆顶折入的方向估计光束中心，保留实际路径的吸收。
@@ -1701,9 +1755,10 @@ void main() {
     }
 #endif
 #ifdef LIT_PAD
-    // 只在折射光落到平底时取灯板。thr 已扣掉入射的菲涅耳、这段路的吸收和散射。
-    // 灯板贴着细磨底，朝边缘收到的光少；不再把同一束光送到黑绒或叠一层镜反。
-    if (M.z < -0.9) {
+    // 斜视时光束中心会从底面移到弧面。磨砂底的光在腰边连续衰减，
+    // 避免光束刚越过底边就在圆顶里切出一块深色半圆。
+    float pad = M.z < -0.9 ? 1.0 : 1.0 - smoothstep(0.0, 0.60, o.z / R.z);
+    if (pad > 0.0) {
       vec2 q = o.xy / R.xy - vec2(0.23, -0.30);
       float light = 0.065 + 1.04 * exp(-1.75 * dot(q, q));
       // 入射光穿过圆顶的距离 L，出射的实际段长 tt 已计入 thr。散开的光在逃逸锥外会折回，再穿一次身子到达底面。
@@ -1714,11 +1769,11 @@ void main() {
       vec3 bounce = exp(-min(sigE, sigT) * (4.0 * exitLen(o, vec3(0.0, 0.0, 1.0))));
 #ifdef FROST
       // 棚光在磨砂底的散射仍由透镜计算，灯板只补透光。
-      col += thr * frostBase(o, kO, Eamb, Ek, alb, sigE, upO, sigT);
+      col += thr * pad * frostBase(o, kO, Eamb, Ek, alb, sigE, upO, sigT);
 #endif
-      col += thr * light * incoming * escape / (1.0 - (1.0 - escape) * bounce);
-      thr = vec3(0.0);
-      break;
+      col += thr * pad * light * incoming * escape / (1.0 - (1.0 - escape) * bounce);
+      thr *= 1.0 - pad;
+      if (pad >= 1.0) break;
     }
 #endif
     if (dot(d, M) < 0.0) M = -M;   // 出口的外法线一律顺着光走的方向
@@ -1832,7 +1887,11 @@ void main() {
 #ifdef MOON_GLASS
   // 片层游彩仍跟灯走，玻璃体的高光保留颜色，不让正面饱和成一整片白。
   float peak = max(sh_.r, max(sh_.g, sh_.b));
-  sh_ *= mix(1.0, 0.74 / (1.0 + 0.78 * peak), clearBody);
+  // 白色晕彩保留中心到边缘的渐变，蓝色和彩虹色的片层沿用原来的强度。
+  float neutral = smoothstep(0.68, 0.94, min(sh_.r, min(sh_.g, sh_.b)) / max(peak, 1e-4));
+  float high = max(peak - 0.35, 0.0);
+  float whiteRoll = (0.35 + high / (1.0 + 1.9 * high)) / max(0.35, peak);
+  sh_ *= mix(mix(1.0, whiteRoll, neutral), 0.74 / (1.0 + 0.78 * peak), clearBody);
 #endif
   col += sh_;
 #ifdef STAR_FALLOFF
@@ -1868,20 +1927,6 @@ void main() {
   colK[ch] = col[ch];
   }
   vec3 col = colK;
-#endif
-#if SHAPE == 0 && (defined(LIT_PAD) || defined(CBASE))
-  // 从背面直接看见磨砂底时，白卡不跟石头一起翻。按圆顶到这个底点的厚度算透光，
-  // 再加来自固定棚窗的宽反光。保留一小份直透，压掉正穿底面时的全反射亮环。
-  if (vCam.z < 0.0 && I.z > 1e-6 && abs(vCam.z + t * I.z) < 1e-5) {
-    vec3 foot = vCam + I * t;
-    vec3 normal = vec3(0.0, 0.0, -1.0);
-    float lengthIn = hitEllipsoid(foot, refract(I, normal, 1.0 / ior)).y;
-    vec3 transmitted = exp(-(sigA + haze * 0.25) * max(lengthIn, 0.0));
-    float key = max(dot(toWorld(normal), normalize(vec3(-0.45, 0.45, 0.77))), 0.0);
-    float radius = length(foot.xy / R.xy);
-    vec3 back = (0.20 + 0.16 * key) * (1.0 - 0.68 * radius * radius) * transmitted;
-    col = back + 0.045 * key + 0.065 * min(col, vec3(1.0));
-  }
 #endif
 #ifdef CLEAR_SUGAR
   // 透明糖塔的四块宽面会把整扇柔窗送进相机。保留背光一侧和细小的色差。
@@ -2021,6 +2066,7 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
   }
   const frost = !g.sig && g.room === 'clear';   // 进亮棚透光那半边、写 color（不写 body）的：雾轻、看得进去的半透明蛋面，光真的在身子里走，平底磨砂（见 FROST）
   if (plainDome(g) && (frost || g.phen === 'adularescence') && !env.uv) defines.LIT_PAD = 1;
+  if (defines.SHAPE === 0 && (!g.sig || lab && !g.opaque) && !env.uv && g.piece == null) defines.SATIN_BASE = 1;
   if (g.species === 'moonstone' && g.phen && defines.SHAPE === 0 && !env.uv) defines.MOON_GLASS = 1;
   if (g.sig || frost) {   // 主灯：棚的灯单里第一盏
     const L = env.lights?.[0];
@@ -2059,8 +2105,14 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
   if (g.sugar) {   // 糖塔：低处的白卡跟着棚走（studio.js 的 DARKB.sugar，sugarOf 给 env.cards），别的棚里不摆；不透光的顶抛圆（SUGAR），透光的弧面反光另取低处那间（env.surf）
     const C = env.cards ?? [];
     if (g.sig) defines.TIP = SUGAR.tip.toFixed(3);
-    else if (!g.phen && !env.uv) defines.CLEAR_SUGAR = 1;
-    else extra.envS = { value: env.surf ?? env.sharp };
+    else {
+      // 斜面映低处的柔窗。所有透光糖塔都需要 envS，包括启用压峰的浅色料。
+      extra.envS = { value: env.surf ?? env.sharp };
+      if (!env.uv) {
+        defines.CLEAR_SUGAR = 1;
+        if (g.phen && g.piece == null) defines.SATIN_BASE = 1;
+      }
+    }
     extra.cW = { value: [0, 1, 2, 3, 4, 5].map(i => new THREE.Vector4(...(C[i] ?? [0, 0, 1, 1]).slice(0, 4).map(rad))) };
     extra.cB = { value: [0, 1, 2, 3, 4, 5].map(i => C[i]?.[4] ?? 0) };
   }

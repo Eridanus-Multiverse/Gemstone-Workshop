@@ -1190,6 +1190,12 @@ void main() {
   sLod = lod0();   // 从外面反的：磨砂面上是糊的
 #endif
   vec3 gloss = Fin * SKY(reflect(I, N)).rgb;
+#ifdef DARK_GLOSS
+  // 黑色刻面石的暗棚保留镜面层次。只收束灯带映满一整个刻面时的白峰。
+  float peakGloss = max(gloss.r, max(gloss.g, gloss.b));
+  float excessGloss = max(peakGloss - 0.32, 0.0);
+  gloss *= (0.32 + excessGloss / (1.0 + 3.0 * excessGloss)) / max(0.32, peakGloss);
+#endif
 #ifdef PHOTO_GLARE
   // 表面映出的灯箱和经过宝石的折射光分开处理。避免整块台面因直射灯而泛白。
   float flare = max(gloss.r, max(gloss.g, gloss.b));

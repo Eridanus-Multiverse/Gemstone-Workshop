@@ -130,7 +130,8 @@ class GemStone extends HTMLElement {
     const s = parse(this.getAttribute('recipe') ?? ''), e = toEdits(s), line = format(s);
     const g = { ...GEMS[s.key], ...GEMS[s.key].treats?.[e.treatment], ...e }, k = depthAt(g, s.t);   // 跟宝石册的 data() 一样：先换上处理那几样，再盖调过的
     // 刻面石在柔光箱里拍（studio.js 的 photo：四周亮，只有镜头那个孔暗）；蛋面、珍珠、暗场的照宝石册的规矩进各自那间（刻面的月光石也进柔光箱，跟宝石册一样）
-    const faceted = !/cabochon|sugarloaf|pearl/.test(g.cut) && g.room !== 'dark';
+    const isFacet = !/cabochon|sugarloaf|pearl/.test(g.cut);
+    const faceted = isFacet && g.room !== 'dark';
     // 展示图那页点名的棚（show.html）：uv=lw|sw 进紫外灯那间；room=fire|darkfield 进 DARKB 的火彩、暗场。点了名就不换暗屋
     const uv = this.getAttribute('uv'), room = ['fire', 'darkfield'].includes(this.getAttribute('room')) && this.getAttribute('room'), forced = uv || room;
     // 自定义灯和蛋面棚也在同一条队列里搭建。贴图归渲染器所有，过期请求不能把它挂在新上下文上。
@@ -161,7 +162,7 @@ class GemStone extends HTMLElement {
       mesh.material.uniforms.env.value = dim.sharp;
       mesh.material.userData.up = sh.getIrradianceAt(new THREE.Vector3(0, 0, 1), new THREE.Vector3()); tint(mesh, g, k, light); }
     // 常规灯、阶梯切和长春花的暗棚都要控反光。指定的火彩、暗场和紫外棚保留原灯效。
-    if (faceted && !forced) mesh.material.defines.PHOTO_GLARE = 1;
+    if (isFacet && !forced) mesh.material.defines[faceted ? 'PHOTO_GLARE' : 'DARK_GLOSS'] = 1;
     const pos = mesh.geometry.attributes.position.array;
     let R = 0, z0 = 0, z1 = 0;   // 绕台面转一圈扫过的半径；z0、z1 是底和顶
     for (let i = 0; i < pos.length; i += 3) { R = Math.max(R, Math.hypot(pos[i], pos[i + 1])); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]); }
