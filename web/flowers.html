@@ -55,9 +55,30 @@
   .tag { position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font-size: 12px; opacity: .55; }
   #err { position: fixed; left: 8px; bottom: 8px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
 </style>
-<nav id="shelf"></nav>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="flowers">
+<nav class="wayfinding" aria-label="工坊导航">
+  <a href="index.html"><img src="svg/vinca-seal.svg" alt="">宝石花工坊</a>
+  <a href="book.html">宝石册</a>
+  <a aria-current="page" href="flowers.html">花册</a>
+  <a href="tray.html">宝石盘</a>
+</nav>
+<div class="rail">
+  <button id="browse" aria-haspopup="dialog">查找花卉</button>
+  <nav id="shelf"></nav>
+</div>
+<dialog id="catalog" aria-label="查找花">
+  <section>
+    <header><strong>花册</strong><button>关闭</button></header>
+    <input type="search" placeholder="输入中文或英文名称" aria-label="搜索名称">
+    <output aria-live="polite"></output>
+    <div class="results"></div>
+  </section>
+</dialog>
 <header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><label id="choose"><span id="petal-label">换花瓣</span><select id="petal"></select></label><label id="shade">深浅<input id="depth" type="range" min="0" max="1" step="0.001"></label><a id="makecard" href="card.html">做纪念卡</a></p></header>
 <div id="stage"></div>
+<p class="flower-help">点花开合 · 拖动旋转 · 双击回正</p>
 <pre id="err"></pre>
 <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -187,6 +208,7 @@ let kind = Object.hasOwn(KINDS, q.get('k')) || q.get('k') === 'all' ? q.get('k')
 // k 是一种花：摆成花苞、半开、全开一排；'all' 是每种花开足一朵，一排几朵照窗口挑（fit）
 function show(k) {
   kind = k;
+  showIndex(flowerKeys.indexOf(k));
   for (const f of flowers) {
     scene.remove(f.group);
     f.group.traverse(m => { if (m.isMesh) { for (const u of Object.values(m.material.uniforms ?? {})) if (u.value?.isDataTexture) u.value.dispose(); m.geometry.dispose(); m.material.dispose(); } });
@@ -217,13 +239,26 @@ function show(k) {
     tag.className = 'tag';
     tag.textContent = all ? K.cn : st ?? (TRY ? TRY[i].join(' : ') : NAME(b));
     stage.append(tag);
+    tag.tabIndex = 0;
+    tag.setAttribute('role','button');
+    tag.title = all ? '查看'+K.cn : '开合花朵';
+    tag.onclick = () => {
+      if (all) $('#shelf').children[flowerKeys.indexOf(kk)].click();
+      else toggleBloom();
+    };
+    tag.onkeydown = e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tag.click(); }
+    };
     const f = { group, setBloom, b, from: b, to: b, t0: 0, tag, z, center, box, tints, pad: turnPad(stage) };
+    function toggleBloom() {
+      f.from = f.b;
+      f.to = f.to > .5 ? 0 : 1;
+      f.t0 = performance.now() / 1000;
+    }
     f.turn = new Turn(f.pad, () => f.width, action => {
       clearTimeout(f.tapTimer);
       if (action === 'pick') {
-        f.tapTimer = setTimeout(() => {
-          f.from = f.b; f.to = f.to > 0.5 ? 0 : 1; f.t0 = performance.now() / 1000;
-        }, 340);
+        f.tapTimer = setTimeout(toggleBloom, 340);
       }
       group.quaternion.copy(f.turn.q);
       accum.n = 0;
@@ -232,13 +267,21 @@ function show(k) {
   });
   fit();
 }
-for (const k of ['all', ...Object.keys(KINDS)]) {
+import { shelf } from './shelf.js';
+const flowerKeys = ['all', ...Object.keys(KINDS)];
+for (const k of flowerKeys) {
   const b = document.createElement('button');
   b.textContent = k === 'all' ? '全部' : KINDS[k].cn;
   b.dataset.k = k;
   b.onclick = () => { if (kind !== k) { q.delete('petal'); q.delete('t'); } show(k); };
   $('#shelf').append(b);
 }
+
+const showIndex = shelf({
+  pages:flowerKeys, title:'花卉种类',
+  labels:k=>[[k==='all'?'全部':KINDS[k].cn, k.replaceAll('-',' ')]],
+  pick:i=>$('#shelf').children[i].click()
+});
 
 function fit() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -252,7 +295,14 @@ function fit() {
     return Math.max(W / 2 / (tv * camera.aspect), H / 2 / tv);
   };
   // 「全部」那页一排几朵照窗口挑：整页都装得下的前提下，挑镜头离得最近（每朵画得最大）的那种排法；宽屏上是一排五朵、两排
-  if (kind === 'all') { COLS = 1; for (let c = 2; c <= flowers.length; c++) if (need(c) < need(COLS)) COLS = c; ROWS = Math.ceil(flowers.length / COLS); }
+  if (kind === 'all' || (!shot && flowers.length === 3)) {
+    COLS = 1;
+    for (let c = 2; c <= flowers.length; c++) {
+      if (flowers.length === 3 && c === 2) continue;
+      if (need(c) < need(COLS)) COLS = c;
+    }
+    ROWS = Math.ceil(flowers.length / COLS);
+  }
   flowers.forEach((f, i) => f.group.position.set((i % COLS - (COLS - 1) / 2) * GAP, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * GAPY, f.z).add(f.center));
   const dist = need(COLS);
   const target = new THREE.Vector3(0, 0, 0.25);
@@ -280,6 +330,7 @@ function placePad(f) {
 }
 new ResizeObserver(fit).observe(stage);
 const DUR = 2.6;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 show(kind);
 let frames = 0, last = 0;
 renderer.setAnimationLoop(() => {
@@ -295,7 +346,7 @@ renderer.setAnimationLoop(() => {
     if (f.turn.held?.drag || f.turn.speed) moving = true;
   }
   for (const f of flowers) if (f.b !== f.to) {
-    const u = Math.min(1, (now - f.t0) / (DUR * Math.max(0.3, Math.abs(f.to - f.from)))), e = u * u * (3 - 2 * u);
+    const u = reduceMotion.matches ? 1 : Math.min(1, (now - f.t0) / (DUR * Math.max(0.3, Math.abs(f.to - f.from)))), e = u * u * (3 - 2 * u);
     f.b = u >= 1 ? f.to : f.from + (f.to - f.from) * e;
     f.setBloom(f.b);
     if (u >= 1) {

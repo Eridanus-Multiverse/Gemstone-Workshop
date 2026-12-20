@@ -255,89 +255,99 @@ function conflicts(p, q, x, y, size, spacing) {
     Math.min(dx,mx)**2 + Math.min(dy,my)**2 < (size*.205)**2;
 }
 
+// 预览和印刷共用追光算法。这里使用旧版的 1080 像素坐标，纸面由调用方绘制。
+export function drawCaustics(ctx, frame, model, lightPose, detail = true) {
+  const { x, y, size, left, top, width, height } = frame;
+  const { spin, az, elev } = lightPose;
+  let previous = lightPose.previous || [];
+  if (!model) return;
+  const plane = { x, y, z: model.z, scale: -size*model.focal/model.z };
+  const caZ = Math.cos(az+spin), saZ = Math.sin(az+spin);
+  const ce = Math.cos(elev), se = Math.sin(elev);
+  function aim({u,v}) {
+    light.set(caZ*(ce-v*se)-u*saZ, saZ*(ce-v*se)+u*caZ, se+v*ce).normalize();
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(left,top,width,height); ctx.clip();
+  const marks = [];
+  function sample(seed) {
+    aim(seed);
+    const ca = light.dot(seed.n);
+    if (ca < .01) return;
+    const c = trace(seed, 549, plane);
+    if (!c) return;
+    if (spin) {
+      const cs = Math.cos(spin), sn = Math.sin(spin);
+      const u = c.x-x, v = c.y-y;
+      c.screen = { x: x+cs*u-sn*v, y: y+sn*u+cs*v };
+    }
+    const pos = c.screen || c;
+    const edge = Math.min(pos.x-left, left+width-pos.x, pos.y-top, top+height-pos.y);
+    const reach = clamp((Math.hypot(c.x-x,c.y-y)/size-.401)*15);
+    const gain = reach * clamp(ca*2.2) * clamp((edge-31)/46) * c.gain;
+    if (gain < .015) return;
+    if (model.stones.some(s => isFinite(hit(s.data, seed.p, light)))) return;
+    const mark = footprint(seed, c, plane, size, gain);
+    if (!mark || mark.peak < .028) return;
+    // A newly visible path should glint, not flash full white for one
+    // frame. Keep only energy history, never draw a stale ray or position.
+    let energy = 1;
+    if (!detail) {
+      energy = .29;
+      for (const q of previous) {
+        const d2 = (pos.x-q.x)**2 + (pos.y-q.y)**2;
+        energy = Math.max(energy, .29+q.energy*clamp(1-d2/(.25*size)**2));
+      }
+      energy = clamp(energy);
+      mark.alpha *= energy;
+      mark.peak *= energy;
+    }
+    pos.energy = energy;
+    marks.push(mark);
+  }
+  const used = [], selected = [];
+  function select(first, limit, spacing, rim = false) {
+    for (let i=first; i<limit; i++) {
+      const seed = model.seeds[i];
+      if (!rim) sample(seed);
+      else {
+        // A nearly dark pose can still catch light from the rim.
+        const s = .18/Math.hypot(seed.u,seed.v);
+        sample({ ...seed, u: -s*seed.u, v: -s*seed.v });
+      }
+    }
+    marks.sort((a,b) => b.peak-a.peak);
+    used.length = selected.length = 0;
+    for (const m of marks) {
+      const pos = m.center.screen || m.center;
+      if (used.some(q => conflicts(pos,q,x,y,size,spacing))) continue;
+      selected.push(m);
+      used.push(pos);
+      if (used.length >= 4+Math.round(3*m.fire)) break;
+    }
+  }
+  select(0, model.count, .34);
+  // Even a sparse cut must leave more than a third of the gem diameter
+  // between bundles (the gem fills 80% of the square). Never invent hits.
+  if (used.length < 4) select(model.count, model.seeds.length, .29);
+  if (used.length < 4) select(0, Math.ceil(model.count/2), .29, true);
+  ctx.translate(x,y); ctx.rotate(spin); ctx.translate(-x,-y);
+  for (const m of selected) {
+    aim(m.seed);
+    paintTrace(ctx,m,plane,detail);
+  }
+  previous = used;
+  ctx.restore();
+  return previous;
+}
+
+// 保留原有单独调用的接口。
 export function caustics(canvas, frame) {
   const ctx = canvas.getContext('2d');
   const { x, y, size, left, top, width, height } = frame;
   let previous = [], spin = 0, az = 2.46, elev = .72, held, model, raf = 0;
   function draw(detail = true) {
-    if (!model) return;
-    const plane = { x, y, z: model.z, scale: -size*model.focal/model.z };
-    const caZ = Math.cos(az+spin), saZ = Math.sin(az+spin);
-    const ce = Math.cos(elev), se = Math.sin(elev);
-    function aim({u,v}) {
-      light.set(caZ*(ce-v*se)-u*saZ, saZ*(ce-v*se)+u*caZ, se+v*ce).normalize();
-    }
-    ctx.save();
-    ctx.beginPath(); ctx.rect(left,top,width,height); ctx.clip();
-    const marks = [];
-    function sample(seed) {
-      aim(seed);
-      const ca = light.dot(seed.n);
-      if (ca < .01) return;
-      const c = trace(seed, 549, plane);
-      if (!c) return;
-      if (spin) {
-        const cs = Math.cos(spin), sn = Math.sin(spin);
-        const u = c.x-x, v = c.y-y;
-        c.screen = { x: x+cs*u-sn*v, y: y+sn*u+cs*v };
-      }
-      const pos = c.screen || c;
-      const edge = Math.min(pos.x-left, left+width-pos.x, pos.y-top, top+height-pos.y);
-      const reach = clamp((Math.hypot(c.x-x,c.y-y)/size-.401)*15);
-      const gain = reach * clamp(ca*2.2) * clamp((edge-31)/46) * c.gain;
-      if (gain < .015) return;
-      if (model.stones.some(s => isFinite(hit(s.data, seed.p, light)))) return;
-      const mark = footprint(seed, c, plane, size, gain);
-      if (!mark || mark.peak < .028) return;
-      // A newly visible path should glint, not flash full white for one
-      // frame. Keep only energy history, never draw a stale ray or position.
-      let energy = 1;
-      if (!detail) {
-        energy = .29;
-        for (const q of previous) {
-          const d2 = (pos.x-q.x)**2 + (pos.y-q.y)**2;
-          energy = Math.max(energy, .29+q.energy*clamp(1-d2/(.25*size)**2));
-        }
-        energy = clamp(energy);
-        mark.alpha *= energy;
-        mark.peak *= energy;
-      }
-      pos.energy = energy;
-      marks.push(mark);
-    }
-    const used = [], selected = [];
-    function select(first, limit, spacing, rim = false) {
-      for (let i=first; i<limit; i++) {
-        const seed = model.seeds[i];
-        if (!rim) sample(seed);
-        else {
-          // A nearly dark pose can still catch light from the rim.
-          const s = .18/Math.hypot(seed.u,seed.v);
-          sample({ ...seed, u: -s*seed.u, v: -s*seed.v });
-        }
-      }
-      marks.sort((a,b) => b.peak-a.peak);
-      used.length = selected.length = 0;
-      for (const m of marks) {
-        const pos = m.center.screen || m.center;
-        if (used.some(q => conflicts(pos,q,x,y,size,spacing))) continue;
-        selected.push(m);
-        used.push(pos);
-        if (used.length >= 4+Math.round(3*m.fire)) break;
-      }
-    }
-    select(0, model.count, .34);
-    // Even a sparse cut must leave more than a third of the gem diameter
-    // between bundles (the gem fills 80% of the square). Never invent hits.
-    if (used.length < 4) select(model.count, model.seeds.length, .29);
-    if (used.length < 4) select(0, Math.ceil(model.count/2), .29, true);
-    ctx.translate(x,y); ctx.rotate(spin); ctx.translate(-x,-y);
-    for (const m of selected) {
-      aim(m.seed);
-      paintTrace(ctx,m,plane,detail);
-    }
-    previous = used;
-    ctx.restore();
+    previous = drawCaustics(ctx, frame, model, { spin, az, elev, previous }, detail) || [];
   }
   function paint(detail) {
     ctx.fillStyle = '#000'; ctx.fillRect(left,top,width,height);

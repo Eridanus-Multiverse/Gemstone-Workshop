@@ -51,7 +51,9 @@ function tick(t) {
   raf = 0;
   const ms = t - (last || t), dt = Math.min(ms / 1000, 0.05); last = t;
   if (document.hidden || !gl || !live.size) { last = 0; return; }
-  const els = [...live].filter(el => el.mesh && el.seen);
+  // 纪念卡依赖首帧来拍照。手机在表单处刷新时，预览可能在视口上方。
+  const els = [...live].filter(el => el.mesh && (el.seen ||
+    (!el.shown && el.bw && el.bh && el.hasAttribute('eager'))));
   if (!els.length) { last = 0; return; }
   const W = Math.max(0, ...els.map(el => el.bw)), H = Math.max(0, ...els.map(el => el.bh));
   if (W !== gl.W || H !== gl.H) gl.r.setSize(gl.W = W, gl.H = H, false);

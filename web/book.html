@@ -87,11 +87,37 @@
   }
 
 </style>
-<nav id="shelf"></nav>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="book">
+<nav class="wayfinding" aria-label="工坊导航">
+  <a href="index.html"><img src="svg/vinca-seal.svg" alt="">宝石花工坊</a>
+  <a aria-current="page" href="book.html">宝石册</a>
+  <a href="flowers.html">花册</a>
+  <a href="tray.html">宝石盘</a>
+</nav>
+<div class="rail">
+  <button id="browse" aria-haspopup="dialog">查找宝石</button>
+  <nav id="shelf"></nav>
+</div>
+<dialog id="catalog" aria-label="查找宝石">
+  <section>
+    <header><strong>宝石册</strong><button>关闭</button></header>
+    <input type="search" placeholder="输入中文或英文名称" aria-label="搜索名称">
+    <output aria-live="polite"></output>
+    <div class="results"></div>
+  </section>
+</dialog>
+<div class="book-space">
+<div class="exhibit">
 <header id="head"><h1></h1><p></p></header>
 <div id="stage"></div>
 <div id="todo"></div>
-<section id="bench">
+</div>
+<div class="tools">
+<div class="bench-head"><strong id="selected">选择宝石</strong><button id="release" hidden>取消选择</button></div>
+<p class="how" id="how">点选宝石或名称，调整切工和大小。</p>
+<section id="bench" aria-label="定制宝石">
   <div class="brow" id="grouprow"><span class="lab">切工</span><span class="opts" id="cutgroups"></span></div>
   <div class="brow" id="cutrow"><span class="lab" id="traylab"></span><span class="cutbox"><span class="tray" id="shapes"></span><span class="why" id="cutwhy"></span></span></div>
   <div class="brow" id="patrow"><span class="lab">亭部</span><span class="opts" id="pats"></span></div>
@@ -110,11 +136,13 @@
     <div class="brow"><span class="lab" id="cutlab">分界</span><div id="cuts"></div></div>
     <div class="brow"><span class="lab">纹理</span><span class="dim">利落</span><input id="soft" type="range" min="0" max="1" step="0.01"><span class="dim">晕开</span></div>
   </div>
-  <div class="brow" style="gap:18px"><span class="lab"></span><button id="take">取出这颗</button><a id="makecard" href="card.html">做纪念卡</a></div>
+  <div class="brow finalize"><span class="lab"></span><button id="take">取出这颗</button><a id="makecard" href="card.html">做纪念卡</a></div>
 </section>
-<footer id="foot"><span>浅</span><input id="depth" type="range" min="0" max="1" step="0.001"><span>深</span>
+<footer id="foot"><span>浅</span><input id="depth" aria-label="颜色深浅" type="range" min="0" max="1" step="0.001"><span>深</span>
   <div id="uv"><span>紫外灯</span><button data-m="">关</button><button data-m="lw">长波</button><button data-m="sw">短波</button></div>
-  <div id="light"><span>烛光</span><input id="lamp" type="range" min="0" max="1" step="0.001"><span>日光</span><b id="kelvin"></b></div></footer>
+  <div id="light"><span>烛光</span><input id="lamp" aria-label="灯光色温" type="range" min="0" max="1" step="0.001"><span>日光</span><b id="kelvin"></b></div></footer>
+</div>
+</div>
 <pre id="err"></pre>
 <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -198,17 +226,44 @@ const kelvin = u => 1900 * (6500 / 1900) ** u;
 const warmth = u => (1e6 / kelvin(u) - 1e6 / 6500) / (1e6 / 1900 - 1e6 / 6500);
 const lampName = T => T < 2200 ? '烛光' : T < 3300 ? '灯泡' : T < 5000 ? '暖白灯' : '日光';
 
+import { shelf, accessBench } from './shelf.js';
 $('#shelf').append(...PAGES.map((k, i) => {
   const b = el('button', '', k === 'later' ? '还没做的' : SPECIES[k].cn);
-  b.onclick = () => show(i);
+  b.onclick = () => { show(i); document.body.scrollTop = 0; };
   return b;
 }));
+const showIndex = shelf({
+  pages:PAGES, title:'宝石种类',
+  labels(k) {
+    if (k === 'later') return [['还没做的','']];
+    const sp = SPECIES[k];
+    return [[sp.cn,k+' '+sp.en], ...Object.entries(sp.colors).filter(([,v])=>!v.todo)
+      .map(([key,v])=>[v.cn, key.replaceAll('-',' ')+' '+(v.names || []).flat().join(' '), key])];
+  },
+  pick(i,key) {
+    selKey = key || null;
+    if (key === 'black-opal') seedOpal();
+    show(i);
+    document.body.scrollTop = 0;
+  }
+});
+accessBench($('#bench'));
+$('#release').onclick = () => pick(null);
 $('#depth').value = t;
 $('#depth').oninput = e => { t = +e.target.value; if (selKey) depths[selKey] = t; else { baseDepth = t; for (const s of stones) delete depths[s.key]; } retint(!selKey); thumbs(); };
 $('#lamp').value = lamp;
 $('#lamp').oninput = e => { lamp = +e.target.value; retint(true); };
-addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(page - 1); if (e.key === 'ArrowRight') show(page + 1); });
-addEventListener('resize', () => show(page));
+addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea, dialog') || e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
+  if (e.key === 'ArrowLeft') show(page - 1);
+  if (e.key === 'ArrowRight') show(page + 1);
+});
+let layoutWidth = innerWidth;
+addEventListener('resize', () => {
+  if (layoutWidth === innerWidth && !shot) return;
+  layoutWidth = innerWidth;
+  show(page);
+});
 // 一页里各颜色的光学数据不一样（石榴石一家），就写成范围
 const span = (gs, f) => {
   const xs = gs.flatMap(g => [g[f]].flat()).filter(x => x != null);
@@ -226,7 +281,11 @@ function show(i) {
   stones = [];
   $('#later')?.remove();
   [...$('#shelf').children].forEach((b, j) => b.classList.toggle('on', j === page));
+  showIndex(page);
   const key = PAGES[page];
+  $('.exhibit').scrollTop = 0;
+  $('.tools').scrollTop = 0;
+  document.body.classList.toggle('later',key === 'later');
   if (key === 'later') {
     const rest = Object.keys(SPECIES).filter(k => !live(k));
     $('#head h1').innerHTML = '还没做样子的<small>不透明的、有机的</small>';
@@ -254,8 +313,11 @@ function show(i) {
   $('#depth').value = t = depths[selKey] ?? baseDepth;
   bench();
   // 几列：让石头在画面里最大，一样大就少空位
+  // 小屏按标签需要的行高留出滚动空间，避免相邻两排的字压在一起。
+  const maxCols = shot ? keys.length : Math.max(2, Math.floor(stage.clientWidth / 117));
+  stage.style.setProperty('--min-stage', (Math.ceil(keys.length / maxCols)*137+28)+'px');
   const n = keys.length, aspect = stage.clientWidth / stage.clientHeight, sy = SY * Math.sin(ELEV * Math.PI / 180);
-  const fits = Array.from({ length: n }, (_, j) => { const c = j + 1, r = Math.ceil(n / c); return [Math.min(aspect / (c * SX), 1 / (r * sy)), -(c * r - n), c]; });
+  const fits = Array.from({ length: Math.min(n,maxCols) }, (_, j) => { const c = j + 1, r = Math.ceil(n / c); return [Math.min(aspect / (c * SX), 1 / (r * sy)), -(c * r - n), c]; });
   fits.sort((x, y) => y[0] - x[0] || y[1] - x[1]);
   cols = fits[0][2];
   rows = Math.ceil(n / cols);
@@ -268,7 +330,12 @@ function show(i) {
     canvas.width = canvas.height = 1;
     tile.append(img, canvas);
     stage.append(tile, tag);
+    tag.setAttribute('role','button');
+    tag.tabIndex = 0;
     tag.onclick = () => pick(k === selKey ? null : k);
+    tag.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tag.click(); }
+    };
     const s = { key: k, j, g: gs[j], tile, tag, canvas, img, row, col: j % cols - (inRow - 1) / 2, n: 0 };
     s.pad = turnPad(tile);
     s.turn = new Turn(s.pad, () => s.width * FILL, kind => {
@@ -286,7 +353,9 @@ function show(i) {
 // 保持原来的列数、行距和字的位置。每格有一张首屏图，画布只在第一次需要时填上。
 function fit() {
   const w = stage.clientWidth, h = stage.clientHeight, sy = SY * Math.sin(ELEV * DEG);
-  const px = Math.min(w / ((Math.max(cols, 3) - 1) * SX + SIZE + 0.6),
+  const solo = !shot && stones.length === 1;
+  const px = solo ? Math.min(w/1.34, (h-52)/1.03, 510) :
+    Math.min(w / ((Math.max(cols, 3) - 1) * SX + SIZE + 0.6),
     h / ((Math.max(rows, 2) - 1) * sy + SIZE + 0.5)) / 1.06;
   for (const s of stones) {
     const x = w / 2 + s.col * SX * px, y = h / 2 + ((s.row - (rows - 1) / 2) * sy - 0.14) * px;
@@ -306,6 +375,8 @@ function label(s) {
     s.tag.innerHTML = nameAt(s.g, k) + (note ? `<i>${note}</i>` : '') + (size ? `<i><span class="sz">${size}</span></i>` : '');   // 大小那段不折开（样式见 .sz）
     if (s.mesh && s.key === selKey) { $('#take').disabled = false; sizeRow(s); $('#makecard').href = linkTo('card.html') + '&from=book'; }
     s.tag.classList.toggle('on', s.key === selKey);
+    s.tag.setAttribute('aria-pressed', String(s.key === selKey));
+    if (s.key === selKey) $('#selected').textContent = nameAt(s.g,k)+' · '+(CUTN[s.g.cut] || '珍珠');
     if (size) s.tag.style.left = 'clamp(68px, ' + s.tile.style.left + ', 100% - 68px)';
     else s.tag.style.left = s.tile.style.left;
 }
@@ -323,6 +394,7 @@ const linkTo = page => stoneLink(page, currentRecipe(), warmth(lamp), uv);
 const bookState = () => ({ href: location.href, p: PAGES[page], t, baseDepth, depths, lamp, uv, sel: selKey, edits });
 $('#makecard').onclick = e => {
   if (!currentRecipe()) return e.preventDefault();
+  $('#makecard').href = linkTo('card.html') + '&from=book';
   history.replaceState({ book: bookState() }, '');
 };
 $('#take').onclick = () => {
@@ -357,6 +429,7 @@ function pick(key) {
     }
   }
   selKey = key;
+  $('.tools').scrollTop = 0;
   if (key === 'black-opal') {
     seedOpal();
     const s = stones.find(o => o.key === key);
@@ -365,6 +438,10 @@ function pick(key) {
   }
   $('#depth').value = t = depths[key] ?? baseDepth;
   bench(); fit(); retint(); thumbs();
+  if (!shot && key && matchMedia('(max-width: 900px)').matches) {
+    const y = $('.tools').getBoundingClientRect().top;
+    if (y > innerHeight - 118) document.body.scrollBy(0,y-innerHeight+152);
+  }
 }
 // 切工照珠宝行分五组；蛋面那组是这颗剩下的（蛋面、圆蛋面、糖塔、葡萄状）。opened：[哪颗, 开着哪组]
 const GROUPS = { 经典: ['brilliant', 'oval', 'cushion', 'pear', 'marquise', 'trillion', 'princess', 'emerald', 'asscher', 'baguette', 'radiant', 'heart', 'heart-step'],
@@ -396,6 +473,9 @@ $('#op-next').onclick = () => setEdit({ seed: newSeed(edits[selKey].seed) });
 function bench() {
   // 不透明的（库里写 opaque：绿松石、煤精）拉体没有意义，不给这根线
   const box = $('#bench'), g = selKey && data(selKey), cuts = g ? cutsFor(g) : [], bodyOK = g && g.cut !== 'pearl' && !g.opaque;
+  $('#how').hidden = !!g;
+  $('#release').hidden = !g;
+  if (!g) $('#selected').textContent = '选择宝石';
   box.style.display = g ? 'block' : 'none';   // 每颗都有大小那一行
   if (!g) return;
   // 体：玻璃体（几乎不散）→ 冰体 → 奶油体，线上走的是每厘米散开几成；丝：几成的格里长着针，满丝是这种石头现实里丝最密的样子
@@ -483,7 +563,12 @@ function bench() {
       if (s) { s.g = data(selKey); rebuild(s); }
       bench(); fit(); retint(); thumbs();
     };
-    return c;
+    if (shot) return c;
+    const option = el('span','cut-option');
+    const caption = el('span','',c.title);
+    caption.onclick = () => c.click();
+    option.append(c,caption);
+    return option;
   }));
   // 亭部（梅花形磨星……）换几何，原地重做；处理只换数（多色性、标注），跟着重新上色
   opts('#patrow', '#pats', PATS[g.cut] ? [['', '无'], ...Object.entries(PATS[g.cut])] : [], g.pattern ?? '', v => {
@@ -703,4 +788,5 @@ async function frame(now) {
 }
 
 show(page);
+if (!shot) new ResizeObserver(fit).observe(stage);
 </script>

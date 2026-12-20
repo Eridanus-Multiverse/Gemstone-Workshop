@@ -1,0 +1,199 @@
+/* 工坊共用的键盘、触摸和动效规则。 */
+:root { --sand:#efd6aa; --bright:#fff3d8; --line:#e5d4a62e; --panel:#151515; color-scheme:dark }
+body :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid var(--sand)!important; outline-offset:3px; opacity:1!important;
+}
+body :is(a,button,select,summary,[role=button]) { touch-action:manipulation }
+body :is(button,a,[role=button]):hover { opacity:1 }
+body :is(button,a,[role=button]):active { filter:brightness(.85) }
+body :disabled { cursor:wait }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; animation:none!important } }
+
+/* 独立展示和截图入口保留原始画面。 */
+.capture :is(.wayfinding,#browse,.bench-head,.how,.home-note,.tray-buttons,.stone-help,.flower-help,.tray-art,#copy-code,.door small),
+.capture .door:last-child { display:none }
+.capture :is(.book-space,.exhibit,.tools,.rail) { display:contents }
+@media screen {
+html:not(.capture) {
+  .wayfinding,.wayfinding a,.tray-buttons,.tray-buttons a { display:flex; align-items:center }
+  .wayfinding { flex:none; min-height:58px; padding:0 clamp(14px,3vw,48px); border-bottom:1px solid var(--line); gap:25px }
+  .wayfinding a,.tray-buttons a { color:#c2b8a8; min-height:42px; text-decoration:none; font:14px "Gem Serif",serif; letter-spacing:.07em }
+  .wayfinding a:first-child { margin-right:auto; font-size:18px; color:var(--sand); letter-spacing:.17em }
+  .wayfinding img { width:24px; margin-right:14px }
+  .wayfinding a:is(:hover,[aria-current]) { color:var(--bright); text-decoration:underline; text-underline-offset:7px }
+  .embed .wayfinding { padding:0; margin-bottom:24px }
+  .embed pre { overflow-wrap:anywhere }
+  .embed #copy-code,.tray-buttons button { cursor:pointer; background:#181614; font:inherit; color:var(--sand); border:1px solid var(--line); padding:8px 13px; border-radius:6px }
+  .tray-buttons { position:fixed; inset:12px 16px auto; gap:10px; font:14px system-ui; z-index:5 }
+  .tray-buttons a { margin-right:auto; color:var(--sand) }
+  .index main.shell { width:min(100%,1050px); padding-inline:clamp(16px,4vw,52px); justify-content:center; gap:0 }
+  .index .home-note { font:12px system-ui; letter-spacing:.08em; color:#c7bbab; margin:0 0 17px }
+  .index .nav-row { gap:10px }
+  .index .btn,.stone #btns > *, .book #take,.book #makecard,.flowers #makecard {
+    display:inline-flex; box-sizing:border-box; text-align:center; align-items:center; justify-content:center;
+    font:14px/1.45 system-ui,sans-serif; letter-spacing:.03em; padding:9px 14px; min-height:42px;
+    color:var(--sand); border:1px solid #e4c69548; border-image:none; border-radius:7px; text-decoration:none; cursor:pointer;
+  }
+  .index .btn:hover,.stone #btns > :hover,.book #take:hover,.book #makecard:hover,.flowers #makecard:hover { border-color:var(--sand); filter:brightness(1.12) }
+  .index #go-card, .book #makecard, .stone #btns #makecard, .flowers #makecard { background:var(--sand); color:#241c13 }
+  .index #go-card .g { background:none; color:inherit }
+  .index .nav-sep { display:none }
+  .index #copy { border-color:transparent }
+  .index .doors { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:0 }
+  .index .door { background:#101011; border:1px solid #e4c69524; padding:14px 6px; border-radius:9px }
+  .index .door:hover { background:#191818; border-color:#e4c69563 }
+  .index .door .pic { mix-blend-mode:screen }
+  .index .stone-wrap { position:relative }
+  .book #shapes { gap:7px 8px }
+  .book .cut-option { display:flex; align-items:center; flex-direction:column; gap:3px; width:50px; line-height:1.2; font-size:11px; color:#c3bdb4; text-align:center; cursor:pointer }
+  .book .cut-option:has(.on) { color:var(--bright) }
+  .book .cut-option:hover canvas { border-color:var(--sand) }
+  .flowers #depth::-webkit-slider-thumb { background:var(--sand); width:16px; height:16px; margin-top:-8px; border-radius:50% }
+  .flowers #depth::-moz-range-thumb { background:var(--sand); width:16px; height:16px; border-radius:50% }
+  .index .door small { display:block; font:12px system-ui; margin-top:5px; color:#b9afa2; letter-spacing:normal }
+  .index .door .pic { height:73px; overflow:hidden }
+  .index .door .pic.tulip img { width:240px; height:240px; top:-126px; left:calc(50% - 120px) }
+  .index .door .t { padding:0; letter-spacing:.12em }
+  .index .foot-row { color:var(--sand); margin-top:23px }
+  .index .spec2 { opacity:.82 }
+  .book #err:empty,.flowers #err:empty { display:none }
+  .rail { display:flex; align-items:center; flex:none; margin:0 clamp(14px,3vw,48px); min-width:0; gap:16px; border-bottom:1px solid var(--line) }
+  .rail #shelf { flex:1; display:flex; flex-wrap:nowrap; margin:0; padding:7px 4px; gap:4px 18px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#736754 transparent }
+  .rail #shelf button,.book :is(.opts,#pat,#uv) button { flex:none; min-height:34px; padding:0 2px; white-space:nowrap; opacity:.79; font-size:14px }
+  .rail #shelf button:hover,.book :is(.opts,#pat,#uv) button:hover { opacity:1; color:var(--sand) }
+  .rail #shelf button.on,.book :is(.opts,#pat,#uv) button.on { color:var(--sand) }
+  #browse { flex:none; display:inline-flex; align-items:center; font:14px system-ui; color:var(--sand); padding:9px 14px; border:1px solid var(--line); border-radius:6px; background:#1b1815 }
+  #browse::before { content:''; display:block; width:14px; height:14px; margin-right:9px; background:url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg' stroke='%23ebd4ac' fill='none' stroke-width='1.75'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M13 13L19 19'/%3E%3C/svg%3E") }
+  #catalog { padding:0; background:var(--panel); color:#f3ebde; width:min(600px,91vw); border:1px solid var(--line); border-radius:14px; font:15px/1.6 system-ui,sans-serif }
+  #catalog::backdrop { background:#000b }
+  #catalog section { padding:18px }
+  #catalog header { display:flex; align-items:center; justify-content:space-between }
+  #catalog header button { color:var(--sand); padding:8px }
+  #catalog strong { font:22px "Gem Serif",serif }
+  #catalog input { width:100%; box-sizing:border-box; font:16px system-ui; background:#0e0e0f; padding:11px; margin:9px 0; border:1px solid #fff3; border-radius:7px }
+  #catalog output { display:block; font-size:13px; color:#bdb6aa; padding-bottom:10px }
+  #catalog .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(114px,1fr)); gap:7px; max-height:48dvh; padding:5px; overflow:auto; overscroll-behavior:contain }
+  #catalog .results button { box-sizing:border-box; text-align:center; padding:8px; min-height:43px; background:#fff1; border-radius:5px; font-size:14px }
+  #catalog .results button[hidden] { display:none }
+  #catalog .results :is(button:hover,.current),#browse:hover { background:#413626; color:var(--bright) }
+  .book-space { flex:1; display:grid; grid-template-columns:minmax(0,1fr) clamp(380px,34vw,490px); min-height:0; margin:18px clamp(14px,3vw,48px) 24px; gap:24px }
+  .exhibit { display:flex; flex-direction:column; min-width:0; overflow:auto; scrollbar-width:thin }
+  .book #stage { min-height:max(295px,var(--min-stage)); margin-top:4px }
+  .book #todo:empty { display:none }
+  .book #head { margin:8px 0 }
+  :is(.book,.flowers) #head h1 { color:#f9efe0; font-size:23px; letter-spacing:.12em }
+  :is(.book,.flowers) #head p { color:#cbc1b4; opacity:1; font-size:13px; margin-top:7px }
+  .book #head h1 small,.book :is(#todo,.tag i,.dim,.lab,.why,#foot span),.flowers .tag { opacity:.78 }
+  .book .tag { line-height:1.45; font-size:13px }
+  .book .tag.on { color:var(--sand) }
+  .tools { min-width:0; overflow:auto; padding:17px 20px; align-self:start; box-sizing:border-box; max-height:100%; background:#131315; border:1px solid #ffffff1a; border-radius:11px; scrollbar-width:thin; color:#f4eee3 }
+  .book.later .tools { display:none }
+  .book.later .exhibit { grid-column:1/-1 }
+  .bench-head { display:flex; align-items:center; min-height:32px; gap:10px; justify-content:space-between }
+  .bench-head strong { font:18px "Gem Serif",serif; color:var(--bright) }
+  .bench-head button { color:#caba9f; padding-block:8px; flex:none }
+  .book .how { color:#c2baae; font-size:14px; line-height:1.7 }
+  .book #bench { margin:12px 0 0; font-size:13px }
+  .book .brow { gap:9px; min-height:35px; padding-bottom:4px }
+  .book .ctl,.book .cutbox,.book .brow input,.book #light input { min-width:0; gap:8px }
+  .book .lab { min-width:3em }
+  .book .opts,.book #pat,.book .tray { flex-wrap:wrap; gap:4px 10px }
+  .book .tray canvas { opacity:.84; padding:2px; background:#09090b; border:1px solid #ffffff12; border-radius:6px; width:35px; height:35px }
+  .book .tray canvas.on { border:1px solid var(--sand); border-image:none!important; background:#372f24 }
+  .book .tray canvas:hover { border-color:var(--sand); opacity:1 }
+  .book #sizerow { flex-wrap:wrap }
+  .book #ct { flex-basis:100%; padding-left:calc(3em + 10px); opacity:.9; color:var(--sand); min-width:0 }
+  .book #foot { display:flex; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:13px }
+  .book #uv { flex-basis:100%; gap:18px }
+  .book #light, .book #lamp { min-width:0 }
+  .book #lamp { width:0 }
+  .book .finalize { margin-top:12px; gap:10px }
+  .book .finalize .lab { display:none }
+  .book .finalize :is(button,a) { flex:1 }
+  .book #makecard:not([href]),.book #take:disabled { opacity:.5; cursor:progress }
+  :is(.book,.flowers) input[type=range] { height:30px; cursor:pointer; touch-action:pan-y }
+  :is(.book,.flowers) input[type=range]::-webkit-slider-runnable-track { background:#7d7466; height:3px; border-radius:2px }
+  :is(.book,.flowers) input[type=range]::-webkit-slider-thumb { width:15px; height:15px; border-radius:50%; background:var(--sand); margin-top:-6px; box-shadow:0 1px 4px #0007 }
+  :is(.book,.flowers) input[type=range]::-moz-range-thumb { width:15px; height:15px; border-radius:50%; background:var(--sand) }
+  .flowers #head { margin:20px clamp(14px,3vw,48px) 0 }
+  .flowers #petal { appearance:auto; padding:8px; background:#151515; border:1px solid var(--line); border-radius:6px }
+  .flowers #cardlink:not([hidden]) { display:flex; margin-top:15px; gap:10px 18px }
+  .flowers .tag { pointer-events:auto; cursor:pointer; padding:5px 0; z-index:1; border-bottom:1px solid var(--line) }
+  .flower-help,.stone-help { font:13px system-ui; color:#b7ab9b; text-align:center; margin:12px auto 20px }
+  .stone:not(.png) #card { box-sizing:border-box; width:clamp(300px,33vw,416px); padding:26px; margin-right:5vw; background:#131315; border:1px solid #ffffff18; border-radius:12px; font-size:15px; line-height:1.7 }
+  .stone #back { z-index:3; font:14px system-ui; min-height:40px; opacity:1; color:var(--sand) }
+  .stone #card h1 { font-size:24px; color:var(--bright) }
+  .stone #card :is(.dim,small) { font-size:14px; opacity:.77 }
+  .stone #btns { display:grid; grid-template-columns:1fr 1fr; gap:9px }
+  .stone-help { position:absolute; bottom:0; left:16px; pointer-events:none }
+  .png .stone-help { display:none }
+  @media(min-width:800px){
+    .index main.shell { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr auto 1fr auto auto; min-height:min(100svh,990px); align-content:center; text-align:center }
+    .index .brand { grid-column:1/-1; flex-direction:row; padding-bottom:22px; border-bottom:1px solid var(--line) }
+    .index .brand .seal { margin:0 12px 0 0; width:30px; height:30px }
+    .index .brand h1 { font-size:23px; padding:0; letter-spacing:.22em }
+    .index .brand p { margin-left:auto; font-size:18px }
+    .index .stone-wrap { grid-area:2/1/5/2; width:min(35vw,46vh,428px); height:auto; aspect-ratio:1 }
+    .index .info { grid-area:2/2/4/3; align-self:end }
+    .index .stone-cn { font-size:37px; letter-spacing:.34em; padding-left:.34em }
+    .index .stone-en { font-size:20px; margin:7px 0 21px }
+    .index .info .home-note { display:none }
+    .index .stone-wrap::after { content:'拖动宝石查看切面 · 双击回正'; font:12px system-ui; color:#c7bbab; letter-spacing:.08em; position:absolute; inset:auto 0 0 }
+    .index .nav-row { grid-area:4/2; align-self:start; margin:27px 0 36px }
+    .index .doors { grid-column:1/-1; margin-top:18px }
+    .index .info { padding-top:50px }
+    .index .door { display:flex; align-items:center; justify-content:center; gap:15px }
+    .index .door .pic { width:80px }
+    .index .door .t { margin:0; text-align:left; font-size:19px }
+    .index footer { grid-column:1/-1; justify-content:center }
+  }
+  @media(max-width:900px) {
+    .book-space { display:block; flex:none; margin:14px 14px 20px }
+    .book .exhibit { overflow:visible }
+    .book #stage { min-height:max(30svh,var(--min-stage)); flex:none }
+    .book .tools { margin-top:15px; padding:14px; overflow:visible; max-height:none }
+    .book .brow { min-height:40px }
+    .book #bench .opts { gap:4px 11px }
+    .book #bench .tray { gap:6px }
+    .book .brow .dim { flex:none; font-size:12px }
+    .book #uv { gap:13px }
+    .book #light { gap:7px }
+    .book #foot { margin-bottom:env(safe-area-inset-bottom) }
+    .book .tag { font-size:12px }
+    .stone:not(.png) { flex-direction:column; align-items:center }
+    .stone:not(.png) gem-stone { flex:none; width:100%; height:min(90vw,53svh); min-height:245px; margin-top:32px }
+    .stone:not(.png) #card { margin:0 auto 24px; width:min(92vw,500px); padding:19px }
+    .stone-help { position:static; margin:0 auto 18px; order:1 }
+  }
+  @media(max-width:620px) {
+    .index .doors { gap:8px }
+    .index .nav-row { gap:4px }
+    .index .btn { font-size:13px; padding:9px 8px }
+    .index .foot-row { gap:7px; font-size:11px; letter-spacing:.04em }
+    .index .door { padding:8px 1px }
+    .index .door .pic { height:56px }
+    .index .door small { font-size:11px }
+    .index .door .pic.tulip img { width:180px; height:180px; top:-96px; left:calc(50% - 90px) }
+    .index .brand h1 { font-size:25px }
+    .index .spec2 { letter-spacing:0; font-size:11px }
+    .index .home-note { margin:0 0 13px; font-size:11px }
+    .wayfinding { padding-inline:14px; gap:14px; min-height:52px }
+    .wayfinding a { font-size:13px; letter-spacing:0 }
+    .wayfinding a:first-child { font-size:15px; letter-spacing:.06em }
+    .wayfinding img { width:18px; margin-right:7px }
+    .rail { margin-inline:12px; gap:12px }
+    .rail #shelf { gap:4px 13px; padding:6px 4px }
+    #browse { font-size:13px; padding:9px }
+    :is(.book,.flowers) #head h1 { font-size:20px }
+    .book #head p { font-size:12px }
+    .flowers #petal { font-size:15px; max-width:38vw }
+    .flowers #cardlink:not([hidden]) { gap:10px }
+    .flowers #makecard { padding-inline:10px }
+    .book .tools { padding-inline:11px }
+    .book .brow { gap:7px }
+    .book .lab { font-size:12px }
+    .book #bench .opts { gap:4px 7px }
+    .book #bench .opts button { font-size:13px }
+  }
+}
+}

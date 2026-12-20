@@ -204,6 +204,9 @@
   }
 
 </style>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="index">
 
 <main class="shell">
   <header class="brand">
@@ -217,6 +220,7 @@
   </div>
 
   <section class="info">
+    <p class="home-note">拖动宝石查看切面 · 双击回正</p>
     <div class="light stone-cn"><span class="g" id="stone-cn">坦桑石</span></div>
     <div class="it soft stone-en" id="stone-en"><span class="g">Zoisite var. Tanzanite</span><span class="g en-dot">·</span><span class="g">Vinca Cut</span></div>
     <img class="gem-div" src="svg/gem-divider.svg" alt="">
@@ -225,9 +229,9 @@
   </section>
 
   <nav class="nav-row" aria-label="主入口">
-    <a class="btn" id="go-book" href="book.html?p=zoisite&sel=tanzanite&cut=vinca&t=0.45&mm=6.26"><span class="g">去宝石册</span></a>
+    <a class="btn" id="go-book" href="book.html?p=zoisite&sel=tanzanite&cut=vinca&t=0.45&mm=6.26"><span class="g">定制宝石</span></a>
     <img class="nav-sep" src="svg/four-star.svg" alt="">
-    <a class="btn" id="go-card" href="card.html"><span class="g">做纪念卡</span></a>
+    <a class="btn" id="go-card" href="card.html"><span class="g">制作纪念卡</span></a>
     <img class="nav-sep" src="svg/four-star.svg" alt="">
     <button class="btn" id="copy" type="button"><span class="g">复制配方</span></button>
   </nav>
@@ -235,11 +239,15 @@
   <section class="doors" aria-label="图册入口">
     <a class="door" href="book.html">
       <div class="pic"><img src="share/door-sapphire.png" alt="宝石册"></div>
-      <div class="t"><span class="g">宝石册</span></div>
+      <div class="t"><span class="g">宝石册</span><small>选石与切磨</small></div>
     </a>
     <a class="door" href="flowers.html">
       <div class="pic tulip"><img src="share/door-tulip.png" alt="花册"></div>
-      <div class="t"><span class="g">花册</span></div>
+      <div class="t"><span class="g">花册</span><small>搭配宝石花</small></div>
+    </a>
+    <a class="door" href="tray.html">
+      <div class="pic tray-art"><img src="stills/emerald.png" alt=""></div>
+      <div class="t"><span class="g">宝石盘</span><small>环看整盘宝石</small></div>
     </a>
   </section>
 
@@ -256,6 +264,8 @@
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 <script type="module">
+import { copyText } from './actions.js';
+import { stoneLink } from './stone-link.js';
 import { SPECIES, GEMS, CUTN, depthAt, nameAt } from './gems.js';
 import { cutsFor } from './stone.js';
 import { carats } from './carat.js';
@@ -288,11 +298,16 @@ $('#spec1').textContent = [CUTN[g.cut], `${sz} mm`, `${ct.toFixed(2)} ct`, treat
 $('#spec2').textContent = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${g.disp}`, g.sg != null && `比重 ${g.sg}`, g.hard != null && `硬度 ${span(g.hard)}`].filter(Boolean).join(' · ');
 
 $('#go-book').href = `book.html?p=${encodeURIComponent(g.species)}&sel=${encodeURIComponent(s.key)}&cut=${encodeURIComponent(s.cut)}&t=${s.t}&mm=${L.toFixed(2)}`;
-$('#go-card').href = `card.html?r=${encodeURIComponent(stone.line)}`;
-$('#copy').onclick = () => navigator.clipboard.writeText(stone.line).then(() => '已复制', () => '没复制上').then(t => {
-  $('#copy .g').textContent = t;
-  setTimeout(() => { $('#copy .g').textContent = '复制配方'; }, 1500);
-});
+function cardLink() {
+  $('#go-card').href = stoneLink('card.html',stone.line,0,null,stone) + '&from=home';
+}
+cardLink();
+$('#go-card').onclick = cardLink;
+$('#copy').onclick = async () => {
+  const copied = await copyText(stone.line);
+  $('#copy .g').textContent = copied ? '已复制' : '复制配方';
+  setTimeout(() => { $('#copy .g').textContent = '复制配方'; }, 1600);
+};
 
 if (shot) document.title = '宝石花工坊 · ready';
 </script>

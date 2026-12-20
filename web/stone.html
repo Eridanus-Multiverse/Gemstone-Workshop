@@ -42,8 +42,12 @@
   .png #still { display: block; }
 
 </style>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="stone">
 <gem-stone></gem-stone>
-<button id="back">回去</button>
+<button id="back">‹ 回宝石册</button>
+<p class="stone-help">拖动宝石旋转 · 双击回正</p>
 <aside id="card"></aside>
 <img id="still" alt="">
 <script type="importmap">
@@ -73,6 +77,7 @@ if (q.has('rt')) {
   document.title = `${sums.join(' ')} · ready`;
   await new Promise(() => {});
 }
+import { copyText, download } from './actions.js';
 import { stoneLink, setLight, setPose } from './stone-link.js';
 setLight(stone, q);
 stone.setAttribute('background', '#' + new Color(...WORLD).getHexString());   // 棚外的底：不透明，跟改用元素前一样
@@ -96,7 +101,7 @@ $('#card').innerHTML = [`<h1>${name}${grade ? `<small>${grade}</small>` : ''}</h
   `<p>${W / L > 0.995 ? L.toFixed(2) : `${L.toFixed(2)} × ${W.toFixed(2)}`} 毫米 · ${ct.toFixed(2)} 克拉</p>`,
   treat && `<p>${treat}${code ? ` <small>${code}</small>` : ''}</p>`,
   `<p class="dim">${optics}</p>`,
-  `<div id="btns"><button id="copy">复制配方</button><button id="save">存图</button><button id="glb">存模型</button><a id="makecard" href="card.html">做纪念卡</a></div>`].filter(Boolean).join('');
+  `<div id="btns"><button id="copy">复制配方</button><button id="save">透明 PNG</button><button id="glb">模型 GLB</button><a id="makecard" href="card.html">做纪念卡</a></div>`].filter(Boolean).join('');
 
 for (const [label, words] of [['未用切工', s.unusedCuts], ['认不出', s.skipped]]) {
   if (!words.length) continue;
@@ -111,21 +116,21 @@ const toCard = () => {
 };
 toCard();
 $('#makecard').onclick = toCard;
-$('#copy').onclick = () => navigator.clipboard.writeText(line).then(() => '已复制', () => '没复制上').then(t => { $('#copy').textContent = t; setTimeout(() => { $('#copy').textContent = '复制配方'; }, 1500); });
-$('#save').onclick = async () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await stone.toBlob());
-  a.download = `${name}-${CUTN[g.cut] ?? '珍珠'}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('#glb').onclick = async () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await stone.toGLB());
-  a.download = `${name}-${CUTN[g.cut] ?? '珍珠'}-${L.toFixed(2)}mm.glb`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+async function run(button, action) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = '处理中…';
+  try { button.textContent = await action() ? '已复制' : '完成'; }
+  catch { button.textContent = '请重试'; }
+  finally {
+    setTimeout(() => { button.textContent = label; button.disabled = false; }, 1400);
+  }
+}
+$('#copy').onclick = e => run(e.currentTarget,()=>copyText(line));
+$('#save').onclick = e => run(e.currentTarget,async () =>
+  download(await stone.toBlob(), `${name}-${CUTN[g.cut] ?? '珍珠'}.png`));
+$('#glb').onclick = e => run(e.currentTarget,async () =>
+  download(await stone.toGLB(), `${name}-${CUTN[g.cut] ?? '珍珠'}-${L.toFixed(2)}mm.glb`));
 // 回去：从宝石册来的回到它原来的样子（宝石册自己存在 sessionStorage 里）；直接打开的，回宝石册这一种那页、选中这一颗
 $('#back').onclick = () => {
   const b = JSON.parse(sessionStorage.getItem('book') ?? 'null');

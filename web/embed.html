@@ -28,7 +28,16 @@
   }
   pre { margin: 6px 0 0; padding: 12px 16px; border-left: 1px solid #c8b57e; font: 12px/1.55 ui-monospace, Menlo, monospace; color: #bdb8ad; white-space: pre-wrap; }
 </style>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="embed">
 <main>
+  <nav class="wayfinding" aria-label="工坊导航">
+  <a href="index.html"><img src="svg/vinca-seal.svg" alt="">宝石花工坊</a>
+  <a href="book.html">宝石册</a>
+  <a href="flowers.html">花册</a>
+  <a href="tray.html">宝石盘</a>
+</nav>
   <h1>活石头<small>&lt;gem-stone&gt;</small></h1>
   <section class="top">
     <div>
@@ -48,7 +57,7 @@
     <figure><gem-stone still recipe="海蓝宝，椭圆"></gem-stone><figcaption>海蓝宝 · 椭圆</figcaption></figure>
     <figure><gem-stone still recipe="粉尖晶，圆形"></gem-stone><figcaption>粉尖晶 · 圆形</figcaption></figure>
   </div>
-  <p class="dim">用法</p>
+  <p class="dim">用法　<button id="copy-code">复制代码</button></p>
   <pre>&lt;script type="importmap"&gt;{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }&lt;/script&gt;
 &lt;script type="module" src="./gem-stone.js"&gt;&lt;/script&gt;
 &lt;gem-stone recipe="坦桑石，长春花形" style="width: 320px; height: 320px"&gt;&lt;/gem-stone&gt;
@@ -64,6 +73,14 @@ stone.addEventListener('load', async () =&gt; {   // 画好第一帧
 </script>
 <script type="module">
 // ?shot（截图）：全部只画一回，都画好了标题写 ready
+import { copyText } from './actions.js';
+const copy = document.getElementById('copy-code');
+copy.onclick = async () => {
+  if (await copyText(document.querySelector('pre').textContent)) {
+    copy.textContent = '已复制';
+    setTimeout(()=>copy.textContent = '复制代码',1600);
+  }
+};
 const all = [...document.querySelectorAll('gem-stone')];
 if (new URLSearchParams(location.search).has('shot')) all.forEach(e => e.setAttribute('still', ''));
 // 只等屏里那几颗：<gem-stone> 不在屏上不画，矮窗口（手机横过来）底下那排要滚到才画，等它们就永远等不到

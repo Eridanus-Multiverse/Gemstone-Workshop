@@ -46,6 +46,22 @@ python3 -m http.server -d web
 
 > 需要支持 ES Import Maps、JSON Import Attributes（`with { type: 'json' }`）和 WebGL2 的现代浏览器。不要直接用 `file://` 双击打开。
 
+## 做纪念卡
+
+在首页、宝石册、裸石页或花册选择「做纪念卡」。可以拖动宝石或花朵，调整主体大小，填上署名、日期、赠言，再翻面或放大查看。正反面使用同一配色。可单独保存 2160 × 2700 的 PNG，或用一个 ZIP 打包两面。裸石仍可下载 GLB。复制的链接会带上署名和赠言。
+
+| 款式 | 深色 | 浅色 |
+| --- | --- | --- |
+| A 双线烫金 | 黑金 | 白金 |
+| B 复古博物 | 墨绿 | 羊皮纸 |
+| C 现代画廊 | 深蓝 | 棉白 |
+| E 法式缎带 | 黑樱桃 | 粉白 |
+| F 格纸手帐 | 暮藤 | 雾紫 |
+
+例如 [西瓜碧玺 · 羊皮纸](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?r=西瓜碧玺，长阶梯&design=B&tone=light) 和 [樱花 · 雾紫](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?f=sakura&design=F&tone=light)。原有配方链接仍可用。未注明的处理方式显示为「未记录」。深色纸上的刻面彩光默认关闭，有可追踪的刻面时可开启，在空白处拖动换灯。
+
+开发时，作品字段由 `web/card-data.js` 组装，`web/cards/print.js` 在 400 × 500 坐标中排版，`web/cards/studio.js` 管理预览、分享和导出。WebP 底图只包含纸纹与固定装饰，A、C 两面共用底图。字体 Cormorant Garamond 和 Great Vibes 的许可证在 `web/fonts/`。
+
 ## 挑完得到什么
 
 1. **一行配方**：人能读懂、AI 可直接拼写的中文配方，可无损往返解析，详见 [docs/recipe.md](docs/recipe.md)。

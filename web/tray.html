@@ -20,6 +20,10 @@
   canvas { display: block; touch-action: none; }
   #err { position: fixed; left: 8px; top: 8px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
 </style>
+<link rel="stylesheet" href="workshop.css">
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
+<body class="tray">
+<nav class="tray-buttons"><a href="index.html">‹ 回工坊</a><button id="rotate" disabled>加载中…</button><button id="reset" disabled>回正</button></nav>
 <pre id="err"></pre>
 <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -84,7 +88,17 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(target);
 controls.enableDamping = true;
 controls.maxPolarAngle = 80 * Math.PI / 180;
-controls.autoRotate = !shot;
+controls.saveState();
+const rotate = document.getElementById('rotate');
+rotate.disabled = document.getElementById('reset').disabled = false;
+function spin(on) {
+  controls.autoRotate = on;
+  rotate.textContent = on ? '暂停旋转' : '自动旋转';
+  rotate.setAttribute('aria-pressed',String(on));
+}
+spin(!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+rotate.onclick = () => spin(!controls.autoRotate);
+document.getElementById('reset').onclick = () => { spin(false); controls.reset(); };
 controls.autoRotateSpeed = 0.6;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
 composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
