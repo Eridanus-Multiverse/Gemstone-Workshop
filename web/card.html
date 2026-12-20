@@ -112,9 +112,7 @@
     width: 37.037%;
     height: 29.6296%;
     opacity: 0;
-    transition: opacity 120ms ease;
   }
-  .stone-slot.active { opacity: 1; background: #000; }
   .stone-slot { pointer-events: none; }
   .stage:not(.flipped) .stone-slot gem-stone::part(turn) { pointer-events: auto; }
   .stone-slot gem-stone {
@@ -550,16 +548,20 @@ function syncURL() {
   history.replaceState(null, '', u);
 }
 
-let mainImg;
+let mainImg, photoSeq = 0;
 const lamp = caustics($('#front'), {
   x: 540, y: 455, size: 400, left: 36, top: 126, width: 1008, height: 584,
-  photo(ctx) { if (mainImg) ctx.drawImage(mainImg, 340, 255, 400, 400); },
+  flower: !!flower,
+  photo(ctx) { if (mainImg) ctx.drawImage(mainImg, -200, -200, 400, 400); },
 });
 async function refreshImage() {
+  const seq = ++photoSeq;
   const photo = card.image();
   // toBlob captures this pose synchronously, before the image is decoded.
   const optics = stone && collectLight(stone.mesh, stone.camera);
-  mainImg = await photo;
+  const img = await photo;
+  if (seq !== photoSeq) return;
+  mainImg = img;
   lamp.set(optics || mainImg.optics);
 }
 
@@ -615,7 +617,7 @@ function renderFront() {
 
   ctx.imageSmoothingQuality = 'high';
   lamp.draw();
-  if (mainImg) ctx.drawImage(mainImg, 340, 255, 400, 400);
+  lamp.photo();
 
   const titleGap = [...cnName].length <= 4 ? 42 : [...cnName].length <= 6 ? 26 : 14;
   drawFoilText(ctx, cnName, 540, 796, 72, `300 72px ${CN_FONT}`, { align: 'center', spacing: titleGap });
@@ -678,30 +680,38 @@ function renderBack() {
 
 const ready = Promise.all([ensureFonts(), refreshImage()]);
 
+let settled = ready;
 if (stone) {
-  const slot = $('#slot');
   stone.pad.part.add('turn');
-  let settleTimer = 0;
-  stone.addEventListener('pointerdown', () => {
-    if (!stone.held) return;
-    clearTimeout(settleTimer);
-    slot.classList.add('active');
+  let turning = false;
+  stone.pad.addEventListener('pointerdown', e => {
+    if (stone.held?.id !== e.pointerId) return;
+    turning = true;
+    ++photoSeq;
   });
-  function waitSettle() {
-    clearTimeout(settleTimer);
-    const poll = async () => {
-      if (stone.held || stone.moving) {
-        settleTimer = setTimeout(poll, 120);
-        return;
-      }
-      await refreshImage();
-      if (stone.held || stone.moving) return;
-      slot.classList.remove('active');
-      renderFront();
-    };
-    settleTimer = setTimeout(poll, 180);
+  // The viewport and the caustics must show the very same pose, even
+  // between pointermove and pointerup. A stationary AA pass needn't retrace.
+  stone.addEventListener('poseframe', () => {
+    if (!turning) return;
+    ++photoSeq;
+    mainImg = stone.canvas;
+    lamp.set(collectLight(stone.mesh, stone.camera));
+    lamp.paint(false);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stone.pad.addEventListener(ev, () => {
+      if (stone.held || !turning) return;
+      stone.turn.speed = 0;
+      turning = false;
+      // Turn has queued its last mesh update. Capture that frame before
+      // decoding, and discard it if a new drag wins the race.
+      settled = new Promise(requestAnimationFrame).then(async () => {
+        if (turning) return;
+        await refreshImage();
+        if (!turning) lamp.paint(true);
+      });
+    });
   }
-  for (const ev of ['pointerup', 'pointercancel']) stone.addEventListener(ev, waitSettle);
 }
 
 let drawSeq = 0, syncTimer = 0;
@@ -727,7 +737,7 @@ $('#flip').onclick = () => $('#stage').classList.toggle('flipped');
 
 async function exportPNG(canvasId, suffix) {
   await ready;
-  if (canvasId === '#front' && stone && $('#slot').classList.contains('active')) await refreshImage();
+  if (canvasId === '#front') await settled;
   await ensureFonts();
   renderFront();
   renderBack();

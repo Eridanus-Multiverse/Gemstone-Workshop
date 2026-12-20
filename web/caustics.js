@@ -6,6 +6,7 @@ import { cauchy, RGBX } from './gems.js';
 const clamp = x => Math.max(0, Math.min(1, x));
 const frac = x => x - Math.floor(x);
 const V = () => new Vector3();
+let faceIndex;
 const normal = V(), point = V(), dir = V(), light = V();
 
 // Pack triangle plane and barycentric gradients. At an internal hit only
@@ -29,7 +30,7 @@ function cut(mesh, view) {
     const t = V().crossVectors(n, e).divideScalar(twice);
     data.push(...n, n.dot(a), ...s, s.dot(a), ...t, t.dot(a));
     area += twice / 2;
-    faces.push({ a, e, f, n, area });
+    faces.push({ a, e, f, n, area, span: Math.sqrt(twice) });
   }
   if (!area) return;
   const rgb = u.iors.value, disp = (rgb.z-rgb.x)/(RGBX[2]-RGBX[0]);
@@ -58,7 +59,7 @@ function hit(data, p, d) {
     if (v < -1e-6 || u+v > 1.000001) continue;
     best = dist; face = i;
   }
-  if (face >= 0) normal.fromArray(data, face);
+  if (face >= 0) { normal.fromArray(data, face); faceIndex = face/12; }
   return best;
 }
 
@@ -89,7 +90,8 @@ function trace(seed, nm, plane) {
     if (dir.z >= -0.02) return;
     point.addScaledVector(dir, (plane.z - point.z)/dir.z);
     const gain = clamp(exit*4) * clamp(-dir.z*4);
-    return { x: plane.x + point.x*plane.scale, y: plane.y - point.y*plane.scale, length, gain, path };
+    return { x: plane.x + point.x*plane.scale, y: plane.y - point.y*plane.scale, length, gain, path,
+      face: stone.faces[faceIndex], dx: dir.x, dy: -dir.y, dz: -dir.z };
   }
 }
 
@@ -109,15 +111,21 @@ export function collectLight(root, camera) {
   const seeds = [];
   // At high index a much smaller fraction escapes towards the paper.
   const single = stones.length === 1 && stones[0];
-  const count = single && single.index(549) > 2 && single.faces.length <= 256 ? 1152 : 420;
-  for (let i = 1; i <= count; i++) {
+  const count = single && single.faces.length <= 256
+    ? (single.index(549) > 2 ? 1344 : 1216) : 480;
+  // Reserve a second pass only for sparse poses.
+  const max = count + Math.floor(count*.75);
+  for (let i = 1; i <= max; i++) {
     const q = total*frac(i*0.61803398875), stone = stones.find(s => s.limit >= q);
     const f = stone.faces.find(f => f.area >= q-(stone.limit-stone.area)) ?? stone.faces.at(-1);
     const r = Math.sqrt(frac(i*0.754877666)), v = frac(i*0.569840291);
     const p = f.a.clone().addScaledVector(f.e, r*v).addScaledVector(f.f, r*(1-v));
-    seeds.push({ stone, p, n: f.n });
+    // A finite lamp subtends a small disk. Use a fixed sample on that
+    // disk per bundle, including when refining the spectrum on release.
+    const theta = i*2.39996323, rad = (i <= count ? .074 : .18)*Math.sqrt(frac(i*.41421356));
+    seeds.push({ stone, p, n: f.n, u: rad*Math.cos(theta), v: rad*Math.sin(theta) });
   }
-  return { seeds, stones, z: Math.min(...stones.map(s => s.bottom)), focal: camera.projectionMatrix.elements[5]/2 };
+  return { seeds, stones, count, z: Math.min(...stones.map(s => s.bottom)), focal: camera.projectionMatrix.elements[5]/2 };
 }
 
 // A bundle can branch to another facet at the critical angle. Only join
@@ -136,16 +144,21 @@ function footprint(seed, center, plane, size, strength) {
   if (distance < .01) return;
   const fire = clamp((seed.stone.disp-.009)/.035);
   const span = distance / (spread(wavelengths[b])-spread(wavelengths[a]));
-  // The slit sets a minimum print length. Compress long paths and keep
-  // short ones legible without moving their anchor or changing the IOR.
-  const scale = size/400;
-  const length = scale*(11 + 10*fire + (19+32*fire)*(1-Math.exp(-span/(scale*19))));
-  const causticWidth = Math.abs(seed.n.z*light.dot(seed.n));
-  const width = Math.min(length*.28, scale*(6+6*causticWidth));
-  const alpha = (.77+.19*fire)*Math.sqrt(strength)*(.62+.38*clamp(distance/(scale*6)))*(.5+.5*(b-a)/6);
-  const mark = { seed, center, rays, a, b, fire, length, width, alpha, angle: Math.atan2(dy,dx), distance };
+  // Project the escaping bundle along its horizontal travel. Near the
+  // girdle its footprint also inherits the radial offset of the exit point.
+  const scale = size/400, { dx: ux, dy: uy, face } = center;
+  const rx = center.x-plane.x, ry = center.y-plane.y, radius = Math.hypot(rx,ry);
+  const angle = Math.atan2(uy + ry/radius, ux + rx/radius);
+  const far = clamp((radius/size-.51)/.56);
+  const aperture = face.span * plane.scale;
+  const breadth = scale*(21 + 33*(1-Math.exp(-aperture/(56*scale))))*(1-.42*far);
+  const length = breadth*(1.3 + .31*(1-center.dz)) +
+    scale*(8+26*fire)*(1-Math.exp(-span/(scale*26)))*(1-.5*far);
+  const width = breadth*(.84+.23*Math.abs(face.n.z));
+  const alpha = (.72+.2*fire)*Math.sqrt(strength)*(.62+.38*(b-a)/6)*(1-.65*far);
+  const mark = { seed, center, rays, a, b, fire, length, width, alpha, angle, distance };
   // Score the actual transmitted colours, not the order in which we sampled
-  // the facets. Keep the same winners during a drag and on release.
+  // the facets. Very brief paths also fade in under a moving light.
   let peak = 0;
   for (let i = a; i <= b; i++) {
     const { rgb: [red, green, blue], weight } = shade(mark, rays[i], wavelengths[i], (i-a)/(b-a));
@@ -158,17 +171,17 @@ function footprint(seed, center, plane, size, strength) {
 function shade(mark, h, nm, t) {
   const { fire, alpha, seed } = mark, { sigma } = seed.stone;
   const bell = (mid,range) => Math.exp(-.5*((nm-mid)/range)**2);
-  const band = [bell(619,45)+.68*bell(425,19), 1.08*bell(546,47), 1.18*bell(463,41)];
+  const band = [bell(616,49)+.68*bell(425,19), 1.01*bell(546,45), 1.19*bell(467,46)];
   // The source has finite width. Where spectra overlap, light is paler,
   // with the colour of the remaining transmitted bands.
   const trans = [sigma.x, sigma.y, sigma.z].map(s => Math.exp(-.32*s*h.length));
   const white = Math.max(...trans), overlap = .58*clamp(1-2.7*fire);
   const rgb = band.map((value,k) => {
     const through = trans[k]*(1-overlap)+white*overlap;
-    const intensity = 1-.89*fire*(1-clamp(value));
+    const intensity = 1-.80*fire*(1-clamp(value));
     return Math.round(250*through*intensity);
   });
-  const weight = alpha * Math.sqrt(h.gain) * (.54+.46*Math.sqrt(Math.sin(Math.PI*t)));
+  const weight = alpha * Math.sqrt(h.gain) * (.55+.45*Math.sin(Math.PI*(t*.8+.2)));
   return { rgb, weight };
 }
 
@@ -185,88 +198,177 @@ function paintTrace(ctx, mark, plane, detail) {
     const nm = v ? wavelengths[j]*(1-v) + wavelengths[j+1]*v : wavelengths[j];
     const h = v ? trace(seed,nm,plane) : rays[j];
     if (h?.path !== center.path) continue;
-    const pos = clamp(((h.x-rays[a].x)*Math.cos(angle)+(h.y-rays[a].y)*Math.sin(angle))/distance);
+    const pos = ((h.x-rays[a].x)*(rays[b].x-rays[a].x) +
+      (h.y-rays[a].y)*(rays[b].y-rays[a].y))/(distance*distance);
     const { rgb, weight } = shade(mark, h, nm, t);
-    grad.addColorStop(.45*pos+.55*t, 'rgba('+rgb.join(',')+','+weight+')');
+    grad.addColorStop(.3*clamp(pos)+.7*t, 'rgba('+rgb.join(',')+','+weight+')');
   }
   ctx.fillStyle = grad;
-  // One sharp fold and a tapered falloff, entirely inside the footprint.
-  // Draw only flat facets. No blur or shadows outside the edge.
-  const skew = .24*seed.n.x, tilt = .22*seed.n.y;
+  // Project the exit triangle onto the paper along the refracted ray.
+  // Sweep it outwards by the dispersion distance. The upper and lower
+  // chains of the swept triangle form a convex, angular patch.
+  const { face, dx, dy, dz } = center;
+  const project = v => {
+    const x = v.x+dx*v.z/dz, y = -v.y+dy*v.z/dz;
+    return [x*Math.cos(angle)+y*Math.sin(angle), y*Math.cos(angle)-x*Math.sin(angle)];
+  };
+  const pts = [[0,0], project(face.e), project(face.f)].sort((p,q)=>p[1]-q[1]);
+  const low = Math.min(...pts.map(p=>p[0])), high = Math.max(...pts.map(p=>p[0]));
+  const sweep = 1-width*.57/length;
+  const [p,q,r] = pts.map(([x,y]) => [
+    (x-low)/Math.max(1e-10,high-low)*(1-sweep)-.5,
+    (y-pts[0][1])/Math.max(1e-10,pts[2][1]-pts[0][1])-.5
+  ]);
+  const left = q[0] < p[0]+(r[0]-p[0])*(q[1]+.5);
+  const patch = new Path2D();
+  // Projected edges fan apart with distance from the stone.
+  const flare = .26 + .33*(1-dz);
+  const edge = ([x,y], far) => [x+(far?sweep:0), y*(far ? 1 : 1-flare)];
+  patch.moveTo(...edge(p,false));
+  patch.lineTo(...edge(p,true));
+  if (!left) patch.lineTo(...edge(q,true));
+  patch.lineTo(...edge(r,true));
+  patch.lineTo(...edge(r,false));
+  if (left) patch.lineTo(...edge(q,false));
+  patch.closePath();
+  // A small finite source softens edges only. No glow outside the bundle.
   ctx.globalCompositeOperation = 'lighter';
-  for (const [w,opacity] of [[1,.16],[.75,.22],[.54,.33],[.29,.29]]) {
-    ctx.globalAlpha = opacity;
-    ctx.beginPath();
-    ctx.moveTo(-.5,.06+tilt);
-    ctx.lineTo(-.46+skew*.15,.06+tilt-w*(.64-skew));
-    ctx.lineTo(.07+skew,-w);
-    ctx.lineTo(.46,-tilt-w*(.45+skew));
-    ctx.lineTo(.5,-tilt);
-    ctx.lineTo(.04+skew,.035);
-    ctx.closePath();
-    ctx.fill();
+  const layers = detail ? 9 : 5;
+  ctx.globalAlpha = 1/layers;
+  for (let i=0; i<layers; i++) {
+    const k = (i+.5)/layers;
+    ctx.save();
+    ctx.translate(-.067*k, .066*k*face.n.y);
+    ctx.scale(1-.27*k,1-.38*k);
+    ctx.fill(patch);
+    ctx.restore();
   }
   ctx.restore();
 }
 
 // Non-maximum suppression in print coordinates. Exclude close neighbours
 // and the three reflected positions, even on opposite sides of the gem.
-function conflicts(p, q, x, y, size) {
+function conflicts(p, q, x, y, size, spacing) {
   const dx = Math.abs(p.x-q.x), dy = Math.abs(p.y-q.y);
   const mx = Math.abs(p.x+q.x-2*x), my = Math.abs(p.y+q.y-2*y);
-  // A third of the full image square is slightly wider than a third of the gem.
-  return dx*dx + dy*dy < (size*.34)**2 ||
+  return dx*dx + dy*dy < (size*spacing)**2 ||
     Math.min(dx,mx)**2 + Math.min(dy,my)**2 < (size*.205)**2;
 }
 
 export function caustics(canvas, frame) {
   const ctx = canvas.getContext('2d');
   const { x, y, size, left, top, width, height } = frame;
-  let az = 2.46, elev = .72, held, model, raf = 0;
+  let previous = [], spin = 0, az = 2.46, elev = .72, held, model, raf = 0;
   function draw(detail = true) {
     if (!model) return;
     const plane = { x, y, z: model.z, scale: -size*model.focal/model.z };
-    light.set(Math.cos(az)*Math.cos(elev), Math.sin(az)*Math.cos(elev), Math.sin(elev));
+    const caZ = Math.cos(az+spin), saZ = Math.sin(az+spin);
+    const ce = Math.cos(elev), se = Math.sin(elev);
+    function aim({u,v}) {
+      light.set(caZ*(ce-v*se)-u*saZ, saZ*(ce-v*se)+u*caZ, se+v*ce).normalize();
+    }
     ctx.save();
     ctx.beginPath(); ctx.rect(left,top,width,height); ctx.clip();
     const marks = [];
-    for (const seed of model.seeds) {
+    function sample(seed) {
+      aim(seed);
       const ca = light.dot(seed.n);
-      if (ca < .01) continue;
+      if (ca < .01) return;
       const c = trace(seed, 549, plane);
-      if (!c) continue;
-      const edge = Math.min(c.x-left, left+width-c.x, c.y-top, top+height-c.y);
-      const reach = clamp((Math.hypot(c.x-x,c.y-y)/size-.36)*12);
-      const gain = reach * clamp(ca*2.2) * clamp((edge-15)/55) * c.gain;
-      if (gain < .015) continue;
-      if (model.stones.some(s => isFinite(hit(s.data, seed.p, light)))) continue;
+      if (!c) return;
+      if (spin) {
+        const cs = Math.cos(spin), sn = Math.sin(spin);
+        const u = c.x-x, v = c.y-y;
+        c.screen = { x: x+cs*u-sn*v, y: y+sn*u+cs*v };
+      }
+      const pos = c.screen || c;
+      const edge = Math.min(pos.x-left, left+width-pos.x, pos.y-top, top+height-pos.y);
+      const reach = clamp((Math.hypot(c.x-x,c.y-y)/size-.401)*15);
+      const gain = reach * clamp(ca*2.2) * clamp((edge-31)/46) * c.gain;
+      if (gain < .015) return;
+      if (model.stones.some(s => isFinite(hit(s.data, seed.p, light)))) return;
       const mark = footprint(seed, c, plane, size, gain);
-      if (mark && mark.peak > .049) marks.push(mark);
+      if (!mark || mark.peak < .028) return;
+      // A newly visible path should glint, not flash full white for one
+      // frame. Keep only energy history, never draw a stale ray or position.
+      let energy = 1;
+      if (!detail) {
+        energy = .29;
+        for (const q of previous) {
+          const d2 = (pos.x-q.x)**2 + (pos.y-q.y)**2;
+          energy = Math.max(energy, .29+q.energy*clamp(1-d2/(.25*size)**2));
+        }
+        energy = clamp(energy);
+        mark.alpha *= energy;
+        mark.peak *= energy;
+      }
+      pos.energy = energy;
+      marks.push(mark);
     }
-    marks.sort((a,b) => b.peak-a.peak);
-    const used = [];
-    for (const m of marks) {
-      if (used.some(q => conflicts(m.center,q,x,y,size))) continue;
+    const used = [], selected = [];
+    function select(first, limit, spacing, rim = false) {
+      for (let i=first; i<limit; i++) {
+        const seed = model.seeds[i];
+        if (!rim) sample(seed);
+        else {
+          // A nearly dark pose can still catch light from the rim.
+          const s = .18/Math.hypot(seed.u,seed.v);
+          sample({ ...seed, u: -s*seed.u, v: -s*seed.v });
+        }
+      }
+      marks.sort((a,b) => b.peak-a.peak);
+      used.length = selected.length = 0;
+      for (const m of marks) {
+        const pos = m.center.screen || m.center;
+        if (used.some(q => conflicts(pos,q,x,y,size,spacing))) continue;
+        selected.push(m);
+        used.push(pos);
+        if (used.length >= 4+Math.round(3*m.fire)) break;
+      }
+    }
+    select(0, model.count, .34);
+    // Even a sparse cut must leave more than a third of the gem diameter
+    // between bundles (the gem fills 80% of the square). Never invent hits.
+    if (used.length < 4) select(model.count, model.seeds.length, .29);
+    if (used.length < 4) select(0, Math.ceil(model.count/2), .29, true);
+    ctx.translate(x,y); ctx.rotate(spin); ctx.translate(-x,-y);
+    for (const m of selected) {
+      aim(m.seed);
       paintTrace(ctx,m,plane,detail);
-      used.push(m.center);
-      if (used.length >= 4+Math.round(4*m.fire)) break;
     }
+    previous = used;
     ctx.restore();
   }
   function paint(detail) {
     ctx.fillStyle = '#000'; ctx.fillRect(left,top,width,height);
     draw(detail);
+    photo();
+  }
+  function photo() {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(spin);
     frame.photo(ctx);
+    ctx.restore();
   }
   canvas.addEventListener('pointerdown', e => {
     if (!model || held || !e.isPrimary || e.button !== 0) return;
-    held = { id:e.pointerId, x:e.clientX, y:e.clientY, az, elev, scale: 1/canvas.clientWidth };
+    const box = canvas.getBoundingClientRect();
+    const turn = frame.flower && Math.hypot((e.clientX-box.left)*canvas.width/box.width-x,
+      (e.clientY-box.top)*canvas.height/box.height-y) < size*.4;
+    held = { turn, spin, id:e.pointerId, x:e.clientX, y:e.clientY, az, elev, scale: 1/canvas.clientWidth };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
     if (held?.id !== e.pointerId) return;
-    az = held.az + (e.clientX-held.x)*held.scale*3.6;
-    elev = Math.min(1.4, Math.max(.23, held.elev+(held.y-e.clientY)*held.scale*1.45));
+    if (held.turn) {
+      const dx = e.clientX-held.x, dy = e.clientY-held.y;
+      if (!held.axis && Math.hypot(dx,dy)>2) held.axis = Math.abs(dx)>Math.abs(dy) ? 'x' : 'y';
+      spin = held.spin + (held.axis === 'x' ? dx : dy)*held.scale*7;
+    } else {
+      az = held.az + (e.clientX-held.x)*held.scale*3.6;
+      elev = Math.min(1.4, Math.max(.23, held.elev+(held.y-e.clientY)*held.scale*1.45));
+    }
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(false); });
   });
   for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type, e => {
@@ -280,6 +382,6 @@ export function caustics(canvas, frame) {
       model = data;
       canvas.style.touchAction = model ? 'none' : '';
     },
-    draw,
+    draw, paint, photo,
   };
 }

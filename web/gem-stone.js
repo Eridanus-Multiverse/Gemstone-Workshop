@@ -235,6 +235,7 @@ class GemStone extends HTMLElement {
     ctx.drawImage(r.domElement, 0, 0, w, h, 0, 0, bw, bh);
     ctx.globalAlpha = 1;
     this.samples = n + 1;
+    if (!n && this.shown) this.dispatchEvent(new Event('poseframe'));
     if (!this.shown) { this.shown = true; this.dispatchEvent(new Event('load')); }
   }
   // 存图那张：size 见方、透明底、石头占八成，就是这一刻的样子（不过泛光，屏上也不过）
