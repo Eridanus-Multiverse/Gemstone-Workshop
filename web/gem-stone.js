@@ -160,6 +160,8 @@ class GemStone extends HTMLElement {
       if (stale()) return free(mesh);
       mesh.material.uniforms.env.value = dim.sharp;
       mesh.material.userData.up = sh.getIrradianceAt(new THREE.Vector3(0, 0, 1), new THREE.Vector3()); tint(mesh, g, k, light); }
+    // 普通制卡棚单独控反光，指定的火彩棚、暗场、紫外灯和长春花暗屋仍按原灯光拍。
+    if (faceted && !forced && !dimmed) mesh.material.defines.PHOTO_GLARE = 1;
     const pos = mesh.geometry.attributes.position.array;
     let R = 0, z0 = 0, z1 = 0;   // 绕台面转一圈扫过的半径；z0、z1 是底和顶
     for (let i = 0; i < pos.length; i += 3) { R = Math.max(R, Math.hypot(pos[i], pos[i + 1])); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]); }

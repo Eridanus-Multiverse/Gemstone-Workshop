@@ -1395,7 +1395,7 @@ void main() {
   if (dot(rw, modelMatrix[2].xyz) < 0.0 && nextPetal(o, reflect(I, N))) col = F * OCC * foil(rw, vec3(1.0));
 #endif
 #ifdef MOON_GLASS
-  // 「体」滑杆实时改雾。透亮时逐渐露出抛光的底面，冰体到奶油体仍用原来的漫射底。
+  // 「体」滑杆实时改雾。玻璃体在细磨底透光，体雾增大后逐渐交给漫射底。
   float clearBody = 1.0 - smoothstep(0.0, 0.70, haze);
   float seeThrough = 0.0;
 #endif
@@ -1674,22 +1674,27 @@ void main() {
 #endif
     o += d * tt;
 #ifdef MOON_GLASS
-    if (clearBody > 0.0 && dot(d,M) > 0.0) {
-      // 沿实际出射方向看棚底，转动时透过圆顶的侧窗与表面反光有视差。
-      vec3 ray = refract(d, -M, ior);
-      float pass = dot(ray, ray) > 0.0 ? 1.0-clamp(fresnel(dot(d,M),dot(ray,M),ior,1.0),0.0,1.0) : 0.0;
-      vec3 w = mat3(viewMatrix) * toWorld(ray);
+    if (clearBody > 0.0 && b == 0) {
+      // 细磨底把出射光散到一束方向。用圆顶折入的方向估计光束中心，保留实际路径的吸收。
+      // 不按单根光线在平底是否全反射切换颜色和透明度，否则斜看会出现一道硬月牙。
+      vec3 inside = mat3(viewMatrix) * toWorld(d);
+      // 近正面按平底折射。偏转时让有效法线渐向观察轴靠拢，临界角附近连续展宽。
+      vec3 axis = mat3(viewMatrix) * toWorld(vec3(0.0, 0.0, -1.0));
+      vec3 base = normalize(mix(vec3(0.0, 0.0, -1.0), axis, 0.32 * smoothstep(0.0, 1.0, -axis.z)));
+      vec3 tangent = ior * (inside - dot(inside, base) * base);
+      float k = 1.0 - dot(tangent, tangent);
+      vec3 w = normalize(tangent + sqrt(0.5 * (k + sqrt(k*k + 0.016))) * base);
+      float pass = 0.94 * smoothstep(0.0, 0.55, ci);
       float key = max(dot(w, normalize(vec3(-0.50,0.55,-0.63))), 0.0);
       float fill = max(dot(w, normalize(vec3(0.80,-0.48,-0.27))), 0.0);
       float rim = max(dot(w, normalize(vec3(-0.66,-0.69,-0.23))), 0.0);
       vec3 light = vec3(0.05,0.058,0.074) + vec3(0.84,0.92,1.0) * (0.28*pow(key,5.0) + 0.88*pow(key,32.0))
         + vec3(1.0,0.96,0.91) * (0.58*pow(fill,14.0) + 0.25*pow(rim,30.0));
-      vec3 reflected = textureLod(env, toWorld(reflect(d,M)), 3.5).rgb;
-      float edge = 1.0-smoothstep(0.0, 0.32, abs(dot(d,M)));
-      float slant = 1.0 - abs(normalize(vCam).z);
-      vec3 sideLight = vec3(0.12,0.15,0.20) * (0.55 + 2.8*pow(max(dot(N, normalize(vec3(.46,-.26,.85))),0.0),7.0));
       vec3 through = thr * clearBody;
-      col += through * (mix(0.054 + .065*edge + .55*reflected/(1.0 + reflected), light, pass) + slant*sideLight);
+      // 光束靠近边缘时收窄，底部保留一弯柔和的折光。
+      float arc = dot(w, normalize(vec3(-0.30,0.85,-0.43)));
+      light += vec3(0.36,0.50,0.68) * exp(-250.0 * (k-0.24)*(k-0.24)) * pow(max(arc,0.0),4.0);
+      col += through * light;
       seeThrough += 0.52 * pass * dot(through, vec3(0.33333));
       thr *= 1.0 - clearBody;
       if (clearBody >= 1.0) break;

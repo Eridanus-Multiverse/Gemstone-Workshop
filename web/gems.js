@@ -1189,7 +1189,17 @@ void main() {
 #ifdef FROST
   sLod = lod0();   // 从外面反的：磨砂面上是糊的
 #endif
-  col += Fin * SKY(reflect(I, N)).rgb;
+  vec3 gloss = Fin * SKY(reflect(I, N)).rgb;
+#ifdef PHOTO_GLARE
+  // 模拟棚拍偏振控光。直映在台面和冠部的灯箱会盖掉透过切面看到的色带。
+  // 只收表面这一束，保留菲涅耳的方向变化。内部的色散光另压峰，三通道等比例缩放。
+  float flare = max(gloss.r, max(gloss.g, gloss.b));
+  gloss *= 0.56 / (1.0 + 4.5 * flare);
+  float peak = max(col.r, max(col.g, col.b));
+  float excess = max(peak - 0.85, 0.0);
+  col *= (0.85 + excess / (1.0 + 0.24 * excess)) / max(peak, 0.85);
+#endif
+  col += gloss;
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

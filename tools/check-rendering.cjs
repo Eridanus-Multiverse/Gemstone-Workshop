@@ -59,23 +59,31 @@ async function run() {
       new URL(document.querySelector('#makecard').href).searchParams.get('r')?.includes('体0'));
     await p.click('#makecard');
     await p.waitForSelector('#save-front:enabled');
-    const sample = () => p.evaluate(async()=>{
+    const sample = (angles = null) => p.evaluate(async angles=>{
       const o = document.querySelector('gem-stone');
       o.setAttribute('tilt','0,0');
+      // 同一颗石头转到灯映进台面、冠部或斜视平底的角度，再走制卡的透明 PNG 路径。
+      if (angles) o.mesh.rotation.set(...angles.map(a=>a*Math.PI/180),'XYZ');
       const c=document.createElement('canvas');
       c.width=c.height=240;
       const ctx=c.getContext('2d');
-      ctx.drawImage(await createImageBitmap(await o.toBlob(240)),0,0);
+      const image=await createImageBitmap(await o.toBlob(240));
+      ctx.drawImage(image,0,0);
+      image.close();
       const pixels=ctx.getImageData(70,70,100,100).data;
-      let transparent=0, light=0, shadow=0;
+      let transparent=0, light=0, shadow=0, steps=0, blue=0;
       for(let i=0;i<pixels.length;i+=4) {
         if (pixels[i+3]>0 && pixels[i+3]<245) transparent++;
+        if (i%400!==396 && pixels[i+3] && pixels[i+7] && Math.abs(pixels[i+3]-pixels[i+7])>24) steps++;
+        if (pixels[i+2]>190 && pixels[i]<180) blue++;
         if (Math.min(...pixels.slice(i,i+3))>234) light++;
         if (Math.max(...pixels.slice(i,i+3))<115) shadow++;
       }
-      return {transparent,light,shadow};
-    });
+      return {transparent,light,shadow,steps,blue};
+    },angles);
     assert((await sample()).transparent>1500,'月光石正面应透出底色');
+    const side=await sample([16,35,27]);
+    assert(side.steps<15 && side.transparent>7000,'玻璃体斜视时不应在石头中央突然变成不透明');
     await go('stone.html?r='+encodeURIComponent('蓝光月光石，体1'));
     await finish();
     assert.equal((await sample()).transparent,0);
@@ -84,8 +92,14 @@ async function run() {
     const diamond=await sample();
     assert(diamond.light<4000 && diamond.shadow>300,'钻石需要亮暗切面');
     assert(await p.isChecked('#fire'));
+    await go('card.html?design=A&fire=1&r='+encodeURIComponent('中彩蓝钻，圆形，6.5 毫米'));
+    await p.waitForSelector('#save-front:enabled');
+    for (const angles of [[-51,-23,30],[-15,-17,25]]) {
+      const shot=await sample(angles);
+      assert(shot.light<500 && shot.blue>900,'蓝钻迎灯时应保留蓝色亮面，避免大面积泛白 '+angles);
+    }
     assert.deepEqual(failures,[]);
-    console.log('玻璃体、奶油体、钻石亮暗和彩光开关通过');
+    console.log('玻璃体正面与斜视、奶油体、白钻亮暗、蓝钻迎灯和彩光开关通过');
   } finally { await browser.close(); }
 }
 run().catch(err=>{ console.error(err); process.exitCode=1; });
