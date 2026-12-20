@@ -39,13 +39,24 @@
     #petal { font-size: 16px; min-width: 5em; max-width: min(11em, 42vw); }
   }
   #stage { position: relative; flex: 1; min-height: max(240px, 45vh); overflow: hidden; }
-  #stage canvas { display: block; touch-action: none; cursor: pointer; }
+  #stage canvas { display: block; pointer-events: none; }
+  #shade:not([hidden]) { display: flex; align-items: center; gap: 10px; color: #d9d5cc; }
+  #depth { width: 150px; height: 40px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: none; touch-action: pan-y; cursor: pointer; }
+  #depth::-webkit-slider-runnable-track { height: 1px; background: rgba(217,213,204,.4); }
+  #depth::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 20px; margin-top: -10px; background: #E5D4A6; border-radius: 0; }
+  #depth::-moz-range-track { height: 1px; background: rgba(217,213,204,.4); }
+  #depth::-moz-range-thumb { width: 2px; height: 20px; border: 0; border-radius: 0; background: #E5D4A6; }
+  #depth:disabled { opacity: .45; cursor: default; }
+  @media (max-width: 600px) {
+    #shade { order: 1; width: 100%; }
+    #depth { flex: 1; min-width: 0; }
+    #makecard { margin-left: auto; }
+  }
   .tag { position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font-size: 12px; opacity: .55; }
   #err { position: fixed; left: 8px; bottom: 8px; margin: 0; color: #f99; font: 12px/1.4 monospace; white-space: pre-wrap; }
-  @media (pointer: coarse) { #stage canvas { touch-action: pan-y; } }
 </style>
 <nav id="shelf"></nav>
-<header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><label id="choose"><span id="petal-label">换花瓣</span><select id="petal"></select></label><a id="makecard" href="card.html">做纪念卡</a></p></header>
+<header id="head"><h1 id="title"></h1><p id="about"></p><p id="cardlink" hidden><label id="choose"><span id="petal-label">换花瓣</span><select id="petal"></select></label><label id="shade">深浅<input id="depth" type="range" min="0" max="1" step="0.001"></label><a id="makecard" href="card.html">做纪念卡</a></p></header>
 <div id="stage"></div>
 <pre id="err"></pre>
 <script type="importmap">
@@ -65,7 +76,8 @@ import { AccumPass } from './accum.js';
 import { touchStudio, studio, rooms, velvet, WORLD, flare } from './studio.js';
 import { KINDS, rollHead, headMesh, rand } from './flower.js';
 import { findStone, cutFor } from './stone.js';
-import { order, petals, petalFor } from './flower-order.js';
+import { Turn, turnPad } from './turn.js';
+import { order, petals, petalColor } from './flower-order.js';
 
 const $ = s => document.querySelector(s);
 const say = s => { $('#err').textContent += s + '\n'; };
@@ -99,7 +111,10 @@ stage.append(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(...WORLD);
 scene.environment = (await studio(renderer, new THREE.Vector3(0, 0, 0.3), { metal: true, elev: 75 })).soft;   // 金面照那一间
-scene.add(velvet(200));
+const cloth = velvet(200);
+cloth.renderOrder = -1;
+cloth.material.depthWrite = false;
+scene.add(cloth);
 const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 500);
 camera.up.set(0, 0, 1);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -113,25 +128,59 @@ composer.addPass(accum);
 composer.addPass(new OutputPass());
 const envFor = await rooms(renderer, new THREE.Vector3(0, 0, 0.3), ELEV);   // 石头进哪间棚：宝石册那一套（studio.js 的 rooms），绿松石、玉这些当瓣也进亮棚
 
-const picker = $('#petal');
-function choose(k, comparison) {
-  const all = k === 'all', petal = !all && petalFor(k, comparison?.[0] ?? q.get('petal'));
-  $('#cardlink').hidden = all;
-  $('#choose').hidden = !!comparison;
-  q.set('k', k);
-  if (all || comparison) q.delete('petal');
-  else {
-    const original = KINDS[k].stones.petal;
-    picker.replaceChildren(new Option(petals.has(original) || !k.startsWith('lily') ? '原配 · ' + original : '原配', original));
-    for (const name of petals.keys()) if (name !== original) picker.add(new Option(name, name));
-    picker.value = petal;
-    q.set('petal', petal);
-  }
-  if (!all) $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal });
+const picker = $('#petal'), depth = $('#depth');
+let shade, designShade, urlTimer;
+function syncURL() {
+  clearTimeout(urlTimer);
   history.replaceState(null, '', '?' + q + location.hash);
-  return petal;
 }
-picker.onchange = () => { q.set('petal', picker.value); show(kind); };
+function displayShade(k, color) {
+  const { petal, label, t } = color;
+  q.set('petal', petal);
+  q.set('t', t);
+  const design = KINDS[k].stones;
+  const original = petal === design.petal && t === designShade.t;
+  picker.value = petal;
+  picker.options[0].textContent = '原配 · ' + designShade.label;
+  depth.setAttribute('aria-valuetext', label + ' ' + Math.round(100 * t) + '%');
+  $('#about').textContent = original ? ABOUT[k] : '花瓣用' + label + '。' + (design.center ? '花心用' + design.center + '。' : '');
+  $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal, t });
+}
+function choose(k, comparison) {
+  const all = k === 'all';
+  $('#cardlink').hidden = all;
+  $('#choose').hidden = $('#shade').hidden = !!comparison;
+  q.set('k', k);
+  if (all || comparison) {
+    q.delete('petal'); q.delete('t');
+    shade = null;
+    if (!all) $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal: comparison[0] });
+  } else {
+    designShade = petalColor(k);
+    const original = KINDS[k].stones.petal;
+    picker.replaceChildren(new Option('原配 · ' + original, original));
+    for (const name of petals.keys()) if (name !== original) picker.add(new Option(name, name));
+    shade = petalColor(k, q.get('petal'), q.get('t'));
+    depth.value = shade.t;
+    depth.disabled = !shade.adjustable;
+    displayShade(k, shade);
+  }
+  syncURL();
+}
+picker.onchange = () => { q.set('petal', picker.value); q.delete('t'); show(kind); };
+depth.onpointerdown = () => {
+  const about = $('#about');
+  about.style.minHeight = about.offsetHeight + 'px';
+};
+depth.oninput = () => {
+  shade = petalColor(kind, picker.value, depth.value);
+  displayShade(kind, shade);
+  for (const f of flowers) for (const setTint of f.tints) setTint(shade.k);
+  accum.n = 0;
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(syncURL, 120);
+};
+depth.onchange = syncURL;
 
 const WIDE = 1.3, GAP = 1.75, GAPY = 2.3;   // 每朵花开足了多宽（厘米）、朵与朵隔多远（上下隔得开些：玫瑰高，顶会盖住上一排的花名）
 let kind = Object.hasOwn(KINDS, q.get('k')) || q.get('k') === 'all' ? q.get('k') : Object.keys(KINDS).find(k => KINDS[k].cn === q.get('k')) ?? 'sakura', flowers = [], COLS = 1, ROWS = 1;
@@ -141,29 +190,45 @@ function show(k) {
   for (const f of flowers) {
     scene.remove(f.group);
     f.group.traverse(m => { if (m.isMesh) { for (const u of Object.values(m.material.uniforms ?? {})) if (u.value?.isDataTexture) u.value.dispose(); m.geometry.dispose(); m.material.dispose(); } });
-    f.tag.remove();
+    clearTimeout(f.tapTimer); f.pad.remove(); f.tag.remove();
   }
   [...$('#shelf').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const all = k === 'all', ST = q.get('st')?.split(',');   // ?st=粉晶,日长石 一朵换一种石头，都开足
   const items = all ? Object.keys(KINDS).map(kk => ({ kk, b: 1 })) : ST ? ST.map(st => ({ kk: k, b: 1, st })) : STAGES.map(b => ({ kk: k, b }));
+  $('#about').style.minHeight = '';
   $('#title').textContent = all ? '花册' : KINDS[k].cn;
   $('#about').textContent = all ? '每种花开足一朵。点哪一朵，它慢慢合成花苞；再点一下，慢慢开。' : ABOUT[k] ?? '';
-  const choice = choose(k, ST);
-  if (!all && !ST && choice !== KINDS[k].stones.petal) {
-    $('#about').textContent = '花瓣用' + choice + '。' + (KINDS[k].stones.center ? '花心用' + KINDS[k].stones.center + '。' : '');
-  }
+  choose(k, ST);
   COLS = all ? 3 : ST ? Math.min(3, items.length) : items.length; ROWS = Math.ceil(items.length / COLS);
   flowers = items.map(({ kk, b, st }, i) => {
-    const K = KINDS[kk], s = WIDE / K.head, h = { ...rollHead(rand(1009 + 31 * i), s, kk), bloom: b, shut: TRY?.[i] }, o = order(kk, all || ST ? null : choice);
+    const K = KINDS[kk], s = WIDE / K.head, h = { ...rollHead(rand(1009 + 31 * i), s, kk), bloom: b, shut: TRY?.[i] }, o = order(kk, shade?.petal, shade?.t);
     if (st) { const f = findStone(st); if (f) o.petal = { key: f.key, k: f.k, cut: cutFor('petal', f.key, f.cut) }; else say(`认不出石头：${st}`); }
-    const { group, setBloom } = headMesh(h, o, envFor);
+    const { group: head, setBloom } = headMesh(h, o, envFor);
+    const tints = [];
+    head.traverse(m => { if (m.userData.petalTint) tints.push(m.userData.petalTint); });
+    const group = new THREE.Group();
+    const box = new THREE.Box3().setFromObject(head, true);
+    const center = box.getCenter(new THREE.Vector3());
+    head.position.sub(center);
+    group.add(head);
     const z = K.drop * s + 0.002;   // 摆的位置在 fit() 里定（「全部」那页一排几朵跟着窗口变）
     scene.add(group);
     const tag = document.createElement('div');
     tag.className = 'tag';
     tag.textContent = all ? K.cn : st ?? (TRY ? TRY[i].join(' : ') : NAME(b));
     stage.append(tag);
-    return { group, setBloom, b, from: b, to: b, t0: 0, tag, z };
+    const f = { group, setBloom, b, from: b, to: b, t0: 0, tag, z, center, box, tints, pad: turnPad(stage) };
+    f.turn = new Turn(f.pad, () => f.width, action => {
+      clearTimeout(f.tapTimer);
+      if (action === 'pick') {
+        f.tapTimer = setTimeout(() => {
+          f.from = f.b; f.to = f.to > 0.5 ? 0 : 1; f.t0 = performance.now() / 1000;
+        }, 340);
+      }
+      group.quaternion.copy(f.turn.q);
+      accum.n = 0;
+    }, () => !shot, (90 - ELEV) * Math.PI / 180);
+    return f;
   });
   fit();
 }
@@ -171,7 +236,7 @@ for (const k of ['all', ...Object.keys(KINDS)]) {
   const b = document.createElement('button');
   b.textContent = k === 'all' ? '全部' : KINDS[k].cn;
   b.dataset.k = k;
-  b.onclick = () => { if (kind !== k) q.delete('petal'); show(k); };
+  b.onclick = () => { if (kind !== k) { q.delete('petal'); q.delete('t'); } show(k); };
   $('#shelf').append(b);
 }
 
@@ -188,7 +253,7 @@ function fit() {
   };
   // 「全部」那页一排几朵照窗口挑：整页都装得下的前提下，挑镜头离得最近（每朵画得最大）的那种排法；宽屏上是一排五朵、两排
   if (kind === 'all') { COLS = 1; for (let c = 2; c <= flowers.length; c++) if (need(c) < need(COLS)) COLS = c; ROWS = Math.ceil(flowers.length / COLS); }
-  flowers.forEach((f, i) => f.group.position.set((i % COLS - (COLS - 1) / 2) * GAP, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * GAPY, f.z));
+  flowers.forEach((f, i) => f.group.position.set((i % COLS - (COLS - 1) / 2) * GAP, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * GAPY, f.z).add(f.center));
   const dist = need(COLS);
   const target = new THREE.Vector3(0, 0, 0.25);
   camera.position.set(0, -Math.cos(e) * dist, target.z + Math.sin(e) * dist);
@@ -196,38 +261,50 @@ function fit() {
   camera.updateMatrixWorld();
   camera.updateProjectionMatrix();
   for (const f of flowers) {
-    const p = f.group.position.clone();
+    placePad(f);
+    const p = f.group.position.clone().sub(f.center);
     p.y -= WIDE / 2 + 0.12; p.z = 0;
     p.project(camera);
     f.tag.style.left = `${(p.x + 1) / 2 * w}px`;
     f.tag.style.top = `${(1 - p.y) / 2 * h}px`;
   }
 }
-addEventListener('resize', fit);
-
-// 点哪一朵：没开足的慢慢开，开足的慢慢合。宁慢勿快，不回弹
-const DUR = 2.6, ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-renderer.domElement.addEventListener('click', e => {
-  const r = renderer.domElement.getBoundingClientRect();
-  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(flowers.map(f => f.group), true)[0];
-  const f = hit && flowers.find(f => { let o = hit.object; while (o && o !== f.group) o = o.parent; return o === f.group; });
-  if (!f) return;
-  f.from = f.b; f.to = f.to > 0.5 ? 0 : 1; f.t0 = performance.now() / 1000;
-});
-
+function placePad(f) {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const pos = f.group.position.clone().project(camera);
+  const edge = f.group.position.clone(), size = f.box.getSize(new THREE.Vector3());
+  edge.x += Math.min(WIDE, Math.max(size.x, size.y, size.z)) / 2;
+  f.width = Math.max(42, (edge.project(camera).x - pos.x) * w);
+  Object.assign(f.pad.style, { left: (pos.x + 1) * w / 2 + 'px', top: (1 - pos.y) * h / 2 + 'px',
+    width: f.width * 1.1 + 'px', height: f.width * 1.1 + 'px' });
+}
+new ResizeObserver(fit).observe(stage);
+const DUR = 2.6;
 show(kind);
-let frames = 0;
+let frames = 0, last = 0;
 renderer.setAnimationLoop(() => {
   const now = performance.now() / 1000;
+  const dt = Math.min(.05, now - last);
+  last = now;
+  let moving = false;
+  for (const f of flowers) {
+    if (f.turn.step(dt)) {
+      f.group.quaternion.copy(f.turn.q);
+      accum.n = 0;
+    }
+    if (f.turn.held?.drag || f.turn.speed) moving = true;
+  }
   for (const f of flowers) if (f.b !== f.to) {
     const u = Math.min(1, (now - f.t0) / (DUR * Math.max(0.3, Math.abs(f.to - f.from)))), e = u * u * (3 - 2 * u);
     f.b = u >= 1 ? f.to : f.from + (f.to - f.from) * e;
     f.setBloom(f.b);
+    if (u >= 1) {
+      f.box.setFromObject(f.group, true);
+      placePad(f);
+    }
     accum.n = 0;   // 开合着：不错开、不累积，没有拖影
   }
-  const pr = touch && flowers.some(f => f.b !== f.to) ? Math.min(1, fullRatio) : fullRatio;
+  const pr = touch && (moving || flowers.some(f => f.b !== f.to)) ? Math.min(1, fullRatio) : fullRatio;
   if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); fit(); }
   if (frames < 3) accum.n = 0;   // 头三帧照旧当热身
   accum.step(composer, camera, AA);   // 攒够了就不再画，停着不白烧显卡

@@ -2,6 +2,19 @@
 import { Quaternion, Vector3 } from 'three';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Only the projected object takes the gesture. Empty canvas stays scrollable.
+export function turnPad(parent) {
+  const el = document.createElement('span');
+  el.className = 'turn-pad';
+  Object.assign(el.style, {
+    position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+    clipPath: 'circle(50%)', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none',
+    webkitTouchCallout: 'none', cursor: 'grab',
+  });
+  parent.append(el);
+  return el;
+}
+
 export class Turn {
   constructor(node, width, change, accept, incline = 0) {
     this.q = new Quaternion();
@@ -21,6 +34,10 @@ export class Turn {
       Object.assign(h, { x, y, t });
       change('drag');
     };
+    // Keep the non-passive fallback local to a captured drag on touch WebKit.
+    node.addEventListener('touchmove', e => {
+      if (this.held && e.cancelable) e.preventDefault();
+    }, { passive: false });
     node.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0 || this.held || !accept(e)) return;
       this.held = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, width: width(), drag: false };

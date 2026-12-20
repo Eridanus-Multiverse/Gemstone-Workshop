@@ -94,18 +94,18 @@ export function stoneCard(stone) {
 }
 
 // 只让拍花的卡加载花头与棚。没有独立心石的花按实物记金蕊、连雕或空心。
-export async function flowerCard(kind, value) {
+export async function flowerCard(kind, value, depth) {
   const { KINDS } = await import('./flower.js');
   if (!Object.hasOwn(KINDS, kind)) return null;
-  const { petalFor } = await import('./flower-order.js');
+  const { petalColor } = await import('./flower-order.js');
   const { flowerShot } = await import('./flower-shot.js');
-  const K = KINDS[kind], petal = petalFor(kind, value);
+  const K = KINDS[kind], { petal, label, t } = petalColor(kind, value, depth);
   const enSub = { sakura: 'Cherry Blossom', forgetmenot: 'Forget-me-not', daisy: 'Daisy', violet: 'Violet', rose: 'Rose',
     lily: 'Lily of the Valley', 'lily-pearl': 'Lily of the Valley', narcissus: 'Narcissus', platycodon: 'Balloon Flower',
     mume: 'Plum Blossom', hydrangea: 'Hydrangea', tulip: 'Tulip' }[kind];
   const center = K.stones.center ?? ({ rose: '同料连雕', mume: '金蕊', tulip: '金蕊' }[kind] ?? '无独立心石');
-  const cnName = K.cn, line1 = '花瓣 · ' + petal, line2 = '花心 · ' + center;
-  const line = [cnName, line1, line2].join('，');
-  return { kind, petal, line, noStr: hashNo(line), cnName, cutWord: '宝石花', enSub, line1, line2,
-    rows: [['花瓣', petal], ['花心', center]], image: () => flowerShot(kind, petal) };
+  const cnName = K.cn, line1 = '花瓣 · ' + label, line2 = '花心 · ' + center;
+  const line = [cnName, line1, '深浅' + (+t.toFixed(6)), line2].join('，');
+  return { kind, petal, t, line, noStr: hashNo(line), cnName, cutWord: '宝石花', enSub, line1, line2,
+    rows: [['花瓣', label], ['花心', center]], image: () => flowerShot(kind, petal, 900, t) };
 }

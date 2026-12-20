@@ -65,7 +65,8 @@ function cutBell(st, R, H, round, envFor) {
     points.push([.58 * R, 0, -.55 * H]);
   }
   const m = gemMesh(st.key, 2 * R, env, 'petal', undefined, points);
-  tint(m, gem, st.k);
+  m.userData.petalTint = k => tint(m, gem, k);
+  m.userData.petalTint(st.k);
   if (m.material.uniforms.unit) m.material.uniforms.unit.value = .6 / (round ? 2 * R : .64 * R);
   for (let i = 0; i < (round ? 1 : 6); i++) {
     const part = i ? m.clone() : m;
@@ -92,7 +93,10 @@ function lilyKind(bells) {
       const pearl = gem.kind === 'pearl' ? st : { key: 'akoya', k: 1 };
       const m = faceted ? cutBell(st, R, H, pearlBells, envFor)
         : gemMesh(pearl.key, 2 * R, envFor(GEMS[pearl.key], 'pearl'), 'pearl');
-      if (!faceted) tint(m, GEMS[pearl.key], pearlBells ? pearl.k : 0.4 * pearl.k);
+      if (!faceted) {
+        m.userData.petalTint = k => tint(m, GEMS[pearl.key], pearlBells ? k : 0.4 * k);
+        m.userData.petalTint(pearl.k);
+      }
       m.quaternion.copy(turn);
       // 珍珠铃顶上一粒压扁的小金帽，接着花梗
       if (pearlBells) { const c = A.clone().addScaledVector(dir, 0.04 * R); geos.push(new THREE.SphereGeometry(0.3 * R, 14, 10).scale(1, 1, 0.5).applyQuaternion(turn).translate(c.x, c.y, c.z)); }

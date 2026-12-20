@@ -32,7 +32,7 @@ function frame(group) {
   return camera;
 }
 
-export async function flowerShot(kind, petal, size = 900) {
+export async function flowerShot(kind, petal, size = 900, t) {
   const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   touchStudio(r);
   r.setSize(size, size, false);
@@ -46,7 +46,7 @@ export async function flowerShot(kind, petal, size = 900) {
   try {
     scene.environment = (await studio(r, origin, { metal: true, elev: 75 })).soft;
     const envFor = await rooms(r, origin, ELEV), K = KINDS[kind], scale = 1.3 / K.head;
-    const { group } = headMesh(rollHead(rand(1009 + 31 * 2), scale, kind), order(kind, petal), envFor);
+    const { group } = headMesh(rollHead(rand(1009 + 31 * 2), scale, kind), order(kind, petal, t), envFor);
     group.position.z = K.drop * scale + 0.002;
     scene.add(group);
     const camera = frame(group);

@@ -11,7 +11,7 @@ import { touchStudio, photo, rooms, studio, DIM, STEP, stepCut, DARKB } from './
 import { spinOf, SWAY, RING } from './pearl.js';
 import { measure, grow } from './carat.js';
 import { parse, format, toEdits } from './loose.js';
-import { Turn } from './turn.js';
+import { Turn, turnPad } from './turn.js';
 import { Scaler } from './dpr.js';
 import { halton } from './accum.js';
 
@@ -71,14 +71,15 @@ class GemStone extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>:host { display: block; position: relative; width: 300px; height: 300px; touch-action: none; } :host([still]) { touch-action: auto; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }</style><canvas></canvas>';
+    root.innerHTML = '<style>:host { display: block; position: relative; width: 300px; height: 300px; } :host([still]) .turn-pad { display: none; } canvas { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; display: block; }</style><canvas></canvas>';
     this.canvas = root.querySelector('canvas'); this.ctx = this.canvas.getContext('2d');
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(20, 1, 0.1, 100);   // 相机从正上方往下看（近乎正交的长焦）
     Object.assign(this, { gen: 0, busy: 0, bw: 0, bh: 0, seen: false, mesh: null });
     new ResizeObserver(() => this.resize()).observe(this);
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) wake(); }).observe(this);
-    this.turn = new Turn(this, () => (+this.getAttribute('fill') || 0.64) * Math.min(this.clientWidth, this.clientHeight), kind => {
+    this.pad = turnPad(root);
+    this.turn = new Turn(this.pad, () => this.diameter, kind => {
       if (kind === 'reset') {
         this.home.set(0, 0, this.z0);
         this.ph = 0;
@@ -92,6 +93,8 @@ class GemStone extends HTMLElement {
   resize() {
     const pr = coarse.matches ? Math.min(devicePixelRatio, 3) : devicePixelRatio;
     const w = Math.round(this.clientWidth * pr), h = Math.round(this.clientHeight * pr);
+    this.diameter = (+this.getAttribute('fill') || 0.64) * Math.min(this.clientWidth, this.clientHeight);
+    this.pad.style.width = this.pad.style.height = Math.ceil(this.diameter * 1.06) + 'px';
     if (w === this.bw && h === this.bh) return;
     Object.assign(this, { bw: w, bh: h, pr, dirty: true });
     wake();

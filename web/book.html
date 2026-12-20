@@ -29,8 +29,8 @@
   #head h1 small { margin-left: 8px; font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .5; }
   #head p { margin: 3px 0 0; font-size: 12px; opacity: .5; }
   #stage { position: relative; flex: 1; min-height: max(240px, 45vh); margin-top: 7px; }   /* 以前是 0：调色台一高，台子就被挤成 0 高，画布宽高为 0；不裁下沿，免得最后一排多出一行尺寸时被切掉 */
-  .sample { position: absolute; transform: translate(-50%, -50%); touch-action: none; cursor: grab; user-select: none; }
-  .sample:active { cursor: grabbing; }
+  .sample { position: absolute; transform: translate(-50%, -50%); user-select: none; }
+  .sample .turn-pad:active { cursor: grabbing; }
   .sample img, .sample canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .sample { mask-image: radial-gradient(closest-side, black 87%, transparent 100%); }
   .tag { z-index: 1; }
@@ -129,7 +129,7 @@
 // 大小：选中一颗多一根线，拉的是长的那边多少毫米，克拉照真的几何体积 × 比重算（carat.js）；石头在画面里不变大，光在里面走的路跟着变，大了颜色更浓
 import * as THREE from 'three';
 import { bookView, FILL, ratio, cameraTilt, touch, dispose, room } from './book-view.js';
-import { Turn } from './turn.js';
+import { Turn, turnPad } from './turn.js';
 import { Scaler } from './dpr.js';
 import { SPECIES, GEMS, CUTN, PATS, showRz, depthAt, nameAt, gradeAt, glow, reading, zoneLayout } from './gems.js';
 import { stoneLink } from './stone-link.js';
@@ -270,7 +270,8 @@ function show(i) {
     stage.append(tile, tag);
     tag.onclick = () => pick(k === selKey ? null : k);
     const s = { key: k, j, g: gs[j], tile, tag, canvas, img, row, col: j % cols - (inRow - 1) / 2, n: 0 };
-    s.turn = new Turn(tile, () => s.width * FILL, kind => {
+    s.pad = turnPad(tile);
+    s.turn = new Turn(s.pad, () => s.width * FILL, kind => {
       if (kind === 'reset') s.front = true;
       if (selKey !== k) pick(k);
       else if (kind !== 'pick') { s.n = 0; wake(); }
@@ -290,6 +291,7 @@ function fit() {
   for (const s of stones) {
     const x = w / 2 + s.col * SX * px, y = h / 2 + ((s.row - (rows - 1) / 2) * sy - 0.14) * px;
     s.width = SIZE * px / FILL;
+    s.pad.style.width = s.pad.style.height = Math.ceil(s.width * FILL * 1.1) + 'px';
     Object.assign(s.tile.style, { left: x+'px', top: y+'px', width: s.width+'px', height: s.width+'px' });
     Object.assign(s.tag.style, { left: x+'px', top: (y + 0.36 * px)+'px', maxWidth: Math.max(80, SX * px - 12)+'px' });
   }

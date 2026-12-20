@@ -67,7 +67,8 @@ function petalStone(st, L, seed, envFor, { half, wid = 1, thin = 1, clip, pts: c
     m.userData.bead = 0.31 * L * Math.min(1, wid);   // 珠子的半径：托它的金片照这个收（underStrip）
     at = 0.56 * L;
   }
-  tint(m, g, st.k);
+  m.userData.petalTint = k => tint(m, g, k);
+  m.userData.petalTint(st.k);
   if (unit && m.material.uniforms?.unit) m.material.uniforms.unit.value = unit;
   m.position.x = at;
   return m;
@@ -333,7 +334,8 @@ export const KINDS = {
       // 光在石头里走的路跟着长，颜色就偏红。所以两个都乘 0.78 / 1.12，走过的总吸收、总散射跟原来一样
       const sc = 0.78 / 1.12, g = new THREE.Group(), gem = { ...GEMS[o.petal.key], haze: Math.max(GEMS[o.petal.key].haze ?? 0, 0.4 * sc) }, M4 = new THREE.Matrix4();
       const stone = cabochonMesh({ ...gem, rose: { lo: BOX[0].map(v => v * s), hi: BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));   // 雕件进打火彩的那间：四周亮一些，透明的料才有光
-      tint(stone, gem, 1.2 * sc * o.petal.k);
+      stone.userData.petalTint = k => tint(stone, gem, 1.2 * sc * k);
+      stone.userData.petalTint(o.petal.k);
       const cup = cupGeo(-0.02 * s, 0.09 * s, s, -0.26 * s);   // 金杯坐在外圈瓣根底下
       const setBloom = b => {
         const ps = P.map(p => { const u = prog(p, b); return { ...p, L: lerp(p.LB, p.L, u), W: lerp(p.WB, p.W, u), T: lerp(p.TB, p.T, u), cup: lerp(p.cupB, p.cup, u), curl: lerp(p.curlB, p.curl, u), R: new THREE.Matrix3().setFromMatrix4(M4.makeRotationFromQuaternion(poseAt(p, b))).transpose(), B: baseAt({ ...p, base: [lerp(p.rB, p.base[0], u), lerp(p.zB, p.base[1], u)] }) }; });
@@ -396,7 +398,8 @@ export const KINDS = {
       const pose = b => { const k = b < 0.5 ? 0 : 1, t = b < 0.5 ? 2 * b : 2 * b - 1; return KEY[k].map((v, i) => lerp(v, KEY[k + 1][i], t)); };
       const g = new THREE.Group(), gem = GEMS[o.petal.key], M4 = new THREE.Matrix4();
       const stone = cabochonMesh({ ...gem, rose: { lo: PLATY_BOX[0].map(v => v * s), hi: PLATY_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
-      tint(stone, gem, 2.2 * o.petal.k);   // 瓣 0.9 毫米厚（玫瑰外圈 1.1），颜色取料的两倍二、不加雾（加 0.25 的雾反倒暗一点、灰一点），花册里是浓的坦桑石蓝紫，又不发黑。
+      stone.userData.petalTint = k => tint(stone, gem, 2.2 * k);
+      stone.userData.petalTint(o.petal.k);   // 瓣 0.9 毫米厚（玫瑰外圈 1.1），颜色取料的两倍二、不加雾（加 0.25 的雾反倒暗一点、灰一点），花册里是浓的坦桑石蓝紫，又不发黑。
       // 厚 0.6 毫米时苞上一整面刻面正把灯反进镜头，亮成一团光晕；加到 0.9 那面挪开了，改厚要回头看苞
       // 花心：一根短金花柱，顶上一颗白钻小星（五个角对着两片裂片之间），花柱根上五粒小金珠是花药
       const rs = 0.05 * s, zs = 0.24 * s, star = stoneMesh({ ...o.center, cut: 'star' }, 2 * rs, envFor);
@@ -463,6 +466,7 @@ export const KINDS = {
       // 苞石：跟瓣同一种料，圆形明亮式，台面朝上，直径 0.17（再大腰就碰着瓣），台面跟瓣梢齐，把苞口填满；
       // 底尖坐在轴上 ZC 高（花柱尖、花蕊顶的上面），开的时候朝底尖缩，一边缩一边往花心里沉，开到五成没了
       const BR = 0.17 * s, ZC = 0.08 * s, bud = stoneMesh(o.petal.cut === 'petal' ? { ...o.petal, cut: 'brilliant' } : o.center, BR, envFor);
+      if (o.petal.cut === 'petal') bud.userData.petalTint = k => tint(bud, GEMS[o.petal.key], k);
       bud.geometry.computeBoundingBox();
       bud.position.z = -bud.geometry.boundingBox.min.z;
       slots.push({ az: 0, base: [0, ZC], open: [0, 0], shut: [0, 0], grow: b => 1 - smooth(0, 0.5, b), objs: [bud] });
@@ -526,7 +530,8 @@ export const KINDS = {
       // 箔照花的 z 反光，整组转过去的话，箔把脚下的黑丝绒反进镜头，瓣上一大片灰黑
       const UP = qa(XA, -50 * DEG), g = new THREE.Group(), gem = GEMS[o.petal.key], M4 = new THREE.Matrix4();
       const stone = cabochonMesh({ ...gem, rose: { lo: TULIP_BOX[0].map(v => v * s), hi: TULIP_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
-      tint(stone, gem, 1.4 * o.petal.k);   // 瓣 0.9 毫米厚，颜色取料的一倍四：亮度跟玫瑰那页差不多（一倍七时更浓、更红）
+      stone.userData.petalTint = k => tint(stone, gem, 1.4 * k);
+      stone.userData.petalTint(o.petal.k);   // 瓣 0.9 毫米厚，颜色取料的一倍四：亮度跟玫瑰那页差不多（一倍七时更浓、更红）
       // 花心：六枚金蕊从花心斜着往外，顶上一粒金珠是花药（侧着的金棒从花册的机位看是黑的）；花柱顶上三粒金珠
       const heart = [wire([V3(0, 0, 0.02 * s), V3(0, 0, 0.14 * s)], 0.016 * s),
         ...Array.from({ length: 3 }, (_, j) => { const a = Math.PI / 2 + 2 * Math.PI * j / 3; return ball(V3(0.017 * s * Math.cos(a), 0.017 * s * Math.sin(a), 0.15 * s), 0.017 * s); }),
