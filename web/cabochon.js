@@ -1848,6 +1848,7 @@ void main() {
 #if defined(PHANTOM) && !defined(PIECE)
       // 幽灵水晶本身无色，斜向亮棚时磨砂底会透成白板。收住底光，保留晶内的层次。
       pad /= 1.0 + 1.7 * max(pad.r, max(pad.g, pad.b));
+      pad *= 0.15;   // 只减弱平底的匀光，保留弧面高光和绿幽灵的层次。
 #endif
       col += thr * pad;
       thr = vec3(0.0);

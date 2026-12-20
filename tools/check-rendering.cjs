@@ -94,7 +94,7 @@ async function run() {
       ctx.drawImage(image,0,0);
       image.close();
       const pixels=ctx.getImageData(70,70,100,100).data;
-      let transparent=0, light=0, shadow=0, steps=0, blue=0, hardEdges=0, visible=0;
+      let transparent=0, light=0, shadow=0, steps=0, blue=0, green=0, hardEdges=0, visible=0;
       for(let i=0;i<pixels.length;i+=4) {
         if (pixels[i+3]>100 && Math.max(pixels[i],pixels[i+1],pixels[i+2])>30) visible++;
         // 透明图叠在深底上测相邻像素的亮度变化，排除真正的外轮廓。
@@ -103,10 +103,11 @@ async function run() {
         if (pixels[i+3]>0 && pixels[i+3]<245) transparent++;
         if (i%400!==396 && pixels[i+3] && pixels[i+7] && Math.abs(pixels[i+3]-pixels[i+7])>24) steps++;
         if (pixels[i+2]>190 && pixels[i]<180) blue++;
+        if (pixels[i+1]>100 && pixels[i+1]>pixels[i]+12 && pixels[i+1]>pixels[i+2]+18) green++;
         if (Math.min(...pixels.slice(i,i+3))>234) light++;
         if (Math.max(...pixels.slice(i,i+3))<115) shadow++;
       }
-      return {transparent,light,shadow,steps,blue,hardEdges,visible};
+      return {transparent,light,shadow,steps,blue,green,hardEdges,visible};
     },angles);
     assert((await sample()).transparent>1500,'月光石正面应透出底色');
     const side=await sample([16,35,27]);
@@ -132,6 +133,12 @@ async function run() {
       if (maxEdges) assert(shot.hardEdges<maxEdges,'蛋面内部不应有突变或白环 '+details);
     }
     console.log('蛋面侧背光、平底反射环、月光石斜视和猫眼光带通过');
+    await go('card.html?design=B&tone=dark&r='+encodeURIComponent('幽灵水晶，蛋面'));
+    await p.waitForSelector('#save-front:enabled');
+    const phantom=await sample([-12,-14,25]);
+    assert(phantom.visible>9000 && phantom.shadow>3000 && phantom.green>1500,
+      '幽灵水晶的底光应足够暗，同时保留绿色晶层 '+JSON.stringify(phantom));
+    console.log('幽灵水晶制卡底光与绿色晶层通过');
     await go('card.html?design=A&fire=1&r='+encodeURIComponent('白钻，圆形，6.5 毫米'));
     await p.waitForSelector('#save-front:enabled');
     const diamond=await sample();
