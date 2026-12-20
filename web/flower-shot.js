@@ -7,7 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { resolvePass } from './msaa.js';
 import { AccumPass } from './accum.js';
 import { touchStudio, studio, rooms, flare } from './studio.js';
-import { KINDS, rollHead, headMesh, rand } from './flower.js';
+import { KINDS, rollHead, prepareHead, headMesh, rand } from './flower.js';
 import { collectLight } from './caustics.js';
 import { order } from './flower-order.js';
 
@@ -35,7 +35,9 @@ function frame(group) {
 
 export async function flowerShot(kind, petal, size = 900, t) {
   const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  touchStudio(r);
+  const touch = touchStudio(r), shot = new URLSearchParams(location.search).has('shot');
+  // 花瓣按最终像素尺寸采样。手机避免同时持有两张四倍多重采样的半浮点大图。
+  const samples = shot ? 8 : 4;
   r.setSize(size, size, false);
   r.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), origin = new THREE.Vector3(0, 0, 0.3);
@@ -45,20 +47,23 @@ export async function flowerShot(kind, petal, size = 900, t) {
   const mask = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   let composer;
   try {
-    scene.environment = (await studio(r, origin, { metal: true, elev: 75 })).soft;
-    const envFor = await rooms(r, origin, ELEV), K = KINDS[kind], scale = 1.3 / K.head;
-    const { group } = headMesh(rollHead(rand(1009 + 31 * 2), scale, kind), order(kind, petal, t), envFor);
+    scene.environment = (await studio(r, origin, { metal: true, elev: 75, surfaceOnly:true })).soft;
+    const envFor = rooms(r, origin, ELEV), K = KINDS[kind], scale = 1.3 / K.head;
+    const materials = order(kind, petal, t);
+    await prepareHead(envFor, materials);
+    const { group } = headMesh({ ...rollHead(rand(1009 + 31 * 2), scale, kind),
+      preview: !shot }, materials, envFor);
     group.position.z = K.drop * scale + 0.002;
     scene.add(group);
     const camera = frame(group);
-    composer = new EffectComposer(r, new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, samples: 4 }));
+    composer = new EffectComposer(r, new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, samples: touch ? 0 : 4 }));
     const accum = new AccumPass();
     const bloom = flare(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0, 8), 16);
     for (const pass of [new RenderPass(scene, camera), resolvePass(), bloom, accum, new OutputPass()]) composer.addPass(pass);
     r.setClearColor(0, 1);
-    while (accum.n < 8) {
-      accum.step(composer, camera, 8);
-      if (accum.n < 8) await new Promise(requestAnimationFrame);
+    while (accum.n < samples) {
+      accum.step(composer, camera, samples);
+      if (accum.n < samples) await new Promise(requestAnimationFrame);
     }
     ctx.drawImage(r.domElement, 0, 0);
     // resolvePass 用 alpha 存亮度权重，另用同一相机画出几何覆盖率，保留瓣间真正的空隙。

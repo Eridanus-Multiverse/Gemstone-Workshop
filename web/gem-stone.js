@@ -32,7 +32,7 @@ function shared() {
 // 棚按渲染器存：几颗进同一间只搭一回，后来的等同一个 promise；几间排着队一间一间搭（两间同时搭，WebGL 会报 glGetProgramiv 的警告）。
 //   用过的棚的贴图记进 keep，放石头时不碰它们
 const shed = (name, make) => { if (!gl.sheds.has(name)) gl.sheds.set(name, gl.line = gl.line.then(make)); return gl.sheds.get(name); };
-const hold = env => { [env.sharp, env.soft, env.lam].forEach(t => t && gl.keep.add(t)); return env; };
+const hold = env => { [env.sharp, env.soft, env.lam, env.surf].forEach(t => t && gl.keep.add(t)); return env; };
 // 一颗自己的：几何、材质、材质里自己建的贴图（刻面表、棱、发晶的针……），玫瑰那颗烤表的一套（cabochon.js 的 roseBaker）
 function free(m) {
   m.geometry.dispose(); m.material.dispose();
@@ -133,10 +133,21 @@ class GemStone extends HTMLElement {
     const faceted = !/cabochon|sugarloaf|pearl/.test(g.cut) && g.room !== 'dark';
     // 展示图那页点名的棚（show.html）：uv=lw|sw 进紫外灯那间；room=fire|darkfield 进 DARKB 的火彩、暗场。点了名就不换暗屋
     const uv = this.getAttribute('uv'), room = ['fire', 'darkfield'].includes(this.getAttribute('room')) && this.getAttribute('room'), forced = uv || room;
-    const env = hold(uv ? await shed('uv' + uv, () => studio(r, center, { uv })) : room ? await shed(room, () => studio(r, center, { tent: 'gloss', elev: 90, book: { gloss: DARKB[room] } })) : faceted ? await (stepCut(g.cut) ? shed('step', () => photo(r, center, STEP)) : shed('photo', () => photo(r, center))) : g.cut === 'pearl' ? await shed('pearl', () => studio(r, center, { tent: 'gloss', elev: 90, book: { gloss: DARKB.pearl } })) : (await shed('rooms', () => rooms(r, center, 90)))(g));   // 相机在正上方：环形灯套在仰角 90° 上；阶梯切进自己那间（studio.js 的 STEP）
-    //   珍珠（正圆也是）进宝石册那间珍珠屋（暗棚一条条灯，见 studio.js 的 DARKB.pearl），换形状不换棚、不一下变亮变暗。亮棚映进珍珠是一张脸：正圆正中一块粉方窗、上面一对射灯点、左右两块柔光；
-    //   巴洛克每个鼓包、每节是一面小鱼眼镜，每节各映一份，带圈的浅沟两边两道棱各映一条顶灯，就是一对竖着的眼睛
+    // 自定义灯和蛋面棚也在同一条队列里搭建。贴图归渲染器所有，过期请求不能把它挂在新上下文上。
+    let lightSet;
+    if (uv) lightSet = shed('uv' + uv, () => studio(r, center, { uv }));
+    else if (room || g.cut === 'pearl') {
+      const name = room || 'pearl';
+      lightSet = shed(name, () => studio(r, center, { tent:'gloss', elev:90, book:{ gloss:DARKB[name] } }));
+    } else if (faceted) {
+      lightSet = stepCut(g.cut) ? shed('step', () => photo(r, center, STEP)) : shed('photo', () => photo(r, center));
+    } else {
+      const envFor = mine.envFor ??= rooms(r, center, 90);
+      lightSet = mine.line = mine.line.then(() => envFor.prepare(g));
+    }
+    const env = await lightSet;
     if (stale()) return;
+    hold(env);
     const mesh = gemMesh(s.key, 0.62, env, g.cut, e);   // 不另开遮挡：柔光箱里镜头那个孔就是挡着的那一片（25° 的遮挡普通的石头台面黑成一个洞，亭部星黑成一只海星）
     const light = +this.getAttribute('light') || 0;   // 灯色：0 日光，往 1 是越暖的灯（gems.js 的 tint，变色的石头往 change 那色走）
     tint(mesh, g, k, light, uv);

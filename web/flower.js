@@ -7,7 +7,13 @@
 import * as THREE from 'three';
 import { GEMS, gemMesh, tint, petalPts, ringPetal } from './gems.js';
 import { sweep, wire, merge, metalMat, grains } from './metal.js';
-import { cabochonMesh, setRose } from './cabochon.js';
+import { cabochonMesh, setRose as bakeRose } from './cabochon.js';
+import { petalPreview } from './petal-preview.js';
+
+function setRose(stone, petals) {
+  if (stone.userData.posePetals) stone.userData.posePetals(petals);
+  else bakeRose(stone, petals);
+}
 import { LILY, LILY_PEARL } from './lily.js';
 
 const DEG = Math.PI / 180, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), XA = V3(1, 0, 0), Y = V3(0, 1, 0), Z = V3(0, 0, 1);
@@ -333,7 +339,7 @@ export const KINDS = {
       // 这两个数（雾 0.4、颜色一倍二）当初是在 head 1.12 的尺寸上调的，定下来的是那时的粉；head 改成量出来的真宽 0.78 以后花册把它画大了 1.12 / 0.78 倍，
       // 光在石头里走的路跟着长，颜色就偏红。所以两个都乘 0.78 / 1.12，走过的总吸收、总散射跟原来一样
       const sc = 0.78 / 1.12, g = new THREE.Group(), gem = { ...GEMS[o.petal.key], haze: Math.max(GEMS[o.petal.key].haze ?? 0, 0.4 * sc) }, M4 = new THREE.Matrix4();
-      const stone = cabochonMesh({ ...gem, rose: { lo: BOX[0].map(v => v * s), hi: BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));   // 雕件进打火彩的那间：四周亮一些，透明的料才有光
+      const stone = h.preview ? petalPreview(gem, envFor(gem, 'rose'), 0.6*s) : cabochonMesh({ ...gem, rose: { lo: BOX[0].map(v => v * s), hi: BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));   // 雕件进打火彩的那间：四周亮一些，透明的料才有光
       stone.userData.petalTint = k => tint(stone, gem, 1.2 * sc * k);
       stone.userData.petalTint(o.petal.k);
       const cup = cupGeo(-0.02 * s, 0.09 * s, s, -0.26 * s);   // 金杯坐在外圈瓣根底下
@@ -397,7 +403,7 @@ export const KINDS = {
       const s = h.s, KEY = [[46, -140, 0.64, 0.36, 0.09, 0.6, 0, 0.03, 0, 0], [68, 0, 0.64, 0.36, 0.09, 0.35, 0.06, 0.03, 0, 0.6], [75, 75, 0.64, 0.38, 0.09, 0.2, 0.06, 0.03, 0, 1]];
       const pose = b => { const k = b < 0.5 ? 0 : 1, t = b < 0.5 ? 2 * b : 2 * b - 1; return KEY[k].map((v, i) => lerp(v, KEY[k + 1][i], t)); };
       const g = new THREE.Group(), gem = GEMS[o.petal.key], M4 = new THREE.Matrix4();
-      const stone = cabochonMesh({ ...gem, rose: { lo: PLATY_BOX[0].map(v => v * s), hi: PLATY_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
+      const stone = h.preview ? petalPreview(gem, envFor(gem, 'rose'), 0.6*s) : cabochonMesh({ ...gem, rose: { lo: PLATY_BOX[0].map(v => v * s), hi: PLATY_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
       stone.userData.petalTint = k => tint(stone, gem, 2.2 * k);
       stone.userData.petalTint(o.petal.k);   // 瓣 0.9 毫米厚（玫瑰外圈 1.1），颜色取料的两倍二、不加雾（加 0.25 的雾反倒暗一点、灰一点），花册里是浓的坦桑石蓝紫，又不发黑。
       // 厚 0.6 毫米时苞上一整面刻面正把灯反进镜头，亮成一团光晕；加到 0.9 那面挪开了，改厚要回头看苞
@@ -529,7 +535,7 @@ export const KINDS = {
       // 花顶往远离镜头那边（+y）仰 50°，镜头就从斜前侧看见杯的侧影。照雕鸢尾的做法，仰角摆进每片瓣和金件里，花自己的 z 还朝上：
       // 箔照花的 z 反光，整组转过去的话，箔把脚下的黑丝绒反进镜头，瓣上一大片灰黑
       const UP = qa(XA, -50 * DEG), g = new THREE.Group(), gem = GEMS[o.petal.key], M4 = new THREE.Matrix4();
-      const stone = cabochonMesh({ ...gem, rose: { lo: TULIP_BOX[0].map(v => v * s), hi: TULIP_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
+      const stone = h.preview ? petalPreview(gem, envFor(gem, 'rose'), 0.6*s) : cabochonMesh({ ...gem, rose: { lo: TULIP_BOX[0].map(v => v * s), hi: TULIP_BOX[1].map(v => v * s), blend: 0.003 * s } }, 1.2 * s, envFor(gem, 'rose'));
       stone.userData.petalTint = k => tint(stone, gem, 1.4 * k);
       stone.userData.petalTint(o.petal.k);   // 瓣 0.9 毫米厚，颜色取料的一倍四：亮度跟玫瑰那页差不多（一倍七时更浓、更红）
       // 花心：六枚金蕊从花心斜着往外，顶上一粒金珠是花药（侧着的金棒从花册的机位看是黑的）；花柱顶上三粒金珠
@@ -563,6 +569,12 @@ export const KINDS = {
 export const rollHead = (rnd, s = 1, kind = 'forgetmenot') => ({ kind, s, bloom: 1, ...KINDS[kind].roll(rnd, s) });
 
 // 搭一朵：石头一颗颗是自己的网格（各走各的光追），金件一块块跟着铰链走，给回 setBloom(b)（花册里点着开花）。
+// 花心和花瓣独立选料。雕花、紫罗兰的小白钻还会用普通刻面棚。
+export async function prepareHead(envFor, o) {
+  await envFor.prepare(GEMS.diamond, 'brilliant');
+  for (const { key, cut } of [o.petal, o.center]) await envFor.prepare(GEMS[key], cut);
+}
+
 export function headMesh(h, o, envFor) {
   const K = KINDS[h.kind ?? 'forgetmenot'];
   if (K.mesh) return K.mesh(h, o, envFor);

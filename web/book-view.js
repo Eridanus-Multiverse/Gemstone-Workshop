@@ -21,7 +21,8 @@ const center = new THREE.Vector3(0, 0, 0.1);
 const cab = cut => /cabochon|sugarloaf/.test(cut);
 export function room(g, cut = g.cut) {
   if (!cab(cut)) return stepCut(cut) && g.room !== 'dark' ? 'step' : g.cut === 'pearl' ? 'pearl'
-    : g.book === 'dark' ? g.room === 'dark' || g.opaque ? 'mirror' : 'gray' : g.room === 'dark' ? 'dark' : 'book';
+    : g.book === 'dark' ? g.room === 'dark' || g.opaque ? 'mirror' : 'gray' : g.room === 'dark' ? 'dark'
+    : g.species === 'diamond' ? 'diamond' : 'book';
   const base = useCabRoom(g, cut) ? g.room : g.silk?.fill > 0 && !g.silk.fluid ? 'silk'
     : cut === 'sugarloaf' && dome(g, cut) === 'pol' ? 'ring' : dome(g, cut);
   if (g.book === 'ice' && ['clear', 'glass'].includes(base)) return g.rutile ? 'rut' : 'ice';
@@ -43,7 +44,10 @@ export function bookView() {
   async function build(name) {
     switch (name) {
       case 'lw': case 'sw': return make({ uv: name });
-      case 'book': return { ...await make({ book: BOOK }), obstruct: location.search.includes('photo') ? 'all' : 'pat' };
+      case 'book': case 'diamond': {
+        const book = name === 'diamond' ? { ...BOOK, cap: 0.34, front: [0.22, 12, 35] } : BOOK;
+        return { ...await make({ book }), obstruct: location.search.includes('photo') ? 'all' : 'pat' };
+      }
       case 'step': return make({ box: STEPT });
       case 'dark': case 'gray': case 'mirror':
         return make({ dark: name === 'dark' ? true : name === 'gray' ? 'clear' : name, book: { turn: BOOK.turn } });

@@ -1394,6 +1394,11 @@ void main() {
   // 陡瓣壁往下的反光，真花里马上撞上隔壁的瓣：镜子里是那片粉的石头（按衬箔反回来的光算，瓣缝里光少再压暗），不是脚下的黑丝绒；一路没碰到石头的照旧映屋子
   if (dot(rw, modelMatrix[2].xyz) < 0.0 && nextPetal(o, reflect(I, N))) col = F * OCC * foil(rw, vec3(1.0));
 #endif
+#ifdef MOON_GLASS
+  // 「体」滑杆实时改雾。透亮时逐渐露出抛光的底面，冰体到奶油体仍用原来的漫射底。
+  float clearBody = 1.0 - smoothstep(0.0, 0.70, haze);
+  float seeThrough = 0.0;
+#endif
   vec3 thr = vec3(1.0 - F), sh_ = vec3(0.0);
 #ifdef FISS
   // 裂伸到圆顶表面的那道口子（fissMouth）：那一窄条不照镜子，把四周的光漫散回来一点，往里透的少一截；灌了油、玻璃的口子淡一半
@@ -1668,6 +1673,28 @@ void main() {
     thr *= exp(-sigT * tt);
 #endif
     o += d * tt;
+#ifdef MOON_GLASS
+    if (clearBody > 0.0 && dot(d,M) > 0.0) {
+      // 沿实际出射方向看棚底，转动时透过圆顶的侧窗与表面反光有视差。
+      vec3 ray = refract(d, -M, ior);
+      float pass = dot(ray, ray) > 0.0 ? 1.0-clamp(fresnel(dot(d,M),dot(ray,M),ior,1.0),0.0,1.0) : 0.0;
+      vec3 w = mat3(viewMatrix) * toWorld(ray);
+      float key = max(dot(w, normalize(vec3(-0.50,0.55,-0.63))), 0.0);
+      float fill = max(dot(w, normalize(vec3(0.80,-0.48,-0.27))), 0.0);
+      float rim = max(dot(w, normalize(vec3(-0.66,-0.69,-0.23))), 0.0);
+      vec3 light = vec3(0.05,0.058,0.074) + vec3(0.84,0.92,1.0) * (0.28*pow(key,5.0) + 0.88*pow(key,32.0))
+        + vec3(1.0,0.96,0.91) * (0.58*pow(fill,14.0) + 0.25*pow(rim,30.0));
+      vec3 reflected = textureLod(env, toWorld(reflect(d,M)), 3.5).rgb;
+      float edge = 1.0-smoothstep(0.0, 0.32, abs(dot(d,M)));
+      float slant = 1.0 - abs(normalize(vCam).z);
+      vec3 sideLight = vec3(0.12,0.15,0.20) * (0.55 + 2.8*pow(max(dot(N, normalize(vec3(.46,-.26,.85))),0.0),7.0));
+      vec3 through = thr * clearBody;
+      col += through * (mix(0.054 + .065*edge + .55*reflected/(1.0 + reflected), light, pass) + slant*sideLight);
+      seeThrough += 0.52 * pass * dot(through, vec3(0.33333));
+      thr *= 1.0 - clearBody;
+      if (clearBody >= 1.0) break;
+    }
+#endif
 #ifdef LIT_PAD
     // 只在折射光落到平底时取灯板。thr 已扣掉入射的菲涅耳、这段路的吸收和散射。
     // 灯板贴着细磨底，朝边缘收到的光少；不再把同一束光送到黑绒或叠一层镜反。
@@ -1788,6 +1815,11 @@ void main() {
   sh_ += 0.12 * smoothstep(0.9, 2.5, peak) * (peak - sh_);
 #endif
 #endif
+#ifdef MOON_GLASS
+  // 片层游彩仍跟灯走，玻璃体的高光保留颜色，不让正面饱和成一整片白。
+  float peak = max(sh_.r, max(sh_.g, sh_.b));
+  sh_ *= mix(1.0, 0.74 / (1.0 + 0.78 * peak), clearBody);
+#endif
   col += sh_;
 #ifdef STAR_FALLOFF
   // 斜视穿过更长的有色层。窗在抛光表面，不与内部透光一同衰减。
@@ -1840,6 +1872,11 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+#if defined(MOON_GLASS) && defined(TONE_MAPPING)
+  // 直接画到透明画布时留出透纸的份额。预乘输出保留反光，不能压暗亮窗和星线。
+  float glossPeak = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+  gl_FragColor.a = max(glossPeak, 1.0 - clamp(seeThrough, 0.0, 0.48));
+#endif
 ${WEIGH}
 }`;
 
@@ -1964,6 +2001,7 @@ export function cabochonMesh(g, size, env, ru = {}) {   // ru：发晶的针照�
   }
   const frost = !g.sig && g.room === 'clear';   // 进亮棚透光那半边、写 color（不写 body）的：雾轻、看得进去的半透明蛋面，光真的在身子里走，平底磨砂（见 FROST）
   if (plainDome(g) && (frost || g.phen === 'adularescence') && !env.uv) defines.LIT_PAD = 1;
+  if (g.species === 'moonstone' && g.phen && defines.SHAPE === 0 && !env.uv) defines.MOON_GLASS = 1;
   if (g.sig || frost) {   // 主灯：棚的灯单里第一盏
     const L = env.lights?.[0];
     Object.assign(extra, { kDir: { value: new THREE.Vector3(...(L?.dir ?? [0, 0, 1])) }, kE: { value: new THREE.Vector3(...(L?.I ?? [0, 0, 0])) } });

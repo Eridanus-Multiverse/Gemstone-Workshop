@@ -148,14 +148,14 @@ function footprint(seed, center, plane, size, strength) {
   // girdle its footprint also inherits the radial offset of the exit point.
   const scale = size/400, { dx: ux, dy: uy, face } = center;
   const rx = center.x-plane.x, ry = center.y-plane.y, radius = Math.hypot(rx,ry);
-  const angle = Math.atan2(uy + ry/radius, ux + rx/radius);
+  const angle = Math.atan2(.48*uy + ry/radius, .48*ux + rx/radius);
   const far = clamp((radius/size-.51)/.56);
   const aperture = face.span * plane.scale;
-  const breadth = scale*(21 + 33*(1-Math.exp(-aperture/(56*scale))))*(1-.42*far);
-  const length = breadth*(1.3 + .31*(1-center.dz)) +
-    scale*(8+26*fire)*(1-Math.exp(-span/(scale*26)))*(1-.5*far);
-  const width = breadth*(.84+.23*Math.abs(face.n.z));
-  const alpha = (.72+.2*fire)*Math.sqrt(strength)*(.62+.38*(b-a)/6)*(1-.65*far);
+  // 在色散方向上拉开细长的光束。主色带的宽度受刻面投影和光源张角限制。
+  const breadth = scale*(10 + 14*(1-Math.exp(-aperture/(55*scale))))*(1-.45*far);
+  const length = scale * (58 + 33*(1-center.dz) + (31+52*fire)*(1-Math.exp(-span/(scale*32))))*(1-.32*far);
+  const width = breadth*(.76+.28*Math.abs(face.n.z));
+  const alpha = (1.02+.15*fire)*Math.sqrt(strength)*(.65+.35*(b-a)/6)*(1-.62*far);
   const mark = { seed, center, rays, a, b, fire, length, width, alpha, angle, distance };
   // Score the actual transmitted colours, not the order in which we sampled
   // the facets. Very brief paths also fade in under a moving light.
@@ -164,7 +164,7 @@ function footprint(seed, center, plane, size, strength) {
     const { rgb: [red, green, blue], weight } = shade(mark, rays[i], wavelengths[i], (i-a)/(b-a));
     peak = Math.max(peak, weight * (.2126*red + .7152*green + .0722*blue)/255);
   }
-  mark.peak = peak;
+  mark.peak = peak * (1-.48*far);
   return mark;
 }
 
@@ -175,13 +175,13 @@ function shade(mark, h, nm, t) {
   // The source has finite width. Where spectra overlap, light is paler,
   // with the colour of the remaining transmitted bands.
   const trans = [sigma.x, sigma.y, sigma.z].map(s => Math.exp(-.32*s*h.length));
-  const white = Math.max(...trans), overlap = .58*clamp(1-2.7*fire);
+  const white = Math.max(...trans), overlap = .19*clamp(1-2.7*fire);
   const rgb = band.map((value,k) => {
     const through = trans[k]*(1-overlap)+white*overlap;
-    const intensity = 1-.80*fire*(1-clamp(value));
+    const intensity = 1-(.31+.48*fire)*(1-clamp(value));
     return Math.round(250*through*intensity);
   });
-  const weight = alpha * Math.sqrt(h.gain) * (.55+.45*Math.sin(Math.PI*(t*.8+.2)));
+  const weight = clamp(alpha * Math.sqrt(h.gain)) * (.55+.45*Math.sin(Math.PI*(t*.8+.2)));
   return { rgb, weight };
 }
 
@@ -189,58 +189,72 @@ function paintTrace(ctx, mark, plane, detail) {
   const { seed, center, rays, a, b, angle, width, length, distance } = mark;
   ctx.save();
   ctx.translate(center.x, center.y);
+  ctx.globalCompositeOperation = 'lighter';
+  // 纸面接光处向宝石边缘渐隐，深色石头沿用自身透过的色带。
+  const x = center.x-plane.x, y = center.y-plane.y;
+  const span = Math.hypot(x,y) - .33*plane.size;
+  const bands = [0,0,0];
+  for (let i=a; i<=b; ++i) {
+    const { rgb, weight } = shade(mark,rays[i],wavelengths[i],(i-a)/(b-a));
+    for (let j=0; j<3; ++j) bands[j] += rgb[j]*weight/(b-a+1);
+  }
+  const tint = bands.map(Math.round).join(',');
+  ctx.save();
+  ctx.rotate(Math.atan2(y,x));
+  // 把束心留在追迹算出的落点，只让外层几道柔光向内延伸。
+  const reach = Math.min(span,length*1.55);
+  const beam = ctx.createLinearGradient(-reach,0,length*.48,0);
+  for(const [at,strength] of [[-reach,0],[-reach*.48,.23],[0,.52],[length*.48,0]]) {
+    beam.addColorStop((at+reach)/(reach+length*.48), 'rgba('+tint+','+strength+')');
+  }
+  ctx.fillStyle = beam;
+  const n = detail ? 8 : 4;
+  for(let i=1; i<=n; ++i) {
+    const spread = width * (.12 + .95*(i/n)**2);
+    ctx.globalAlpha = 1/n;
+    ctx.beginPath();
+    ctx.moveTo(-reach,0);
+    ctx.lineTo(.1*length,-spread);
+    ctx.lineTo(.48*length,0);
+    ctx.lineTo(.1*length,spread);
+    ctx.fill();
+  }
+  ctx.restore();
   ctx.rotate(angle);
   ctx.scale(length, width);
   const grad = ctx.createLinearGradient(-.5,0,.5,0);
-  const steps = detail ? 20 : 6;
-  for (let i = 0; i <= steps; ++i) {
+  // 颜色随真实落点的先后排列。光束两端淡出，中心保留窄亮线。
+  const rx = rays[b].x-rays[a].x, ry = rays[b].y-rays[a].y;
+  const reverse = rx*Math.cos(angle)+ry*Math.sin(angle) < 0;
+  const steps = detail ? 14 : 6;
+  for (let i=0; i<=steps; ++i) {
     const t = i/steps, u = a+t*(b-a), j = Math.floor(u), v = u-j;
     const nm = v ? wavelengths[j]*(1-v) + wavelengths[j+1]*v : wavelengths[j];
     const h = v ? trace(seed,nm,plane) : rays[j];
     if (h?.path !== center.path) continue;
-    const pos = ((h.x-rays[a].x)*(rays[b].x-rays[a].x) +
-      (h.y-rays[a].y)*(rays[b].y-rays[a].y))/(distance*distance);
-    const { rgb, weight } = shade(mark, h, nm, t);
-    grad.addColorStop(.3*clamp(pos)+.7*t, 'rgba('+rgb.join(',')+','+weight+')');
+    const pos = clamp(((h.x-rays[a].x)*rx + (h.y-rays[a].y)*ry)/(distance*distance));
+    const { rgb, weight } = shade(mark,h,nm,t);
+    const p = .5*pos+.5*t;
+    const fade = Math.pow(Math.sin(Math.PI*t),.78);
+    grad.addColorStop(reverse ? 1-p : p, 'rgba('+rgb.join(',')+','+weight*fade+')');
   }
   ctx.fillStyle = grad;
-  // Project the exit triangle onto the paper along the refracted ray.
-  // Sweep it outwards by the dispersion distance. The upper and lower
-  // chains of the swept triangle form a convex, angular patch.
-  const { face, dx, dy, dz } = center;
-  const project = v => {
-    const x = v.x+dx*v.z/dz, y = -v.y+dy*v.z/dz;
-    return [x*Math.cos(angle)+y*Math.sin(angle), y*Math.cos(angle)-x*Math.sin(angle)];
-  };
-  const pts = [[0,0], project(face.e), project(face.f)].sort((p,q)=>p[1]-q[1]);
-  const low = Math.min(...pts.map(p=>p[0])), high = Math.max(...pts.map(p=>p[0]));
-  const sweep = 1-width*.57/length;
-  const [p,q,r] = pts.map(([x,y]) => [
-    (x-low)/Math.max(1e-10,high-low)*(1-sweep)-.5,
-    (y-pts[0][1])/Math.max(1e-10,pts[2][1]-pts[0][1])-.5
-  ]);
-  const left = q[0] < p[0]+(r[0]-p[0])*(q[1]+.5);
-  const patch = new Path2D();
-  // Projected edges fan apart with distance from the stone.
-  const flare = .26 + .33*(1-dz);
-  const edge = ([x,y], far) => [x+(far?sweep:0), y*(far ? 1 : 1-flare)];
-  patch.moveTo(...edge(p,false));
-  patch.lineTo(...edge(p,true));
-  if (!left) patch.lineTo(...edge(q,true));
-  patch.lineTo(...edge(r,true));
-  patch.lineTo(...edge(r,false));
-  if (left) patch.lineTo(...edge(q,false));
-  patch.closePath();
-  // A small finite source softens edges only. No glow outside the bundle.
-  ctx.globalCompositeOperation = 'lighter';
-  const layers = detail ? 9 : 5;
-  ctx.globalAlpha = 1/layers;
+  // 横截面由窄到宽积分，避免整块不透明的三角形边缘。光源宽度随出射面角度变化。
+  const skew = .24 * (center.face.n.x*Math.sin(angle)+center.face.n.y*Math.cos(angle));
+  const fan = new Path2D();
+  fan.moveTo(-.5,0);
+  fan.lineTo(.16, -.46+skew);
+  fan.lineTo(.5,skew);
+  fan.lineTo(.02,.44+skew);
+  fan.closePath();
+  const layers = detail ? 8 : 4;
   for (let i=0; i<layers; i++) {
-    const k = (i+.5)/layers;
+    const f = i/(layers-1);
     ctx.save();
-    ctx.translate(-.067*k, .066*k*face.n.y);
-    ctx.scale(1-.27*k,1-.38*k);
-    ctx.fill(patch);
+    ctx.translate(0,skew*(1-f)*.3);
+    ctx.scale(1,.16+1.8*f*f);
+    ctx.globalAlpha = (1.64-1.07*f)/layers;
+    ctx.fill(fan);
     ctx.restore();
   }
   ctx.restore();
@@ -261,7 +275,7 @@ export function drawCaustics(ctx, frame, model, lightPose, detail = true) {
   const { spin, az, elev } = lightPose;
   let previous = lightPose.previous || [];
   if (!model) return;
-  const plane = { x, y, z: model.z, scale: -size*model.focal/model.z };
+  const plane = { x, y, size, z: model.z, scale: -size*model.focal/model.z };
   const caZ = Math.cos(az+spin), saZ = Math.sin(az+spin);
   const ce = Math.cos(elev), se = Math.sin(elev);
   function aim({u,v}) {
@@ -323,14 +337,14 @@ export function drawCaustics(ctx, frame, model, lightPose, detail = true) {
       if (used.some(q => conflicts(pos,q,x,y,size,spacing))) continue;
       selected.push(m);
       used.push(pos);
-      if (used.length >= 4+Math.round(3*m.fire)) break;
+      if (used.length >= 3+Math.round(2*m.fire)) break;
     }
   }
   select(0, model.count, .34);
   // Even a sparse cut must leave more than a third of the gem diameter
   // between bundles (the gem fills 80% of the square). Never invent hits.
-  if (used.length < 4) select(model.count, model.seeds.length, .29);
-  if (used.length < 4) select(0, Math.ceil(model.count/2), .29, true);
+  if (used.length < 3) select(model.count, model.seeds.length, .29);
+  if (used.length < 3) select(0, Math.ceil(model.count/2), .29, true);
   ctx.translate(x,y); ctx.rotate(spin); ctx.translate(-x,-y);
   for (const m of selected) {
     aim(m.seed);

@@ -137,10 +137,10 @@ const BOX = { wall: 0.35, foot: 0.5, key: [[-0.55, 0.5, 0.67], 4, 4, 300, 45], f
 //   台面朝主灯歪着时外表面反的是方位 138°、离正上方 14° 那一点，那一段（127°–173°）不开槽，台面照旧不蒙白。
 //   量过不用的：整间提亮、主灯匀开那片加亮、底压暗都能让钻石白，但彩色石头的饱和跟着跑 .01–.08（亮了色调映射压饱和，底暗了浅色石头漏下去看见的白少了）；
 //   开孔卡整圈拆开钻石更白，火彩掉四成；槽再多再宽只加白不加火彩
-// wall、foot：布比 BOX 亮一倍、墙脚只暗两成（0.35 → 0.7、0.5 → 0.8）。量过金黄立方氧化锆：发橄榄的是台面四周那圈中暗的刻面（占三成七），映的是主灯匀开那片的外缘（四成）、
-//   墙（两成多）和底（两成多），也就是靠墙脚那一圈中亮的灰布，暗的黄就是橄榄。真白棚的布亮到快白；提亮以后那圈亮三成七，整颗亮一成四。
-//   代价：亮的布也从刻面外表反进来，黄、红的饱和掉 .02–.03；钻石的亮暗交界弱了，彩色像素少两成（.115 → .091）
-const SOFT = { ...BOX, wall: 0.7, foot: 0.8, cards: [...BOX.cards.slice(0, -1), [250, 50, 2, 12, 0.02], [175, 62, 10, 1.5, 0.02], [95, 38, 1.5, 10, 0.02],
+// 制卡和裸石共用一间棚。收窄主光，压低白布和地面的漫射亮度，留下主灯的亮芯和黑卡的亮暗交界。
+const SOFT = { ...BOX, wall: 0.33, foot: 0.6, floor: 0.4,
+  key: [BOX.key[0], 2.7, 4, 145, 76], fill: [BOX.fill[0], 0.75, 5],
+  cards: [...BOX.cards.slice(0, -1), [250, 50, 4, 15, 0.02], [175, 62, 12, 3, 0.02], [95, 38, 2.5, 12, 0.02],
   ...[[100, 73, 8], [250, 70, 6], [10, 75, 5], [300, 74, 6], [190, 71, 5], [50, 76, 4], [345, 72, 4], [215, 75, 3]].map(([az, el, hw]) => [az, el, hw, 2, 25]), BOX.cards.at(-1)] };
 // DIM：照模型建的带色刻面石（坦桑石这类）在裸石页进的暗屋（哪颗进，见 stone.html）。柔光箱四面亮，折射率高的石头每一面都映着一层浅浅的布，整颗发雾、明暗一样匀，体色显不出深浅。
 //   这间布和墙脚压到快黑（wall、foot；主灯匀开那片剩一成、补光剩两成），映到布的刻面就深到快黑；主灯的亮芯加到三倍、灯换成白光，映着它的几块闪白，亮线压在深底子上才跳出来。
@@ -162,7 +162,7 @@ export const DIM = { wall: 0.05, foot: 0.3, floor: 0.15, warm: [1, 1, 1], key: [
 // STEP：裸石页（相机正上方，石头朝主灯歪 7°）。布 0.12、主灯匀开那片 0.6、补光 0.3：离正上方十几度靠主灯那边亮、背着主灯那边暗，台阶自己就一级明一级暗，而且不对称；
 //   主灯亮芯照旧（台阶边上的白闪），换白光（暖光在绿上映成粉灰）。镜头孔缩到 7°、留四成：原路回来的那道长方环是深绿，不成黑；
 //   孔外那圈黑卡拿掉（台面正中照的正是那圈，留着正中成一块暗心）。墙脚压到 0.15、底 0.08：冠部照的地平线上下成了四周的黑旗，不再蒙一层灰雾
-export const STEP = { wall: 0.12, foot: 0.15, floor: 0.08, warm: [1, 1, 1], key: [BOX.key[0], 0.6, 4, 100, 45], fill: [BOX.fill[0], 0.3, 4], lens: [7, 2, 0.4], cards: BOX.cards.slice(0, -1), gain: 1.5 };
+export const STEP = { wall: 0.12, foot: 0.15, floor: 0.08, warm: [1, 1, 1], key: [BOX.key[0], 0.6, 4, 100, 45], fill: [BOX.fill[0], 0.3, 4], lens: [7, 2, 0.4], cards: BOX.cards.slice(0, -1), gain: 1.12 };
 // STEPT：宝石册小图（相机在前上方，离法线约 30°）和台子上的阶梯切（约 22°），一间。镜头孔和孔外那圈黑卡不要（相机不在正上方）；
 //   台面外表面映的是相机的镜像方向（后上方），偏开一点挂一块黑卡（方位 110°）压掉台面那层灰白；相机右侧（方位 300°）一块黑板，让一部分台阶照黑。
 //   斜着看时两级台阶照回来的是相机那个仰角、方位绕石头的长轴或短轴翻过去，常落在主灯、补光那两片，布和灯跟裸石页一样压低（0.12、0.6、0.3，白光），身子才浓。
@@ -306,16 +306,16 @@ const glassFloor = (x, y, z, t) => {
 //   第四、五个数给了就在几度到几度又暗下去，成一圈环（DARKB.darkfield）；不给是 91°、92°，往下最多 90°，碰不到
 const glossFloor = (d, [f, d0, d1, d2 = 91, d3 = 92] = DARKB.gloss.floor, a = Math.asin(Math.min(1, d)) * 180 / Math.PI) => f * THREE.MathUtils.smoothstep(a, d0, d1) * (1 - THREE.MathUtils.smoothstep(a, d2, d3));
 const silkKey = (elev, at) => { const [[e0, a0], [e1, a1]] = SILKR.key, a = (at ?? a0 + (a1 - a0) * (elev - e0) / (e1 - e0)) * Math.PI / 180; return [0, 40 * Math.cos(a), 40 * Math.sin(a)]; };   // at：宝石册暗星光那间直接给仰角（DARKB.silk）
-// 只给触屏交互页缩棚。每间棚都要保留六面半浮点贴图，还要把六面读回算球谐。
-// 刻面的小射灯留 256，蛋面的大柔光用 128。截图、桌面和其它调用方仍用原尺寸。
+// 触屏和花册预览用小棚。刻面留 256，蛋面柔光用 128。专用截图保留原尺寸。
 const compact = new WeakSet();
-export function touchStudio(renderer) {
-  if (!matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('shot')) return false;
-  compact.add(renderer);
-  return true;
+export function touchStudio(renderer, preview = false) {
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (new URLSearchParams(location.search).has('shot')) return false;
+  if (touch || preview) compact.add(renderer);
+  return touch;
 }
 
-function studioCube(renderer, center = new THREE.Vector3(), { tent, uv, elev = 68, metal, dark, box, silk, book, dim = 1 } = {}) {
+function studioCube(renderer, center = new THREE.Vector3(), { surfaceOnly, tent, uv, elev = 68, metal, dark, box, silk, book, dim = 1 } = {}) {
   const room = new THREE.Scene(), B = { ...BOX, ...box }, GL = { ...DARKB.gloss, ...book?.gloss };   // box 可以给一份要换的字段（DIM）；book.gloss：条灯那间换几样（DARKB 里月光石、珍珠、透光的几间）
   room.background = new THREE.Color(...WORLD);
   const glow = (s, c = [1, 1, 1]) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0] * s, c[1] * s, c[2] * s), side: THREE.DoubleSide });
@@ -432,6 +432,7 @@ function studioCube(renderer, center = new THREE.Vector3(), { tent, uv, elev = 6
   const gain = dim * (box ? B.gain ?? 1 : silk ? SILKR.gain : tent === 'side' ? SIDE.gain : tent === 'glass' ? GLASS.gain : tent === 'ring' || tent === 'fill' ? RING : 1);   // dim：同一间整体调暗（WHITE_LAM）
   if (gain !== 1) { room.traverse(o => o.material?.color.multiplyScalar(gain)); for (const l of lights) l.I = l.I.map(x => x * gain); }
   // 石头和珍珠用这张：刻面石只取最锐那一级（亮点要锐才打得出火彩），珍珠层的反光和体色取糊的几级
+  if (surfaceOnly) return { room };
   const size = compact.has(renderer) ? (tent ? 128 : 256) : 512;
   const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cam = new THREE.CubeCamera(0.05, 500, rt);
@@ -447,11 +448,12 @@ export async function studio(renderer, center = new THREE.Vector3(), options = {
   // 金面、布、珍珠用这张：预滤过的
   let soft;
   // 自写的宝石着色器只读 sharp 和球谐，只有台布、紫外灯下的台布和花托读 scene.environment。
-  if (!compact.has(renderer) || book === BOOK || uv || options.metal) {
+  if (!options.sharpOnly && (!compact.has(renderer) || book === BOOK || uv || options.metal || options.surfaceOnly)) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     soft = pmrem.fromScene(room, 0, 0.05, 500).texture;
     pmrem.dispose();
   }
+  if (options.surfaceOnly) return { soft };
   // 珍珠的体色用：把四周的光收成九个球谐系数
   const probe = await LightProbeGenerator.fromCubeRenderTarget(renderer, rt);
   if (silk) { room.getObjectByName('silkKey').visible = false; cam.update(renderer, room); }   // 带丝那间：小主灯只进灯单和球谐，镜面里不映（见 SILKR）
@@ -496,7 +498,7 @@ function cloth(B) {
 
 // 裸石页的拍照棚：柔光箱（box）。镜头那个孔就在棚里，不另开遮挡
 export async function photo(renderer, center, room = SOFT) {
-  return studio(renderer, center, { box: room });
+  return studio(renderer, center, { box: room, sharpOnly: true });
 }
 
 // 泛光取亮：UnrealBloomPass 原来按亮度（绿占七成权重）挑哪儿过门槛，色散劈开的一个灯点哪一色先过线就晕成哪一色的圈。
@@ -567,20 +569,62 @@ export function opalRoom(renderer, center, elev) {
     return lit.get(base);
   };
 }
-export async function rooms(renderer, center = new THREE.Vector3(), elev = 68) {
-  const facet = await studio(renderer, center), dark = await studio(renderer, center, { dark: true }), tent = {};
-  for (const t of ['ring', 'star', 'bright', 'clear', 'fill', 'glass', 'side']) tent[t] = await studio(renderer, center, { tent: t, elev });
-  tent.pol = polOf(tent.ring, tent.fill);
-  tent.polw = { ...tent.pol, lam: (await studio(renderer, center, { tent: 'ring', elev, dim: WHITE_LAM })).sharp };   // 白游彩那几颗的片看一间调暗的环形灯（见 WHITE_LAM）
-  // 片的游彩看挂在小主灯那里的一块软灯（EYE_LAM）：猫眼月光石的片绕着针轴起伏（cabochon.js 的 EYE），反光跟眼线落在同一个圆锥上，灯在主灯那里，游彩就贴着眼线晕开、跟着转。
-  //   原来看前面那块柔光：游彩落在靠补光的下半边一整片，眼线上下一刀切成两色。别的石头没有片，不读它
-  tent.silk = { ...await studio(renderer, center, { tent: 'silk', elev }), lam: (await studio(renderer, center, { tent: 'side', elev, book: { side: { ...EYE_LAM, key: silkKey(elev) } } })).sharp };
-  tent.side = sideOf(tent.side, tent.ring);
-  tent.ice = await studio(renderer, center, { tent: 'gloss', elev, book: { gloss: DARKB.ice } });   // 透光那间换窄条灯的（book: "ice"，见 DARKB.ice），跟宝石册一样
-  tent.rut = await studio(renderer, center, { tent: 'gloss', elev, book: { gloss: DARKB.rut } });   // 发晶的蛋面另开一间（见 DARKB.rut）
-  const op = opalRoom(renderer, center, elev);
-  const low = await studio(renderer, center, { tent: 'gloss', elev, book: { gloss: DARKB.sugar } }), sug = [new Map(), new Map()];   // 糖塔：反光换进低处打光那间（见 DARKB.sugar），身子照旧；写 body 的、透光的各记一份
-  return (g, cut = g.cut) => (e => g.phen === 'opal' ? op(e) : cut === 'sugarloaf' ? (m => m.get(e) ?? m.set(e, sugarOf(e, low, elev, !!g.body)).get(e))(sug[+!!g.body]) : e)(/cabochon|sugarloaf/.test(cut)
-    ? tent[g.book === 'ice' && (g.room === 'clear' || dome(g, cut) === 'glass') ? g.rutile ? 'rut' : 'ice' : useCabRoom(g, cut) ? g.room : g.silk?.fill > 0 && !g.silk.fluid ? 'silk' : cut === 'sugarloaf' && dome(g, cut) === 'pol' ? 'ring' : dome(g, cut) === 'pol' && g.phen === 'adularescence' && !g.stack ? 'polw' : dome(g, cut)]
-    : g.room === 'dark' ? dark : facet);
+// 先按用料准备灯光，建花头时同步取同一套贴图。共用的棚、依赖和正在制作的贴图都只建一次。
+function roomName(g, cut) {
+  if (!/cabochon|sugarloaf/.test(cut)) return g.room === 'dark' ? 'dark' : 'facet';
+  const d = dome(g, cut);
+  if (g.book === 'ice' && (g.room === 'clear' || d === 'glass')) return g.rutile ? 'rut' : 'ice';
+  if (useCabRoom(g, cut)) return g.room;
+  if (g.silk?.fill > 0 && !g.silk.fluid) return 'silk';
+  if (d === 'pol' && cut === 'sugarloaf') return 'ring';
+  return d === 'pol' && g.phen === 'adularescence' && !g.stack ? 'polw' : d;
+}
+
+export function rooms(renderer, center = new THREE.Vector3(), elev = 68) {
+  const cache = new Map(), ready = new Map(), op = opalRoom(renderer, center, elev);
+  const sug = [new Map(), new Map()];
+  const make = options => studio(renderer, center, { ...options, sharpOnly: true });
+  const tent = name => make({ tent: name, elev });
+  async function build(name) {
+    switch (name) {
+      case 'facet': return make({});
+      case 'dark': return make({ dark: true });
+      case 'pol': return polOf(await get('ring'), await get('fill'));
+      case 'polw': return { ...await get('pol'), lam: (await make({ tent:'ring', elev, dim:WHITE_LAM })).sharp };
+      case 'silk': {
+        const star = await make({ tent:'star', elev, silk:true });
+        const side = await make({ tent:'side', elev, book:{ side:{ ...EYE_LAM, key:silkKey(elev) } } });
+        return { ...silkOf(star, await get('ring')), lam: side.sharp };
+      }
+      case 'side': return sideOf(await tent('side'), await get('ring'));
+      case 'ice': case 'rut': case 'sugar':
+        return make({ tent:'gloss', elev, book:{ gloss:DARKB[name] } });
+      default: return tent(name);
+    }
+  }
+  function get(name) {
+    if (!cache.has(name)) cache.set(name, build(name).then(env => {
+      ready.set(name, env);
+      return env;
+    }, err => {
+      cache.delete(name);
+      throw err;
+    }));
+    return cache.get(name);
+  }
+  function envFor(g, cut = g.cut) {
+    const e = ready.get(roomName(g, cut));
+    if (!e) throw new Error('尚未准备光照 ' + cut);
+    if (g.phen === 'opal') return op(e);
+    if (cut !== 'sugarloaf') return e;
+    const m = sug[+!!g.body];
+    if (!m.has(e)) m.set(e, sugarOf(e, ready.get('sugar'), elev, !!g.body));
+    return m.get(e);
+  }
+  envFor.prepare = async (g, cut = g.cut) => {
+    await get(roomName(g, cut));
+    if (cut === 'sugarloaf' && g.phen !== 'opal') await get('sugar');
+    return envFor(g, cut);
+  };
+  return envFor;
 }
