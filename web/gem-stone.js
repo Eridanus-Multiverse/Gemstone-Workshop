@@ -7,7 +7,7 @@
 //   共用渲染器保持最大那个元素的尺寸，小的用 viewport、scissor 画一角（three.js 的 webgl_multiple_elements），不每帧改尺寸。棚每个上下文只搭一回。
 import * as THREE from 'three';
 import { GEMS, CUTN, gemMesh, showRz, tint, depthAt, nameAt, POSE, LEAN, DOME } from './gems.js';
-import { touchStudio, photo, rooms, studio, DIM, STEP, stepCut, DARKB } from './studio.js';
+import { touchStudio, photo, paperBox, rooms, studio, DIM, STEP, stepCut, DARKB } from './studio.js';
 import { spinOf, SWAY, RING } from './pearl.js';
 import { measure, grow } from './carat.js';
 import { parse, format, toEdits } from './loose.js';
@@ -33,6 +33,11 @@ function shared() {
 //   用过的棚的贴图记进 keep，放石头时不碰它们
 const shed = (name, make) => { if (!gl.sheds.has(name)) gl.sheds.set(name, gl.line = gl.line.then(make)); return gl.sheds.get(name); };
 const hold = env => { [env.sharp, env.soft, env.lam, env.surf].forEach(t => t && gl.keep.add(t)); return env; };
+function overhead(env) {
+  const sh = new THREE.SphericalHarmonics3();
+  sh.coefficients = env.sh;
+  return sh.getIrradianceAt(new THREE.Vector3(0, 0, 1), new THREE.Vector3());
+}
 // 一颗自己的：几何、材质、材质里自己建的贴图（刻面表、棱、发晶的针……），玫瑰那颗烤表的一套（cabochon.js 的 roseBaker）
 function free(m) {
   m.geometry.dispose(); m.material.dispose();
@@ -157,10 +162,13 @@ class GemStone extends HTMLElement {
     //   身子里散开的光（hazeL）照这间重算：灯换成白光，不再偏粉
     const dimmed = !forced && faceted && g.cut === 'vinca' && Math.max(...['sigX', 'sigY', 'sigZ'].flatMap(n => mesh.material.uniforms[n].value.toArray())) > 0.5;   // 带色：最吃的那色走一厘米剩不到六成（白钻不到 0.1，坦桑石近 5）
     if (dimmed) {
-      const dim = hold(await shed('dim', () => photo(r, center, DIM))), sh = new THREE.SphericalHarmonics3(); sh.coefficients = dim.sh;   // ponytail: 先建石头才知道进哪间，柔光箱、暗屋都搭（棚是共用的，搭一回）
+      const dim = hold(await shed('dim', () => photo(r, center, DIM)));
       if (stale()) return free(mesh);
       mesh.material.uniforms.env.value = dim.sharp;
-      mesh.material.userData.up = sh.getIrradianceAt(new THREE.Vector3(0, 0, 1), new THREE.Vector3()); tint(mesh, g, k, light); }
+      mesh.material.userData.up = overhead(dim);
+      tint(mesh, g, k, light);
+    }
+    this.dimmed = dimmed;
     // 常规灯、阶梯切和长春花的暗棚都要控反光。指定的火彩、暗场和紫外棚保留原灯效。
     if (isFacet && !forced) mesh.material.defines[faceted ? 'PHOTO_GLARE' : 'DARK_GLOSS'] = 1;
     const pos = mesh.geometry.attributes.position.array;
@@ -186,6 +194,32 @@ class GemStone extends HTMLElement {
     this.turnTo();
     this.setAttribute('aria-label', `${nameAt(g, k)}，${CUTN[g.cut] ?? '珍珠'}`);
     wake();
+  }
+  // 只在纪念卡第一次选浅纸时搭棚。复用同一个网格，转动、停帧和导出走相同的光路。
+  async preparePaperLight() {
+    const { mesh, gem:g, parsed:s, dimmed } = this;
+    const mat = mesh.material, u = mat.uniforms;
+    if (!mat.defines?.PHOTO_GLARE || g.species === 'diamond' || g.zones || g.phen || g.opaque) return null;
+    // 用当前深浅、灯色下三个光轴的平均吸收估算 6 mm 透光率。浓色和完全无色的保留原棚。
+    const sigma = [u.sigX,u.sigY,u.sigZ].flatMap(v => v.value.toArray()).reduce((a,b) => a+b,0) / 9;
+    const amount = THREE.MathUtils.smoothstep(Math.exp(-0.6 * sigma), 0.55, 0.75);
+    if (!sigma || !amount) return null;
+    const normal = u.env.value, up = mat.userData.up, mine = gl;
+    const box = paperBox(g.cut, dimmed, amount);
+    const lit = await (mine.line = mine.line.then(() => photo(mine.r, center, box)));
+    if (gl !== mine || this.mesh !== mesh) return null;
+    hold(lit);
+    const litUp = overhead(lit), light = +this.getAttribute('light') || 0;
+    return enabled => {
+      const next = enabled ? lit.sharp : normal;
+      if (u.env.value === next) return;
+      u.env.value = next;
+      u.paperFill.value = enabled ? amount : 0;
+      mat.userData.up = enabled ? litUp : up;
+      tint(mesh, g, depthAt(g, s.t), light);
+      this.dirty = true;
+      wake();
+    };
   }
   turnTo() {
     const t = this.getAttribute('tilt')?.split(',').map(a => a * DEG) ?? this.pose.REST;

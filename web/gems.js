@@ -573,6 +573,9 @@ uniform mat4 modelMatrix;
 uniform highp sampler2D planes;
 uniform int nPlanes;
 uniform samplerCube env;
+#ifdef PHOTO_GLARE
+uniform float paperFill;
+#endif
 uniform vec3 iors;
 #ifdef SPLIT
 uniform vec3 iorS[SPLIT];   // 火彩分份：第 s 份的红绿蓝三个折射率（见 bands）
@@ -1205,9 +1208,10 @@ void main() {
   float peak = max(col.r, max(col.g, col.b));
   float low = min(col.r, min(col.g, col.b));
   float chroma = smoothstep(0.08, 0.65, (peak - low) / max(peak, 0.0001));
-  float knee = mix(0.34, 0.85, chroma);
+  // 浅纸补光时放宽低彩度亮面的压缩，避免加了灯仍然灰。灯芯和有色火彩照旧。
+  float knee = mix(mix(0.34, 0.68, paperFill), 0.85, chroma);
   float excess = max(peak - knee, 0.0);
-  float rolled = excess / (1.0 + mix(2.25, 0.24, chroma) * excess);
+  float rolled = excess / (1.0 + mix(mix(2.25, 0.92, paperFill), 0.24, chroma) * excess);
   // 只有小射灯的亮芯能再亮一档，让无色石头保留闪点。
   rolled += (1.0 - chroma) * 0.42 * smoothstep(1.0, 12.0, peak);
   col *= (knee + rolled) / max(peak, knee);
@@ -1285,6 +1289,7 @@ function facetedMat(g, f, env, r, seed) {
     planes: { value: f.planes }, nPlanes: { value: f.count }, env: { value: env.sharp },
     iors: { value: new THREE.Vector3(...RGBX.map(x => n + disp * x)) }, biref: { value: g.biref ?? 0 },
     sigX: v3(), sigY: v3(), sigZ: v3(), unit: { value: 1 },
+    paperFill: { value: 0 },
   };
   if (biOn(g)) {
     defines.BIREF = 1;

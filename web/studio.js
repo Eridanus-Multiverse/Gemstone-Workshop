@@ -170,6 +170,19 @@ export const STEP = { wall: 0.12, foot: 0.15, floor: 0.08, warm: [1, 1, 1], key:
 //   底 0.2 时阿斯切小图八成多暗下去，布和底一起压暗（底 0.06）时台子上那颗也四分之三暗下去；底再亮，台子上那颗台面透成一扇浅薄荷窗
 export const STEPT = { wall: 0.12, foot: 0.5, floor: 0.3, lens: [12, 3, 1], warm: [1, 1, 1], key: [BOX.key[0], 0.6, 4, 16, 115], fill: [BOX.fill[0], 0.3, 4], cards: [[110, 60, 20, 14, 0.04], [300, 40, 12, 15, 0.04]], gain: 1.4 };
 export const stepCut = cut => /^(emerald|asscher|baguette)$/.test(cut);
+
+// 白纸的反光从底部和四周补进来。保留原棚的灯位、镜头孔和黑旗，让暗面仍有层次。
+export function paperBox(cut, dimmed, amount) {
+  const base = dimmed ? DIM : stepCut(cut) ? STEP : SOFT;
+  const [wall, foot, floor, gain] = base === STEP ? [0.42, 0.52, 0.36, 1.32]
+    : base === DIM ? [0.19, 0.5, 0.3, 2] : [0.54, 0.76, 0.52, 1.1];
+  const mix = (a,b) => a + (b - a) * amount;
+  // 普通刻面棚里的黑旗也接到少量反光，避免浅色圆钻切的中心映出整片黑三角。
+  const cards = base === SOFT ? base.cards.map(([az,el,w,h,k]) =>
+    [az,el,w,h,k < 1 ? mix(k,0.18) : k]) : base.cards;
+  return { ...base, cards, wall:mix(base.wall,wall), foot:mix(base.foot,foot),
+    floor:mix(base.floor,floor), gain:mix(base.gain ?? 1,gain) };
+}
 export const WHITE = 4;   // 亮棚里纯白、不透光的身子反回来多亮（线性）：Neutral 映成 #FDFDFD。量过再定棚的灯，gems.js 按它把 body 的颜色倒推成吸收
 export const sugarOf = (e, low, elev, body = true) => ({ ...e, ...(body && { sharp: low.sharp, soft: low.soft }), surf: low.sharp, lam: e.lam ?? e.sharp, cards: elev < 90 ? [...DARKB.sugar.cards, DARKB.sugar.slant] : DARKB.sugar.cards });   // 糖塔：反光、白卡取 DARKB.sugar 那间（相机斜着的多立一块 slant），身子、片看的灯照原来那间。
 //   透光的（body false）光从身子里穿出去还要取原来那间的图（sharp 不换），只有弧面上的反光取低处那间（surf）

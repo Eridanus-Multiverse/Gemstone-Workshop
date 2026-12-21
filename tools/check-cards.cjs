@@ -55,6 +55,32 @@ async function run() {
     const data = require('node:fs').readFileSync(await front.path());
     assert.equal(data.readUInt32BE(16),2160);
     assert.equal(data.readUInt32BE(20),2700);
+    // 只采祖母绿切摩根石台面内的像素，不让白纸本身抬高读数。
+    const center = selector => page.locator(selector).evaluate(c=>{
+      const size = c.width / 6, x = (c.width-size)/2, y = c.height*0.4-size/2;
+      const pixels = c.getContext('2d').getImageData(x,y,size,size).data;
+      const rgb = [0,0,0];
+      for (let i=0;i<pixels.length;i+=4) for (let k=0;k<3;k++) rgb[k]+=pixels[i+k];
+      return rgb.map(sum=>sum*4/pixels.length);
+    });
+    const morganite = new URLSearchParams({design:'A',tone:'dark',r:'摩根石，祖母绿切，7毫米'});
+    await page.goto(new URL('card.html?'+morganite,root).href);
+    await ready();
+    const dark = await center('#front');
+    await page.click('[data-tone=light]');
+    await ready();
+    const light = await center('#front');
+    assert(light[1]>dark[1]+35 && light[0]>light[1]+8 && light[0]<245,'浅纸应保留粉色和明暗层次');
+    await page.click('#enlarge');
+    const large = await center('#detail canvas');
+    assert(large.every((v,k)=>Math.abs(v-light[k])<3),'高清输出与预览的补光应相同');
+    await page.click('#close');
+    await page.evaluate(()=>{
+      for (const tone of ['dark','light','dark']) document.querySelector('[data-tone='+tone+']').click();
+    });
+    await ready();
+    assert((await center('#front')).every((v,k)=>Math.abs(v-dark[k])<1),'切回深纸应恢复原光照');
+    console.log('摩根石浅纸补光、高清输出和快速切回深纸通过');
     await page.goto(new URL('card.html?f=sakura&design=E&tone=light',root).href);
     await ready();
     assert.equal(await page.textContent('#subject'),'樱花');

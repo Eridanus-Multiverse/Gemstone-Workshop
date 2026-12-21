@@ -62,6 +62,8 @@ python3 -m http.server -d web
 
 在首页、宝石册、裸石页或花册选择「做纪念卡」。可以拖动宝石或花朵，调整主体大小，填上署名、日期、赠言，再翻面或放大查看。正反面使用同一配色。可单独保存 2160 × 2700 的 PNG，或用一个 ZIP 打包两面。裸石仍可下载 GLB。复制的链接会带上署名和赠言。
 
+浅色卡纸会为摩根石、海蓝宝等浅色刻面宝石补光，减少暗面发灰。试试同一颗摩根石的[黑卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=A&tone=dark&r=摩根石，祖母绿切，7毫米)和[白卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=A&tone=light&r=摩根石，祖母绿切，7毫米)。切换纸色会保留宝石的角度和配方。
+
 | 款式 | 深色 | 浅色 |
 | --- | --- | --- |
 | A 双线烫金 | 黑金 | 白金 |

@@ -15,6 +15,7 @@ let id = Object.hasOwn(designs,q.get('design')) ? q.get('design') : 'A';
 let tone = q.get('tone') === 'light' ? 'light' : 'dark';
 let side = q.get('side') === 'back' ? 'back' : 'front';
 let stone, card, photo, palette, atlas, plates;
+let paperLight, photoTone;
 const fire = $('#fire');
 const angle = (key, fallback) => q.has(key) && Number.isFinite(+q.get(key)) ? +q.get(key) % (2*Math.PI) : fallback;
 const lightPose = { spin:0, az:angle('az',2.46), elev:Math.max(.23,Math.min(1.4,angle('elev',.72))) };
@@ -37,7 +38,7 @@ function report(message) {
 }
 function buttons() {
   for (const b of document.querySelectorAll('#downloads button,#save-glb,#copy-link,#enlarge')) b.disabled = !ready();
-  panel.disabled = exporting || adjusting || turning || !photo;
+  panel.disabled = exporting || adjusting || turning || pendingPhoto || !photo;
   fire.disabled = exporting || turning || adjusting;
   for (const b of flip.children) b.disabled = exporting || turning || adjusting;
   $('.fire').hidden = !optics || tone !== 'dark';
@@ -95,6 +96,7 @@ function scheduleSync() {
   syncTimer = setTimeout(sync,200);
 }
 function preview(thumbnails = true) {
+  if (!photo) return;
   const data = contents();
   $('#front').setAttribute('aria-label', [data.name,designs[id].name,designs[id][tone][0],'正面'].join('，'));
   $('#back').setAttribute('aria-label', [data.name,'背面',...card.rows.flat(),data.by,data.msg,data.date].filter(Boolean).join('，'));
@@ -138,18 +140,29 @@ async function select(next,stock) {
     b.querySelector('span').textContent = template[key][0];
     b.querySelector('i').style.backgroundColor = template[key][1];
   }
-  preview();
   scheduleSync();
   try {
-    const current = await papers(id,tone);
+    if (stone && stock === 'light') paperLight ??= stone.preparePaperLight();
+    const [current, relight] = await Promise.all([papers(next,stock), paperLight]);
     if (seq !== paperSeq) return;
+    // 先同步切棚，再换照片。快速来回切时，晚到的纸张和拍摄结果都不能覆盖新选择。
+    relight?.(stock === 'light');
+    if (!photo || (relight && photoTone !== stock)) {
+      const image = await card.image();
+      if (seq !== paperSeq) return;
+      photo = image;
+      photoTone = stock;
+      palette = samplePalette(photo);
+      optics = stone ? collectLight(stone.mesh,stone.camera) : photo.optics;
+    }
     plates = current;
     rendering = false;
-    preview(false);
+    preview();
     buttons();
     report('');
   } catch (err) {
     if (seq !== paperSeq) return;
+    if (!photo) throw err;
     progress.textContent = '这款纸张加载失败，请重选款式重试。';
     console.warn(err);
   }
@@ -337,10 +350,7 @@ async function init() {
     b.onclick = () => select(key,tone);
     $('#designs').append(b);
   }
-  [photo,atlas] = await Promise.all([card.image(),small,fonts(card.cnName+card.rows.flat().join('')+by.value+msg.value)]);
-  clearTimeout(guard);
-  optics = stone ? collectLight(stone.mesh,stone.camera) : photo.optics;
-  palette = samplePalette(photo);
+  [atlas] = await Promise.all([small,fonts(card.cnName+card.rows.flat().join('')+by.value+msg.value)]);
   for (const b of $('#tones').children) b.onclick = () => select(id,b.dataset.tone);
   for (const b of flip.children) b.onclick = () => selectSide(b.dataset.side);
   for (const input of [by,msg,date,zoom]) input.oninput = () => {
@@ -370,6 +380,7 @@ async function init() {
   lighting();
   selectSide(side);
   await select(id,tone);
+  clearTimeout(guard);
   window.__exportCardDataURL = side => output(side==='back').toDataURL('image/png');
   window.__cardReadyMs = Math.round(performance.now() - start);
   document.title = '纪念卡 · ready';
