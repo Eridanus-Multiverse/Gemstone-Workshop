@@ -1,13 +1,17 @@
 # 宝石花工坊
 
+[打开工坊](https://eridanus-multiverse.github.io/Gemstone-Workshop/) · [更新日志](CHANGELOG.md) · [和 AI 一起玩](#和-ai-一起玩) · [做纪念卡](#做纪念卡) · [本地运行](#怎么跑起来)
+
 [![宝石花工坊](docs/img/hero.png)](https://eridanus-multiverse.github.io/Gemstone-Workshop/)
+
+> **2026-12-21 更新**　[黑曜石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=obsidian&sel=obsidian)上架了。手机上调色时，选中的宝石会留在眼前。浅色卡纸也添了补光，试试[摩根石白卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=A&tone=light&r=摩根石，祖母绿切，7毫米)。
+
+想送给一个人一颗宝石，你会选什么颜色？
 
 - 🌷 **[自己玩](https://eridanus-multiverse.github.io/Gemstone-Workshop/)**　打开[宝石册](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html)挑颗宝石，逛逛[花册](https://eridanus-multiverse.github.io/Gemstone-Workshop/flowers.html)，或做一张[双面纪念卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html)。
 - 🤖 **让 AI 送你一颗**　把[这个仓库的链接](https://github.com/Eridanus-Multiverse/Gemstone-Workshop)发给 AI，附上一句「请读 README，帮我选一颗宝石，挑好卡片款式和配色，把裸石和纪念卡的链接都发给我。」
 
-**AI 打不开链接？** 你可以在[工坊首页](https://eridanus-multiverse.github.io/Gemstone-Workshop/)底部点「复制玩法」，也可以自己打开[纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)，把全文粘贴到聊天框。只发网址的话，读不了网页的 AI 看不到里面的规则。
-
-想送给一个人一颗宝石，你会选什么颜色？
+**AI 打不开链接？** 在[工坊首页](https://eridanus-multiverse.github.io/Gemstone-Workshop/)底部点「复制玩法」，或把[纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)全文贴进聊天框。
 
 从[这颗紫尖晶](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68)开始，拖动看看石头转过光源时的颜色，再把它放进[雾紫格纸卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68)。也可以去花册挑一朵花。11 种花有 12 款造型，铃兰还可以用珍珠做花铃。换一换花瓣用的宝石，看它从花苞慢慢开到盛放。
 
@@ -31,6 +35,8 @@ A browser-based gemstone customizer, flower gallery and keepsake card maker buil
 更多示例见[配方说明](docs/recipe.md)。使用 Linux、Python 3 和 Chrome 或 Chromium 的命令行 Agent 可参考 [tools/gem.py](tools/gem.py) 里的裸石、花朵截图示例。
 
 ## 能定制什么
+
+用手机打开[宝石册](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=beryl&sel=morganite)，选一颗宝石就能放大。滚动调色台时，预览一直可见。点左右箭头比较同一家族的颜色，切回来时，每颗石头都记得自己的设置。拖动宝石可以转动它，双击回正，点「取消选择」回到刚才浏览的位置。
 
 - **种与颜色**　当前可选 **50 个家族、190 个颜色条目**，包括[黑曜石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=obsidian&sel=obsidian)和有变彩的黑欧泊、白欧泊、晶质欧泊、砾背欧泊和埃塞俄比亚欧泊。数据表共收录 51 个家族、195 个条目，另有 5 个暂未开放。
 - **深浅与品级**：可在现实浓度区间内连续调节，跨界时自动切换品种名（如粉色蓝宝石 → 红宝石、绿色绿柱石 → 祖母绿）或商业品级（如 D 色、矢车菊蓝、皇家蓝、鸽血红；合成刚玉不显示商业品级）。
@@ -103,8 +109,6 @@ python3 -m http.server -d web
 
 每页只有选中的一颗实时渲染。其余颜色从 `web/stills/` 加载，选过的石头留在最后的姿势和颜色。切工小图随配方按需拍摄。选中时深浅滑杆只改这一颗，取消选择后可调整整页。
 
-手机上点一颗宝石，它会放大并留在预览区。在下方滚动调色台，拖动滑条时可以同时看到变化。用左右箭头换同一类的其他颜色，点「取消选择」回到刚才浏览的位置。拖动宝石可以转动它，双击回正。
-
 色样取自 [web/book-view.js](web/book-view.js) 的默认日光画面。更新材质或灯光后，可以在本地服务器上运行 `node tools/check-rendering.cjs http://localhost:8000/` 与 `node tools/check-cards.cjs http://localhost:8000/` 检查渲染和出卡。两个检查脚本需要 Playwright 和 Chromium，可用 `CHROME_PATH` 指定浏览器路径。
 
 ## 配方例子
@@ -152,6 +156,7 @@ python3 -m http.server -d web
 
 ## 文档
 
+- [更新日志](CHANGELOG.md) — 按日期查看新宝石、玩法和修复记录
 - [docs/recipe.md](docs/recipe.md) — 配方完整语法、词表与解析规则
 - [docs/data.md](docs/data.md) — `web/gems.json` 字段说明与新增宝石指南
 - [docs/element.md](docs/element.md) — `<gem-stone>` 自定义元素 API、抗锯齿、自适应分辨率与无障碍说明
