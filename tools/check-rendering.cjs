@@ -70,6 +70,33 @@ async function run() {
     assert.equal(await p.textContent('#err'),'');
     console.log('花册按需加载、静止停画、快速切换、雕花开合、分色和窄屏总览通过');
 
+    await go('book.html?p=corundum&aa=1');
+    const visible = p.locator('#stage .sample:visible');
+    await visible.first().waitFor();
+    const total = await visible.count();
+    assert(total>1 && !await p.isVisible('#next-gem'));
+    await p.locator('.turn-pad').first().click();
+    await p.waitForSelector('#take:enabled');
+    assert.equal(await visible.count(),1);
+    const name = await p.textContent('#selected');
+    await p.locator('.tools').evaluate(el=>el.scrollTop=el.scrollHeight);
+    const stage = await p.locator('#stage').boundingBox();
+    const slider = await p.locator('#depth').boundingBox();
+    assert(stage.y>=0 && stage.y+stage.height<=slider.y && slider.y+slider.height<=844,
+      '窄屏滚到深浅滑条时应同时看得到预览');
+    await p.locator('#depth').press('End');
+    await p.click('#next-gem');
+    assert.notEqual(await p.textContent('#selected'),name);
+    await p.click('#prev-gem');
+    assert.equal(await p.inputValue('#depth'),'1');
+    await p.click('#release');
+    assert.equal(await visible.count(),total);
+    await go('book.html?p=obsidian&sel=obsidian&aa=1');
+    await p.waitForSelector('#take:enabled');
+    assert(!await p.isVisible('#next-gem'));
+    assert.match(new URL(await p.getAttribute('#makecard','href'),root).searchParams.get('r'),/黑曜石/);
+    console.log('窄屏预览、切换保留深浅、返回色样和黑曜石制卡链接通过');
+
     await go('book.html?p=moonstone&sel=moonstone&aa=1');
     await p.waitForSelector('#take:enabled');
     const edit = async body => p.locator('#body').evaluate((el,v)=>{

@@ -96,7 +96,7 @@ class GemStone extends HTMLElement {
     const pr = coarse.matches ? Math.min(devicePixelRatio, 3) : devicePixelRatio;
     const w = Math.round(this.clientWidth * pr), h = Math.round(this.clientHeight * pr);
     this.diameter = (+this.getAttribute('fill') || 0.64) * Math.min(this.clientWidth, this.clientHeight);
-    this.pad.style.width = this.pad.style.height = Math.ceil(this.diameter * 1.06) + 'px';
+    this.pad.style.width = this.pad.style.height = Math.ceil(this.diameter * (coarse.matches ? 1.22 : 1.06)) + 'px';
     if (w === this.bw && h === this.bh) return;
     Object.assign(this, { bw: w, bh: h, pr, dirty: true });
     wake();

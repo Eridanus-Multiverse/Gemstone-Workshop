@@ -264,6 +264,9 @@
     "oxblood-coral": {"cn": "阿卡牛血红", "from": "日本", "body": "#8C2023", "haze": 40, "opaque": true, "gloss": "subvitreous", "depth": [0.6, 1.8], "uv": ["弱红紫", "弱红紫"]},
     "angel-skin-coral": {"cn": "天使之肤", "from": "日本", "body": "#F0CDBC", "haze": 40, "opaque": true, "depth": [0.4, 2], "uv": ["弱淡紫", "弱淡紫"]}
   }},
+  "obsidian": {"cn": "黑曜石", "en": "Obsidian", "ior": 1.49, "hard": [5, 6], "sg": 2.38, "cut": "cabochon", "colors": {
+    "obsidian": {"cn": "黑曜石", "aka": ["黑耀石"], "note": "天然火山玻璃", "color": "#403837", "depth": [0.65, 3.1], "book": "dark", "uv": ["惰性", "惰性"]}
+  }},
   "amber": {"cn": "琥珀", "en": "Amber", "hard": [2, 2.5], "sg": 1.07, "cut": "cabochon", "colors": {
     "golden-amber": {"cn": "金珀", "todo": "透明的金黄，里面可能有小虫"},
     "blood-amber": {"cn": "血珀", "todo": "深红"},

@@ -59,6 +59,29 @@ async function run() {
     await ready();
     assert.equal(await page.textContent('#subject'),'樱花');
     assert.equal(await page.locator('#save-glb').count(),0);
+    // 量实际卡背的文字边界，防止产地压到复古博物的菱形或两行赠言。
+    await page.addInitScript(()=>{
+      window.lines = {};
+      const fill = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(str,x,y,...args) {
+        if (this.canvas.id==='back') {
+          const m = this.measureText(str);
+          window.lines[str.replace(/\s/g,'')] = [y-m.actualBoundingBoxAscent,y+m.actualBoundingBoxDescent];
+        }
+        return fill.call(this,str,x,y,...args);
+      };
+    });
+    const q = new URLSearchParams({design:'B',side:'back',r:'黑欧泊，蛋面，7毫米',msg:'第一行\n第二行'});
+    await page.goto(new URL('card.html?'+q,root).href);
+    await ready();
+    const lines = await page.evaluate(()=>window.lines);
+    assert(lines.产地闪电岭[0]>399 && lines.产地闪电岭[1]<lines.第一行[0]);
+    assert(lines.第一行[1]<lines.第二行[0] && lines.第二行[1]<500);
+    await page.click('[data-id=A]');
+    await page.waitForFunction(()=>window.lines.闪电岭);
+    const gold = await page.evaluate(()=>window.lines);
+    assert(gold.闪电岭[0]>gold.切磨[1] && gold.闪电岭[1]<gold.第一行[0]);
+    console.log('闪电岭产地与装饰线、切磨栏和双行赠言间距通过');
     assert.deepEqual(errors,[]);
     console.log('五款深浅双面、直角、链接还原、ZIP、PNG 分辨率与花卡检查通过');
   } finally {

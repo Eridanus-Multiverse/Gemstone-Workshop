@@ -116,11 +116,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       text(value,end,start+gap*i,18,end-x-72,'right',ink,1);
     });
   }
-  if (back && data.origin) {
-    const [x,y,align] = { A:[200,346,'center'], B:[200,395,'center'], C:[370,382,'right'],
-      E:[350,125,'right'], F:[350,380,'right'] }[id];
-    text('产地  '+data.origin,x,y,12,id==='E'?100:180,align,sub,.4);
-  }
+  const origin = data.origin && '产地  ' + data.origin;
   const subject = flower ? data.flowerRows[1][1] + '  ·  ' + data.flowerRows[2][1] : null;
   if (!back) {
     const {center, size} = designs[id];
@@ -152,10 +148,15 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       text(flower?'Floral Record':'Gemological Record',200,123,33,300,'center',foil,0,script);
       if (flower) blossoms(177,44);
       else {
-        for (let i=0;i<8;i++) pair(i,i%2?214:43,167+Math.floor(i/2)*31,i%2?357:186,i===3?data.weight:v[i]);
-        text(color[0],43,291,13,64,'left',sub,1.1);
-        text(color[1],357,291,14,236,'right',ink,.6);
-        pair(8,43,322,186); pair(9,214,322,357);
+        const row = i => origin ? 163 + i*28 : 167 + i*31;
+        for (let i=0;i<8;i++) pair(i,i%2?214:43,row(Math.floor(i/2)),i%2?357:186,i===3?data.weight:v[i]);
+        text(color[0],43,row(4),13,64,'left',sub,1.1);
+        text(color[1],357,row(4),14,236,'right',ink,.6);
+        pair(8,43,row(5),186); pair(9,214,row(5),357);
+        if (origin) {
+          text('产地',43,row(6),13,64,'left',sub,1.1);
+          text(data.origin,357,row(6),14,236,'right',ink,.6);
+        }
       }
       quote(200,386,18.5,308,31,3,'center',foil,7);
     }
@@ -180,7 +181,9 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       });
       text(color[0],49,372,15,65,'left',ink,2.4);
       palette(351,372,228,true);
-      quote(200,435,22,313,30,1.1);
+      // 底纸上的菱形分隔线占到 y=399，产地和两行赠言都留在下方。
+      text(origin,200,412,13,302,'center',sub,.5);
+      quote(200,origin?448:435,22,313,30,1.1);
     }
   } else if (id === 'C') {
     if (!back) {
@@ -211,7 +214,8 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
           text(s,x,357,22,80);
         });
       }
-      quote(200,418,22,340,30,2.25);
+      text(origin,370,382,12,300,'right',sub,.4);
+      quote(200,origin?425:418,22,340,30,2.25);
     }
   } else if (id === 'E') {
     if (!back) {
@@ -223,7 +227,8 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       quote(202,410,[...msg].length>17?14:16.5,322,19,1,'center',ink,17);
     } else {
       text('Nº '+no,349,101,14,75,'right',sub,1);
-      text(data.latin,90,125,15,data.origin?151:257,'left',ink,.5,'italic');
+      text(data.latin,90,125,15,origin?130:257,'left',ink,.5,'italic');
+      text(origin,350,125,12,120,'right',sub,.4);
       if (flower) blossoms(171,43);
       else {
         [mineral,cut,data.dims,data.weight,ri+'  /  '+disp,sg+'  /  '+mohs,maker,null].forEach((s,i) => {
@@ -257,6 +262,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       else v.forEach((s,i) => pair(i,i%2?216:47,138+Math.floor(i/2)*39,i%2?353:188,i===0?name:s));
       text(color[0],47,333,13,55,'left',sub,1.2);
       palette(353,333,246);
+      text(origin,350,368,12,300,'right',sub,.4);
       if (msg) {
         ctx.fillStyle = dark?'#f2a6c455':'#e589ae55';
         ctx.fillRect(47,lines.length===1?418:433,Math.min(306,[...lines.at(-1)].length*19+6),8);

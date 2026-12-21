@@ -1,6 +1,6 @@
 # 数据出处清单
 
-本清单记录 `web/gems.json`（50 个种、191 个颜色条目）以及处理、包裹体、镀膜、阶梯切几何与渲染光学模型中可追溯的公开宝石学与计算机图形学参考资料。凡当前尚未逐条核对原始文献的数值，均照实标注为「未逐条溯源」或「未找到可靠的测量值」，不事后补配出处；仅检索到网页摘要或目录、未核对原文的资料不列为数据依据。
+本清单记录 `web/gems.json`（51 个种、195 个颜色条目）以及处理、包裹体、镀膜、阶梯切几何与渲染光学模型中可追溯的公开宝石学与计算机图形学参考资料。凡当前尚未逐条核对原始文献的数值，均照实标注为「未逐条溯源」或「未找到可靠的测量值」，不事后补配出处；仅检索到网页摘要或目录、未核对原文的资料不列为数据依据。
 
 ---
 
@@ -22,6 +22,7 @@
 
 | 代号 | 资料（标题 / 机构 / 网址） | 覆盖的数据类别 |
 |---|---|---|
+| `[IGS-obsidian]` | International Gem Society, [Obsidian Value, Price, and Jewelry Information](https://www.gemsociety.org/article/obsidian-jewelry-and-gemstone-information/) | 黑曜石为天然火山玻璃。折射率取常见值 1.49，硬度 5–6，比重在常见范围 2.33–2.42 内取 2.38。颜色、深浅和紫外反应为渲染设定。 |
 | `[gemdat-morganite]` | Gemdat.org, *Morganite* — https://www.gemdat.org/gem-2783.html | **比重**（摩根石） |
 | `[gemdat-redberyl]` | Gemdat.org, *Red Beryl* — https://www.gemdat.org/gem-690.html | **比重**（红色绿柱石） |
 | `[gemdat-rhodolite]` | Gemdat.org, *Rhodolite* — https://www.gemdat.org/gem-6719.html | **比重**（玫瑰榴石） |
