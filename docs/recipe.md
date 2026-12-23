@@ -14,9 +14,11 @@ const recipe = '紫尖晶，长春花形，7毫米，深浅0.68';
 const stone = new URL('stone.html', root);
 const card = new URL('card.html?design=F&tone=light', root);
 for (const url of [stone, card]) url.searchParams.set('r', recipe);
+card.searchParams.set('by', '署名');   // 卡背的切磨署名，24 个字以内
+card.searchParams.set('msg', '赠言');  // 卡背的赠言，40 个字以内
 ```
 
-用 `stone.href` 和 `card.href` 取得链接。卡片款式用 A、B、C、E、F，配色用 `light` 或 `dark`。链接中的署名和赠言对收到链接的人可见。
+用 `stone.href` 和 `card.href` 取得链接。卡片款式用 A、B、C、E、F，配色用 `light` 或 `dark`。`by` 和 `msg` 印在卡背：聊天助手代写时，署名写它自己的名字，赠言写它那句短笺；不带 `d=2026-12-23` 这样的日期时，卡上用打开那天。链接中的署名和赠言对收到链接的人可见。
 
 ## 基本写法
 

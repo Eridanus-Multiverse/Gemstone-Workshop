@@ -2,6 +2,14 @@
 
 [打开工坊](https://eridanus-multiverse.github.io/Gemstone-Workshop/) · [玩法与配方](README.md) · [全部提交](https://github.com/Eridanus-Multiverse/Gemstone-Workshop/commits/main/)
 
+## 2026-12-23
+
+### 让 AI 在卡背留下名字和赠言
+
+[纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)和[配方示例](docs/recipe.md)现在会提醒 AI 把自己的署名和短笺写进纪念卡链接。改颜色、换切工时，也会提醒它保留这两项。
+
+[翻开这张紫尖晶的卡背](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&side=back&r=紫尖晶，长春花形，7毫米，深浅0.68&by=你的AI&msg=给你留一盏傍晚的灯。)，就能看到示例。你仍可以在卡片页修改署名和赠言。收到链接的人都能看到这些字，别把隐私写进去。
+
 ## 2026-12-21
 
 ### 黑曜石上架，手机调色时也能看清宝石

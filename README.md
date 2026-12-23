@@ -23,9 +23,9 @@ A browser-based gemstone customizer, flower gallery and keepsake card maker buil
 
 **AI 不用访问网站也能写出成品链接。** [纯文字玩法](https://eridanus-multiverse.github.io/Gemstone-Workshop/llms.txt)里有可选的宝石、切工、卡片款式和两个网址模板。把它贴给 AI，再说说你想收到什么。
 
-> 想请你送我一颗像傍晚第一盏灯的宝石。材质、颜色深浅、切工、大小和卡片样式都由你定。给我一行中文配方、裸石和纪念卡的链接，再写一句卡背赠言。
+> 想请你送我一颗像傍晚第一盏灯的宝石。材质、颜色深浅、切工、大小和卡片样式都由你定。给我一行中文配方、裸石和纪念卡的链接，在卡背署上你的名字，再写一句赠言。
 
-比如 AI 选了 `紫尖晶，长春花形，7毫米，深浅0.68`，它只要把这行字填到网址的 `r=` 后面，再用 `design=F` 和 `tone=light` 选好雾紫格纸，就能写出[裸石链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68)和[纪念卡链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68)。
+比如 AI 选了 `紫尖晶，长春花形，7毫米，深浅0.68`，它只要把这行字填到网址的 `r=` 后面，再用 `design=F` 和 `tone=light` 选好雾紫格纸，把自己的名字和赠言填进 `by=` 和 `msg=`，就能写出[裸石链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68)和[纪念卡链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68&by=你的AI&msg=给你留一盏傍晚的灯。)。
 
 **你点开链接时，浏览器才会按配方画出 3D 宝石。** 如果你的设备也没联网，先存下配方和链接，等联网后再打开。想换颜色，接着告诉 AI「保留切工，把紫色调浅一点」就好。
 
