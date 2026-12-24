@@ -79,6 +79,8 @@ export function bookView() {
       if (g.phen === 'opal') env = opal(env);
       if (cut === 'sugarloaf') env = sugarOf(env, await get('sugar'), ELEV, !!g.body);
     }
+    // 无号的黑欧泊色样固定用「黑欧泊」这三个字对应的 386 号。玩家选中后沿用自己的号。
+    if (g.opalBlack && edits?.seed == null) edits = { ...edits, seed: g.seed ?? 386 };
     const m = gemMesh(key, sizeOf(cut), env, cut, edits);
     // 与裸石和制卡共用刻面高光处理；荧光、黑色镜面和蛋面用各自的材质。
     if (!uv && ['book', 'diamond', 'step', 'gray'].includes(name)) m.material.defines.PHOTO_GLARE = 1;

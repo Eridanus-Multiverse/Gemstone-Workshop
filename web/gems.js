@@ -4,24 +4,25 @@ import { tuneOpal } from './opal.js';
 import * as THREE from 'three';
 import { ConvexHull } from 'three/addons/math/ConvexHull.js';
 import SPECIES from './gems.json' with { type: 'json' };
-import { cabochonMesh } from './cabochon.js';   // 月光石、拉长石这类蛋面（它也从这里拿 absorb，循环引用只在函数里用，不碍事）
+import { cabochonMesh, tintPlume } from './cabochon.js';   // 月光石、拉长石这类蛋面（它也从这里拿 absorb，循环引用只在函数里用，不碍事）
 import { PHANTOM_GLSL, phantoms, phantomOn } from './phantom.js';
-import { NEEDLE_GLSL, NEEDLES, needles } from './rutile.js';   // 发晶的针（蛋面也用这一份）
+import { NEEDLE_GLSL, NEEDLES, needles, HAIR_GLSL, HAIRS, hairs, hairOf } from './rutile.js';   // 发晶的针（蛋面也用这一份）
 import { GLITTER_GLSL } from './glitter.js';
 import { TUBE_GLSL, tubeMix } from './fluid.js';  // 透明的生长管：锂辉石、海蓝宝的雨（蛋面也用这一段）
 import { FISS_GLSL, fissures, fissOn, fissOf, withOil } from './fissure.js';
 import { SYNTH_GLSL, synthOf } from './synth.js';   // 焰熔法合成：弯曲生长纹、气泡
 import { COAT_GLSL, COATN, coats } from './coat.js';
 import { WHITE } from './studio.js';
-import { pearlGeo } from './pearl.js';   // 珍珠的形状：正圆以外的照真长出来
+import { pearlGeo, FLAME_GLSL } from './pearl.js'; import { metalFaces } from './metal.js';   // 珍珠的形状：正圆以外的照真长出来；金属切刻面
 import { WEIGH } from './msaa.js';   // 画进合成器的靶时按亮度加权，解析多重采样时轮廓不成台阶
+import lapidary from './cuts/lapidary.js';
 import VINCA from './cuts/vinca.js';   // 照模型建的长春花形，凹的（见 meshFacets）
 import snowflake from './cuts/snowflake.js'; import frosted_cherry from './cuts/frosted_cherry.js'; import portuguese from './cuts/portuguese.js'; import checkerboard from './cuts/checkerboard.js';
 import opposed_bars from './cuts/opposed_bars.js'; import highpoint from './cuts/highpoint.js'; import briolette from './cuts/briolette.js'; import double_rose from './cuts/double_rose.js';
 import crescent from './cuts/crescent.js'; import radiant from './cuts/radiant.js'; import mazarin from './cuts/mazarin.js'; import peruzzi from './cuts/peruzzi.js';
 import old_european from './cuts/old_european.js'; import hex_blossom from './cuts/hex_blossom.js'; import point_rays from './cuts/point_rays.js'; import fan from './cuts/fan.js';
 // 照模型建的特殊切工：凸的（convex）给一把点走凸包，凹的跟长春花形一样一面一面认（MESH）。不带亭部图案、不画棱；宝石册底下那排、配方能挑哪几颗看 stone.js 的 FACETED、cutsFor
-export const MODELED = { snowflake, frosted_cherry, portuguese, checkerboard, opposed_bars, highpoint, briolette, double_rose, crescent, radiant, mazarin, peruzzi, old_european, hex_blossom, point_rays, fan };
+export const MODELED = { snowflake, frosted_cherry, portuguese, checkerboard, opposed_bars, highpoint, briolette, double_rose, crescent, radiant, mazarin, peruzzi, old_european, hex_blossom, point_rays, fan, ...lapidary };
 export { SPECIES };
 
 // 颜色在库里写成一颗 6 毫米上下的石头正面看过去的颜色（sRGB）：光在里面大约走 0.6 厘米，
@@ -84,6 +85,7 @@ export const GEMS = Object.fromEntries(Object.entries(SPECIES).flatMap(([sk, { c
     const g = withOil({ ...s, ...v, species: sk });   // 注油的：处理那行按裂隙量写轻、中、重
     if (g.body && g.kind !== 'pearl') g.sig = bodySig(g.body, g.bodyHaze ?? g.haze, g.opaque ? 0 : THICK);
     if (g.vein) g.vein = { ...g.vein, sig: g.vein.colors.map(c => c.color ? absorb(c.color) : bodySig(c.body, c.haze ?? g.haze, g.opaque ? 0 : THICK)) };   // 纹里另外几种身子：一样倒推；写 color 的（透光那间的蓝约翰）按刻面那套换吸收
+    if (g.seed != null) { g.seed0 = g.seed; delete g.seed; }   // 库里写的是标准样挑的那个数；g.seed 只留给这颗自己的号（own）
     return [vk, g];
   })));
 
@@ -385,7 +387,11 @@ export const CUTN = { brilliant: '圆形', oval: '椭圆', cushion: '垫形', pe
   asscher: '阿斯切', baguette: '长阶梯', rose: '玫瑰切', sakura: '樱花切',
   'sakura-shape': '樱花形', plum: '梅花形', vinca: '长春花形', clover: '四叶草', star: '星形', heart: '心形', 'heart-step': '阶梯心形', oldmine: '老矿工', cabochon: '蛋面', 'round-cabochon': '圆蛋面', 'botryoidal-cabochon': '葡萄状', sugarloaf: '糖塔',
   snowflake: '亭部雪花', frosted_cherry: '磨砂图案', portuguese: '葡萄牙切', checkerboard: '棋盘格', opposed_bars: '对向条', highpoint: '尖顶无台面', briolette: '水滴珠', double_rose: '双面玫瑰',
-  crescent: '半月切', radiant: '雷地恩', mazarin: '马萨林', peruzzi: '佩鲁齐', old_european: '老欧式', hex_blossom: '六角花', point_rays: '无台面放射', fan: '扇形' };
+  crescent: '半月切', radiant: '雷地恩', mazarin: '马萨林', peruzzi: '佩鲁齐', old_european: '老欧式', hex_blossom: '六角花', point_rays: '无台面放射', fan: '扇形',
+  shield: '盾形', kite: '风筝形', hexagon: '六边形', octagon: '八边形', lozenge: '菱形', trapezoid: '梯方', bullet: '子弹形',
+  table_cut: '桌形切', french: '法式切', single: '单翻', swiss: '瑞士切', zircon_cut: '锆石切', ceylon: '锡兰切', barion: '巴里恩', scissors: '剪刀切',
+  faceted_bead: '刻面圆珠', rondelle: '算盘珠',
+  'pear-cabochon': '水滴蛋面', 'marquise-cabochon': '马眼蛋面', 'cushion-cabochon': '垫形蛋面', 'double-cabochon': '双凸蛋面', 'buff-cabochon': '磨顶' };
 
 // 照轮廓切的瓣石（樱花瓣、紫罗兰下瓣这些瓣尖带口子的）：跟勿忘我瓣石一样一圈圈刻面——上面三圈、下面两圈，
 // 同一张轮廓往原点缩，圈与圈错半格；口子凹进去，就切成左右两半镜面拼起来（flowerCut 那套）。
@@ -422,7 +428,7 @@ const TAN = { crescent: 0.85, hex_blossom: 0.8, snowflake: 0.84 };
 // 静止姿势（度，绕 x、绕 y，从台面朝人算起），裸石页和宝石册小图都从这拿：刻面石朝主灯歪约 7°（LEAN，台面正对着时一圈低处的暗映成整圈暗环），
 //   无台面放射斜 32°（正着看是轮子），水滴珠尖朝上挂着（台面朝人只看见一个圆点）；
 //   不带星光猫眼的光滑圆顶（DOME，只裸石页用）跟刻面石同一个方向歪 15°：正上方看，弧面映的棚和腰那圈同心，一圈套一圈；歪开腰那圈偏到一边、露出一弯侧面，看得出鼓起来，也不左右成镜像
-export const POSE = { point_rays: [-21.6, -23.6], briolette: [-90, 0] }, LEAN = [-4.72, -5.17], DOME = LEAN.map(a => a * 15 / Math.hypot(...LEAN));
+export const POSE = { point_rays: [-21.6, -23.6], briolette: [-90, 0], rondelle: [-54, -12], faceted_bead: [-24, -17], 'buff-cabochon': [-18, -13], 'double-cabochon': [-27, -14] }, LEAN = [-4.72, -5.17], DOME = LEAN.map(a => a * 15 / Math.hypot(...LEAN));
 function flatten(m, k) {   // 凹的：点压完，亭部那几面（点全在腰下）的平面跟着换：n·x = w 压成 (nx, ny, nz/k)·x' = w 再归一
   const V = m.vertices.map(([x, y, z]) => [x, y, z < 0 ? z * k : z]);
   return { ...m, vertices: V, facets: m.facets.map(f => { if (f.v.some(i => m.vertices[i][2] > 0)) return f; const n = [f.n[0], f.n[1], f.n[2] / k], l = Math.hypot(...n); return { ...f, n: n.map(x => x / l), w: f.w / l }; }) };
@@ -825,6 +831,10 @@ uniform float ior;
 ${PHANTOM_GLSL}
 #endif
 
+#ifdef HAIR
+uniform float hG;   // 毛照着石头里四面来的光，多亮
+${HAIR_GLSL}
+#endif
 #ifdef GLITTER
 #if !defined(RUTILE) && !defined(PHANTOM)
 uniform float ior;
@@ -1060,6 +1070,9 @@ vec3 trace(vec3 I, vec3 N, vec3 n, float px, out vec3 Fin) {
         acc += thr * w * exp(-s0 * tn * unit) * rCol * needleLight(d[1], A, h);
         thr *= 1.0 - w;   // 针不透光
       } }
+#endif
+#ifdef HAIR
+    if (b < 2) hairs(o[1] * unit, d[1], tmin[1] * unit, px * unit, (sigX + sigY + sigZ) / 3.0, hG * hazeL, acc, thr);   // 极细的毛：直接看见的和亭部映一回的
 #endif
 #ifdef PHANTOM
     phantom(o[1], d[1], tmin[1], px, (sigX + sigY + sigZ) / 3.0 * unit, hazeL, acc, thr);
@@ -1336,7 +1349,8 @@ function facetedMat(g, f, env, r, seed) {
       sO: { value: new THREE.Vector4(...(q.n ? [...silkOptics(n, q.n), 0.15] : [1, 0, 0.6, 1])) } });
     if (q.tube) { defines.TUBE = 1; uniforms.sAx = { value: new THREE.Vector3().setComponent(axisOf(g), 1) }; uniforms.tSd = { value: new THREE.Vector4(...tubeMix(g.seed, q.fluid ? 'beryl' : 'tube')) }; }   // 透明的生长管（锂辉石、海蓝宝）：顺着 c 轴，跟多色性、双影同一根；蛋面锂辉石照旧走猫眼那套，海蓝宝一根根画（cabochon.js）
   }
-  if (g.rutile) {
+  if (hairOf(g)) { defines.HAIR = HAIRS; Object.assign(uniforms, hairs(hairOf(g), seed)); }
+  else if (g.rutile) {
     const q = g.rutile;
     f.geo.computeBoundingBox();
     defines.RUTILE = NEEDLES;
@@ -1399,11 +1413,89 @@ export function zoneLayout(z) {
   return { keys, at };
 }
 
+// ---- 每颗自己的号 ----
+// 哪些石头认「种子N」：带光学效应、花纹或包裹体的。纯净的透明刻面石不认（loose.js 把它列进 skipped）。
+export const numbered = g => !!(g.phen || g.vein || g.plume || g.pearly || g.veil || g.flame || g.glitter || g.grain || g.zones || g.rutile || g.hair || g.flora || g.phantom || g.metal?.etch || g.garden || g.coat || g.silk?.tube || g.silk?.fill > 0);
+// 照号换数：没有号的原样还回去（标准样）；有号的，下面每一类效应各挑几样在自己的范围里挪，只换传进着色器的数。
+// 号和颜色的键一起算，同一个号在不同的石头上各是各的样子。黑欧泊照 tuneOpal，带管的（海蓝宝、锂辉石）照 fluid.js，珍珠的外形照 pearl.js，都直接吃 g.seed。
+export function own(g) {
+  if (g.seed == null || g.opalBlack || g.silk?.tube || !numbered(g)) return g;
+  // 每一类效应用自己的一条随机数（品种、颜色、号、效应名一起算），不跟别的效应排队；一段里的数先抽好再用。
+  // 这样以后加新效应、调某一类的范围、石头上别的字段被人拖动，别的效应画出来还是原来那颗。
+  const draw = tag => { const next = rand(hashOf(`${g.species}|${g.cn}|${g.seed}|${tag}`)); return { next, U: (a, b) => a + (b - a) * next(), X: (a, b) => a * (b / a) ** next(), int: n => 1 + Math.floor(n * next()) }; };
+  const o = { ...g, inside: hashOf(`${g.cn}|${g.seed}`) }, R3 = x => +x.toFixed(4), lean = (m, az) => [m * Math.cos(az * DEG), m * Math.sin(az * DEG)];
+  // 片厚、球径在 [a, b] 里截一段：截到哪头，哪几种颜色就占上风
+  const window = (U, [a, b], min, max = 1, from = 1) => { const w = U(min, max) * (b - a), s = a + U(0, Math.min(b - a - w, from * (b - a))); return [R3(s), R3(s + w)]; };   // from：这一段最晚从哪儿起（占全段几成）
+  if (g.cut !== 'pearl') o.seed = g.picks ? g.picks[draw('seed').int(g.picks.length) - 1] : draw('seed').int(g.vein || g.mottle || g.grain ? 997 : 97);   // picks：纹路只从挑过的那几个图案号里出（蓝约翰的层起伏大，随手一个号会整颗发黑、或者绕出一圈圈）
+  if (g.phen === 'adularescence') {
+    // 猫眼、星光（quiet）：亮线是主角，片只轻轻换一处，用小的那一组
+    const { U, X } = draw('adularescence'), quiet = +(g.silk?.fill > 0), s = U(0.95, 1.25), w = X(0.85, 1.25), az = U(0, 360), m = [U(1, 7), U(0, 1.5)], sc = [X(0.75, 1.7), U(0.85, 1.2)];
+    const lobe = X(0.75, 1.15), wave = X(0.7, 1.6), grow = [U(0, 180), U(1, 2.4)], d = U(-4, 6), plate = X(0.5, 1.6);
+    o.sheen = g.sheen * s; o.lean = lean(m[quiet], az); o.scale = g.scale * sc[quiet];
+    if (!quiet) { o.lobe = g.lobe * lobe; o.wave = g.wave * wave; o.grow = grow; }
+    if (g.stack) { o.lam = g.lam.map(x => x + d); o.width = g.width * w; o.sheen *= w ** -0.55; }   // 峰宽一点就淡一点，窄就是一道艳蓝；不许宽到发白（蓝光月光石、蓝珀要的就是蓝）
+    else if (!quiet) o.plate = g.plate * plate;   // 片小的散得偏蓝，片大的偏白
+  } else if (g.phen === 'labradorescence') {
+    const { U, X, next } = draw('labradorescence'), [a, b] = g.lam;
+    o.lam = window(U, [a - 0.03 * (b - a), b + 0.12 * (b - a)], 0.4, 0.95); o.bias = (g.bias ?? 1) * X(0.6, 1.6);
+    o.lean = lean(U(0, 1.5), U(0, 360)); o.jitter = (g.jitter ?? 5) * X(0.65, 1); o.scale = g.scale * X(0.7, g.species === 'ammolite' ? 1.2 : 1.35); o.streak = g.streak * X(0.75, 1.35); o.grow = [U(-90, 90), 1];   // 朝向只挪一点：挪多了光转到看不见的角度，整颗发暗。斑彩石是碎格拼的，块不放大
+    o.cover = Math.min(1, Math.max(g.cover, 0.85) * U(1, 1.18)); o.sheen = g.sheen * U(0.95, 1.2);
+    const plain = next() < 0.35, tw = X(0.7, 1.9);
+    if (g.kind === 'labradorite') o.twin = plain ? 0 : g.twin * tw;
+  } else if (g.phen === 'opal') {
+    const { U, X } = draw('opal'), [a, b] = g.lam;
+    o.lam = window(U, [a + 0.06 * (b - a), b], 0.4, 1, 0.4); o.bias = X(0.6, 1.7);   // 这一段不许整个落在最红那头：只剩深红的彩斑在透明的身子上是暗的
+    o.cover = Math.min(1, Math.max(g.cover, 0.9) * U(1, 1.1)); o.width = g.width * X(0.85, 1.4); o.sheen = g.sheen * U(0.9, 1.2);
+    const bar = U(0.6, 1.5);
+    if (g.bar) o.bar = g.bar * bar;
+    // 彩斑多大、顺着拉长几倍、朝哪。排在这一段最后抽：前面几样的数不跟着变。彩斑只许比库里的大一点：一块占到石头三成宽，
+    // 块里的颜色顺着弧面一圈圈变过去，成了一只同心的彩圈，像眼睛
+    o.scale = g.scale * X(0.6, 1.1); o.streak = X(1, 2); o.grow = [U(0, 180), 1];
+  }
+  if (g.pearly) { const { U, X } = draw('pearly'), q = g.pearly, d = U(-0.03, 0.03); o.pearly = { ...q, lam: window(U, q.lam, 0.6).map(x => x + d), scale: q.scale * X(0.75, 1.4), streak: q.streak * X(0.8, 1.3), turn: (q.turn ?? 0) + U(-55, 55), orient: q.orient * U(0.9, 1.1) }; }
+  if (g.veil) {
+    const { U, X } = draw('veil'), q = g.veil, [t, z] = q.tilt;
+    o.veil = { ...q, tilt: [t * U(0.9, 1.1), z + U(-12, 12)], wave: q.wave * X(0.8, 1.6), scale: q.scale * X(0.75, 1.5), lobe: q.lobe * X(0.8, 1.3), gain: q.gain * U(0.9, 1.15) };
+    if (q.bands) o.veil.bands = { ...q.bands, w: q.bands.w * X(0.7, 1.6), lam: window(U, q.bands.lam, 0.5), turn: U(0, 180) };
+  }
+  if (g.plume) { const { U, X } = draw('plume'), q = g.plume; o.plume = { ...q, size: q.size * X(0.75, 1.45), curl: q.curl * U(0.75, 1.07), turn: (q.turn ?? 0) + U(-70, 70), tilt: q.tilt * U(0.85, 1.15), gain: q.gain * U(0.9, 1.2) }; }
+  if (g.flame) { const { U, X } = draw('flame'); o.flame = { ...g.flame, gain: g.flame.gain * U(0.8, 1.15), freq: g.flame.freq * X(0.75, 1.3), turn: U(0, 180) }; }
+  if (g.glitter) {
+    const { U, X } = draw('glitter'), k = X(0.55, 1.6), c = X(0.88, 1.15), d = U(2, 14), az = U(0, 360), tm = U(0.7, 1.3), ta = U(-50, 50);
+    const f = q => q && ({ ...q, ...(q.fill && { fill: Math.min(0.85, q.fill * k) }), ...(q.cell && { cell: q.cell * c }), ...(q.tilt && { tilt: q.tilt[0] ? [q.tilt[0] * tm, q.tilt[1] + ta] : [d, az] }) });
+    o.glitter = f(g.glitter);
+    if (g.cab?.glitter) o.cab = { ...g.cab, glitter: f(g.cab.glitter) };   // 蛋面那套亮片跟刻面的换同样的几样
+  }
+  if (g.zones) {
+    const { U, X, int } = draw('zones'), z = g.zones, soft = z.soft * X(0.7, 1.7), s = U(0.8, 1.08);   // 芯只许大一点：再大绿边就出了石头
+    o.zones = z.type === 'stripes' ? { ...z, soft, width: z.width * X(0.75, 1.3), seed: int(9973) } : { ...z, soft, at: z.at.map(x => z.type === 'core' ? x * s : x + (z.type === 'three' ? U(-0.12, 0.12) : U(-0.16, 0.16))) };
+  }
+  if (g.grain) { const { X } = draw('grain'); o.grain = { ...g.grain, cell: g.grain.cell * X(0.9, 1.12), fill: g.grain.fill * X(0.6, 1.5), clump: g.grain.clump * X(0.8, 1.4) }; }
+  if (g.vein && !g.picks) {   // 挑过图案号的不再动带宽：挑的时候看的就是库里这组数
+    const { U, X } = draw('vein'), v = g.vein, k = X(0.8, 1.2);
+    o.vein = { ...v, ...(v.dir != null && { dir: v.dir + U(-9, 9) }), ...(v.band && { band: [v.band[0] * k, v.band[1] * U(0.75, 1.25), v.band[2] * U(0.75, 1.25), v.band[3]] }),
+      ...(v.type !== 'layer' && v.type !== 'botryoid' && { x: [v.x[0] * k, ...v.x.slice(1)] }) };
+  }
+  if (g.metal?.etch) { const { U, X } = draw('etch'), e = g.metal.etch; o.metal = { ...g.metal, etch: { ...e, w: e.w * X(0.75, 1.4), len: (e.len ?? e.w) * U(0.8, 1.2), tilt: U(6, 14), turn: U(0, 180) } }; }
+  if (g.coat) { const { U } = draw('coat'), [a, b] = g.coat.nm; o.coat = { ...g.coat, nm: window(U, g.coat.span ?? [a - 40, b + 30], 0.3, 0.6) }; }   // span：有号的膜厚只在这一段里取（镀金的再厚发黄绿，镀金铂的再薄成金褐，就不是它了）；不写是往薄 40、往厚 30 纳米
+  if (g.rutile) o.rutile = { ...g.rutile, seed: o.inside, n: Math.max(4, g.rutile.n * draw('rutile').U(0.65, 1.3)) };
+  if (g.phantom) o.phantom = { ...g.phantom, seed: o.inside };
+  if (g.hair) { const { U, X } = draw('hair'), q = g.hair; o.hair = { ...q, seed: o.inside, fill: q.fill * U(0.75, 1.25), clump: [q.clump[0] * X(0.8, 1.4), q.clump[1]] }; }
+  if (g.flora) { const { U, X } = draw('flora'), q = g.flora; o.flora = { ...q, n: q.n * U(0.9, 1.25), size: q.size * X(0.9, 1.2) }; }   // 长成什么样跟着图案号（o.seed）走
+  if (g.silk?.fill > 0) {   // 星光、猫眼、虎眼的光带：粗细、长短、几道臂的强弱各不相同；星光的星线整个转一个角度（晶轴朝哪本来就随料）
+    const { U, X } = draw('silk'), q = g.silk;
+    o.silk = { ...q, gain: q.gain * U(0.85, 1.2), ...(q.cell && { cell: q.cell * X(0.92, 1.1) }), ...(q.len && { len: q.len * X(0.75, 1.3) }), ...(q.dirs > 1 && { w: Array.from({ length: Math.min(3, q.dirs) }, (_, i) => (q.w?.[i] ?? 1) * U(0.6, 1.12)), turn: U(-0.5, 0.5) * (q.ang ?? 180 / q.dirs) }), ...(!(q.dirs > 1) && !g.vein && !g.phen && { turn: U(-10, 10) }),
+      ...(q.spread && { spread: q.spread * X(0.8, 1.3) }), ...(q.bend && { bend: q.bend * X(0.8, 1.35), bendLen: q.bendLen * X(0.8, 1.3) }) };
+  }
+  return o;
+}
+
 // 按深浅 k 上色；light 是从日光（0）到烛光（1）：变石这类按它挪颜色（眼睛会适应暖光，所以棚还是白的，只换石头的吸收）。
 // uv 是紫外灯：null 关、'lw' 长波、'sw' 短波。
 export function tint(mesh, g, k = g.k ?? 1, light = 0, uv = null) {
   const u = mesh.material.uniforms;
   if (!u) return;
+  if (mesh.userData.seed != null) g = own({ ...g, seed: mesh.userData.seed });   // 有号的：照号换过的数上色
   u.fl?.value.set(...glow(reading(g, uv)));
   const h = g.haze ?? 0;   // 体：每厘米散开几成（一个数是白的，三个数是红绿蓝各一份）
   if (u.haze?.value.isVector3) u.haze.value.set(...(Array.isArray(h) ? h : [h, h, h]));
@@ -1414,8 +1506,11 @@ export function tint(mesh, g, k = g.k ?? 1, light = 0, uv = null) {
   if (u.sO && g.silk) u.sP.value.w = silkLen(g.silk);   // 刻面石的针多长（蛋面那套不动）
   if (u.sDot) u.sDot.value = g.heated ? 1 : 0;   // 烧过的刚玉：断丝
   if (u.nR) u.nR.value = Math.min(NEEDLES, Math.round(g.rutile?.n ?? 0));   // 发晶：用前几根针
+  if (u.hP) u.hP.value.w = hairOf(g).fill;   // 细毛：多密
   if (u.phP) phantomOn(u, g.phantom);
   if (u.fP) fissOn(u, g);   // 裂隙：开几片、多大、层里是什么
+  if (u.mF) { u.mF.value.set(...g.metal.f0.map(c => c ** k)); return; }   // 金属：深浅就是反射率
+  if (u.plC) tintPlume(u, g.plume, k);   // 成片的丝光：底色和几种丝一起深浅
   if (g.kind === 'pearl') { u.body.value.set(...lin(g.body).map(c => c ** k)); return; }
   const at = h => (g.sig ?? absorb(h, g.path)).map(s => s * k), day = g.pleo ?? [g.color ?? '#FFFFFF'];
   let axes = [0, 1, 2].map(i => {   // pleo 第一个（沿 c 的）落在光轴那根上，后两个顺着轮
@@ -1485,6 +1580,10 @@ varying vec3 vL;
 attribute float bend;
 varying float vB;
 #endif
+#ifdef FLAME
+varying vec3 vX;   // 珠子自己的两根轴在世界里朝哪：火焰纹顺着珠子走
+varying vec3 vY;
+#endif
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
   vW = w.xyz;
@@ -1492,6 +1591,10 @@ void main() {
   vL = position;
 #ifdef BAROQUE
   vB = bend;
+#endif
+#ifdef FLAME
+  vX = normalize(modelMatrix[0].xyz);
+  vY = normalize(modelMatrix[1].xyz);
 #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -1513,6 +1616,10 @@ varying vec3 vL;
 #ifdef BAROQUE
 varying float vB;
 #endif
+#ifdef FLAME
+varying vec3 vX;
+varying vec3 vY;
+#endif
 
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x) {
@@ -1521,6 +1628,9 @@ float noise(vec3 x) {
              mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 // 一个波长（微米）在光程 L 的珍珠层里反回来的强弱：来回一趟 2·L·cosθ 凑满整数个波长就最强
+#ifdef FLAME
+${FLAME_GLSL}
+#endif
 float bragg(float lambda, float L, float cosIn) { return 0.5 + 0.5 * cos(12.566371 * L * cosIn / lambda); }
 vec3 irradiance(vec3 n) {   // 四周照到这一点的光（辐照度），由环境图收成的九个球谐系数还原，平滑不起斑
   vec3 r = sh[0] * 0.886227;
@@ -1548,7 +1658,16 @@ void main() {
   vec3 Rn = 0.45 * mix(vec3(1.0), 2.0 * overtone(L, cosIn), orient);  // 珍珠层：四成多的光一层层反回来，染上伴色
 #endif
   vec3 layered = textureLod(env, R, luster).rgb;
+#ifdef FLAME
+  // 火焰纹：每束霰石柱朝一边歪，漫的光、糊的反光都按歪过去的法线取
+  float fs = flame(vL / radius);
+  vec3 fT = normalize(cross(N, normalize(mat3(vX, vY, cross(vX, vY)) * vec3(flm.z, flm.w, 0.0)))), fN = normalize(N + 0.16 * flm.x * fs * fT);
+  layered = mix(layered, textureLod(env, reflect(-V, fN), luster).rgb, 0.35);
+  float fk = fs * (0.4 + 0.6 * smoothstep(-0.5, 0.7, dot(fT, normalize(V + vec3(0.0, 0.0, 0.6)))));   // 从这一侧看进去亮多少，转过去就淡
+  vec3 diffuse = mix(body, vec3(1.0), 0.2 * flm.x * max(fk, 0.0)) * irradiance(fN) / 3.1415927 * (1.0 + 0.2 * flm.x * fk);
+#else
   vec3 diffuse = body * irradiance(N) / 3.1415927;
+#endif
   vec3 col = F * textureLod(env, R, 0.0).rgb + (1.0 - F) * (Rn * layered + 0.55 * diffuse);   // 深处散出来的光相位早乱了，不带伴色
 #ifdef FLUOR
   col += fl * (0.4 + 0.6 * max(N.z, 0.0));   // 珍珠层表面那一薄层发光，灯在上面，顶上亮些
@@ -1562,9 +1681,10 @@ ${WEIGH}
 function pearlMat(g, env, r, shaped) {
   const glows = canGlow(g);
   return new THREE.ShaderMaterial({
-    vertexShader: PEARL_VERT, fragmentShader: PEARL_FRAG, defines: { ...(glows ? { FLUOR: 1 } : {}), ...(shaped ? { BAROQUE: 1 } : {}) },
+    vertexShader: PEARL_VERT, fragmentShader: PEARL_FRAG, defines: { ...(glows ? { FLUOR: 1 } : {}), ...(shaped ? { BAROQUE: 1 } : {}), ...(g.flame ? { FLAME: 1 } : {}) },
     uniforms: { env: { value: env.sharp }, sh: { value: env.sh }, body: { value: new THREE.Vector3() }, nacre: { value: new THREE.Vector2(...g.nacre) },
-      orient: { value: g.orient }, luster: { value: g.luster }, radius: { value: r }, ...(glows ? { fl: { value: new THREE.Vector3() } } : {}) },
+      orient: { value: g.orient }, luster: { value: g.luster }, radius: { value: r }, ...(glows ? { fl: { value: new THREE.Vector3() } } : {}),
+      ...(g.flame ? { flm: { value: new THREE.Vector4(g.flame.gain, g.flame.freq, Math.cos((g.flame.turn ?? 0) * DEG), Math.sin((g.flame.turn ?? 0) * DEG)) } } : {}) },
   });
 }
 
@@ -1579,14 +1699,16 @@ function cabNeedles(key, g, size) {
 // 一颗石头：size 是腰的直径（厘米）；env 是摄影棚拍出来的那几样（studio() 给的）；over 盖在这颗的数据上（调色台改分色用）；
 // pts 给了就用这把点切（花上一片片手磨的瓣石）。
 export function gemMesh(key, size, env, cut = GEMS[key].cut, over, pts) {
-  const g = over ? withOil({ ...GEMS[key], ...GEMS[key].treats?.[over.treatment], ...over }) : GEMS[key], r = size / 2;   // 跟宝石册的 data() 一样先换上处理那几样：铅玻璃充填的裂隙下限要在编着色器之前知道
+  const raw = over ? withOil({ ...GEMS[key], ...GEMS[key].treats?.[over.treatment], ...over }) : GEMS[key], r = size / 2;   // 跟宝石册的 data() 一样先换上处理那几样：铅玻璃充填的裂隙下限要在编着色器之前知道
+  const g = own(raw);
   let m;
   if (cut === 'pearl') { const geo = pearlGeo(r, g); m = new THREE.Mesh(geo ?? new THREE.SphereGeometry(r, 96, 64), pearlMat(g, env, r, !!geo)); }
-  else if (/cabochon|sugarloaf/.test(cut)) m = cabochonMesh(cut === 'round-cabochon' ? { ...g, ratio: 1 } : cut === 'sugarloaf' ? { ...g, sugar: true } : cut === 'botryoidal-cabochon' ? { ...g, grape: true } : g, size, env, g.rutile || g.piece != null ? cabNeedles(key, g, size) : { seed: hashOf(key) });   // 种子跟刻面那颗一样（裂隙也照它摆）
+  else if (/cabochon|sugarloaf/.test(cut)) m = cabochonMesh(cut === 'round-cabochon' ? { ...g, ratio: 1 } : cut === 'sugarloaf' ? { ...g, sugar: true } : cut === 'botryoidal-cabochon' ? { ...g, grape: true } : { ...g, cut }, size, env, g.rutile || g.piece != null ? cabNeedles(key, g, size) : { seed: hashOf(key) });   // 种子跟刻面那颗一样（裂隙也照它摆）
   else {
     const c = pts ?? cutPts(key, size, cut, g.pattern), f = Array.isArray(c) ? facets(c) : c.cut ? meshFacets(c) : foldedFacets(c);
-    m = new THREE.Mesh(f.geo, facetedMat(g, f, env, r, hashOf(pts ? `${key}|${(Array.isArray(c) ? c : c.pts)[0]}` : key)));
+    m = new THREE.Mesh(f.geo, g.metal ? metalFaces(g, env, WEIGH) : facetedMat(g, f, env, r, g.inside ?? hashOf(pts ? `${key}|${(Array.isArray(c) ? c : c.pts)[0]}` : key)));
   }
-  tint(m, g);
+  if (g !== raw) m.userData.seed = raw.seed;
+  tint(m, raw);
   return m;
 }

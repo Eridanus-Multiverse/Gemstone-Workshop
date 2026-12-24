@@ -152,3 +152,123 @@ export function phantomOn(u, q) {
   u.phP.value.x = q.dust * (0.5 + 0.5 * q.n / q.max);
   u.phP.value.y = Math.min(PHANTOMS, q.n);
 }
+
+// 石头里长的苔和枝晶（gems.json 里写 flora）：苔纹玛瑙的绿丝团、树枝玛瑙的黑褐枝晶。形状在这儿按种子长出来，画进一叠图：
+// moss 是一团团缠着的细丝，三维里长，按深浅切成 8 片；tree 是一丛丛分叉的枝晶，贴在两层顺着弧面的壳上。着色器沿视线一片片查过去，
+// 片在石头里有自己的深浅，所以转着看前后错开，深处的隔着半透的身子淡下去。只给写 body、半透明（没写 opaque）的蛋面。
+// 着色器里要先 #define FLORA（几片）；枝晶再 #define FSHELL，要有弧面的半轴 R。
+export const FLORA_GLSL = /* glsl */`
+uniform highp sampler2DArray fT;   // 每片一张：这一点盖住几成
+uniform vec4 fN[FLORA];   // 各片的平面：法线、离原点多远（厘米），高的在前。FSHELL 只看 w：这层壳是弧面缩到几成，外头的在前
+uniform vec4 fM;          // 厘米换成图上的位置（xy）、图上一格多大（厘米）、多浓
+uniform vec3 fC0, fC1;    // 稀处、浓处的颜色
+// 视线 o → o + d·T 依次穿过的各片：离多远（ts）、挡住几成（as）
+void flora(vec3 o, vec3 d, float T, float px, out float ts[FLORA], out float as[FLORA]) {
+  for (int i = 0; i < FLORA; i++) {
+    int k = d.z < 0.0 ? i : FLORA - 1 - i;
+#ifdef FSHELL
+    // 枝晶不贴在平面上：平的一片在鼓的弧面底下中间深、边上浅，深处被身子盖住，只剩贴着石面的一圈，围成一个环。壳处处一样深，没有这一圈
+    vec3 q = o / (R * fN[k].w), e = d / (R * fN[k].w);
+    float a = dot(e, e), b = dot(q, e), c = dot(q, q) - 1.0, h = b * b - a * c, t = h < 0.0 ? -1.0 : (-b + (c > 0.0 ? -1.0 : 1.0) * sqrt(max(h, 0.0))) / a, edge = 1.0;   // 从外往里取进去那一回，在壳里头取出去那一回
+    // 图是从壳底往上照的球极投影（壳顶在图心，腰在离图心 0.49 处）：从正上方直贴下去，贴到腰上陡的地方枝会被拉成一道道梳齿，这样贴哪儿都不变形。
+    // 图上一格在壳顶是腰上的两倍大（cell），枝越靠腰越小一点
+    vec3 n = q + e * t;
+    float up = 1.0 + max(n.z, 0.0), cell = fM.z * fN[k].w * up;
+    vec2 uv = 0.49 * n.xy / up;
+#else
+    float dn = dot(fN[k].xyz, d), t = (fN[k].w - dot(fN[k].xyz, o)) / (abs(dn) < 1e-3 ? 1e-3 : dn), edge = smoothstep(0.0, 0.035, t), cell = fM.z;   // 贴着石面 0.035 厘米以内淡出去：片被弧面截断的地方不留一圈边
+    vec2 uv = (o + d * t).xy * fM.xy;
+#endif
+    ts[i] = t; as[i] = 0.0;
+    if (t <= 0.0 || t >= T) continue;
+    as[i] = edge * min(fM.w * textureLod(fT, vec3(uv + 0.5, float(k)), log2(max(2.0 * px / cell, 1.0))).r, 0.97);
+  }
+}
+`;
+export const FLORA = { moss: 8, tree: 2 };
+export function floras(q, [rx, ry, rz], seed, fine = 1) {   // high：苔长到多高（高的几成）。糖塔的斜面陡，长高了每片都截在面上，一圈套一圈，所以压在下半截
+  const next = rand(seed * 7907 + 11), gauss = () => (next() + next() + next() - 1.5) * 2, K = FLORA[q.form];
+  const W = Math.round((q.form === 'moss' ? 512 : 1024) * fine), H = Math.round(W * ry / rx), cm = 2.04 * rx / W, buf = new Float32Array(W * H * K);
+  // 一个软边的圆点，点挨着点就是一根丝
+  const dot = (x, y, k, r, a) => {
+    const e = r + 0.5, i0 = Math.max(0, Math.ceil(x - e)), i1 = Math.min(W - 1, Math.floor(x + e)), j1 = Math.min(H - 1, Math.floor(y + e));
+    for (let j = Math.max(0, Math.ceil(y - e)); j <= j1; j++) for (let i = i0, n = (k * H + j) * W + i0; i <= i1; i++, n++) {
+      const c = a * Math.min(e - Math.sqrt((i - x) * (i - x) + (j - y) * (j - y)), 1);
+      if (c > buf[n]) buf[n] = c;
+    }
+  };
+  const planes = [];
+  if (q.form === 'moss') {
+    // 一团：从团心附近发出一大把细丝，边长边拐、随处分叉；越往外越稀。丝都很细，靠多成团
+    const high = 0.86, R = q.size / cm, dome = (x, y) => Math.sqrt(Math.max(1 - (2 * x / W - 1) ** 2 - (2 * y / H - 1) ** 2, 0));
+    for (let m = 0; m < Math.round(q.n); m++) {
+      const a = 2 * Math.PI * next(), u = Math.sqrt((m + 0.5) / q.n) * 0.92, cx = W / 2 * (1 + u * Math.cos(a)), cy = H / 2 * (1 + u * Math.sin(a)), cz = high * (0.12 + 0.72 * next()), big = 0.55 + 0.9 * next();
+      const st = Array.from({ length: Math.round(q.dense * big * big) }, () => ({ x: cx + 0.42 * R * big * gauss(), y: cy + 0.42 * R * big * gauss(), z: cz + 0.05 * gauss(), a: 2 * Math.PI * next(), l: R * big * (0.2 + 0.9 * next() ** 2), w: 0 }));
+      let left = 60000;
+      while (st.length && left > 0) {
+        const s = st.pop(), th = (0.35 + 0.55 * next()) * fine * q.w / 0.002, vz = 0.012 * gauss();
+        let turn = 0;
+        for (let i = 0; i < s.l; i++, left--) {
+          turn = 0.8 * turn + 0.09 * gauss(); s.a += turn;
+          s.x += Math.cos(s.a); s.y += Math.sin(s.a); s.z += vz * 4 / R;
+          const top = high * dome(s.x, s.y);
+          if (s.z > top || s.z < 0.03) break;
+          dot(s.x, s.y, K - 1 - Math.min(K - 1, Math.floor(s.z / high * K)), th * (1 - 0.5 * i / s.l), 0.55 + 0.45 * (1 - i / s.l));
+          if (next() < 0.03 && s.l - i > 6) st.push({ ...s, a: s.a + (next() < 0.5 ? -1 : 1) * (0.5 + 0.6 * next()), l: (s.l - i) * 0.6 });
+        }
+      }
+    }
+    // 细得一根根分不出的那层：丝团四周一片绿烟
+    const b = Math.max(2, Math.round(0.02 / cm)), tmp = new Float32Array(W * H);
+    for (let k = 0; k < K; k++) {
+      const L = buf.subarray(k * W * H, (k + 1) * W * H), S = Float32Array.from(L);
+      for (let pass = 0; pass < 2; pass++) for (const [n1, n2, d1, d2] of [[H, W, W, 1], [W, H, 1, W]]) {
+        for (let j = 0; j < n1; j++) { let s = 0; for (let i = -b; i < n2; i++) { if (i + b < n2) s += S[j * d1 + (i + b) * d2]; if (i - b - 1 >= 0) s -= S[j * d1 + (i - b - 1) * d2]; if (i >= 0) tmp[j * d1 + i * d2] = s / (2 * b + 1); } }
+        S.set(tmp);
+      }
+      for (let i = 0; i < L.length; i++) L[i] = 1 - (1 - L[i]) * (1 - Math.min(q.smoke * S[i], 0.6));
+      planes.push(new THREE.Vector4(0, 0, 1, rz * high * (K - 0.5 - k) / K));
+    }
+  } else {
+    // 枝晶：一根主干两边一根根岔出去，岔上再岔，越分越细、越短；枝是直的，只微微弯。一片上先长完所有主干，再长它们的岔，一层层往下。
+    // 枝晶是往空处长的：长到别的枝跟前就停，枝和枝不交叉（交叉了就是一团乱线）
+    const taken = (x, y, k) => { const i = Math.round(x), j = Math.round(y); return i >= 0 && i < W && j >= 0 && j < H && buf[(k * H + j) * W + i] > 0.3; };
+    const grow = (todo, k, far) => {   // far：图上离中心这么远以外不长
+      for (let n = 0; n < todo.length; n++) {
+        let [x, y, a, l, w, deep] = todo[n];
+        const gap = Math.max(3, l * 0.085), bend = 0.5 * gauss() / l;
+        let side = next() < 0.5 ? -1 : 1, at = gap * (1 + 2 * next());
+        for (let i = 0; i < l; i++) {
+          a += bend + 0.02 * gauss(); x += Math.cos(a); y += Math.sin(a);
+          const r = Math.max(w * (1 - 0.65 * i / l), 0.4);
+          if (i > 2 * w + 4 && taken(x + (r + 2.5) * Math.cos(a), y + (r + 2.5) * Math.sin(a), k)) break;   // 刚从母枝上岔出来那几步不看：脚下就是母枝
+          if ((x / W - 0.5) ** 2 + (y / H - 0.5) ** 2 > far * far) break;
+          dot(x, y, k, r, 1);
+          if (i > at && deep < 4) {
+            const m = (l - i) * (0.45 + 0.4 * next()) * (deep ? 0.8 : 1);
+            if (m > 3) todo.push([x, y, a + side * (0.55 + 0.5 * next()), m, w * 0.65, deep + 1]);
+            if (next() < 0.8) side = -side;
+            at = i + gap * (0.5 + next());
+          }
+        }
+      }
+    };
+    const side = q.turn != null ? q.turn * DEG : 2 * Math.PI * next();
+    for (let k = 0; k < K; k++) {
+      const f = k ? 0.7 : 0.96, unit = 1.5 * f * cm;   // 外头那层贴着石面（磨的时候就是照着枝晶那层磨下去的）：身子的奶白只盖得住薄薄一点，枝是黑的；里头那层隔着奶白，淡成灰影   // 这层壳是弧面缩到几成（里头那层深，隔着身子淡一档）。图是球极投影（见 FLORA_GLSL），一格在壳顶 2f·cm、在腰上 f·cm，长短粗细按中间算
+      const a = side + (k ? 2.2 + 1.6 * next() : 0), n = Math.max(2, Math.round(q.n * (k ? 0.5 : 1))), c = Math.cos(a), s = Math.sin(a), todo = [];
+      for (let i = 0; i < n; i++) {   // 沿一侧靠腰站一排，高高矮矮，朝着对面长
+        const v = ((i + 0.5 + 0.7 * (next() - 0.5)) / n * 2 - 1) * 0.7, u = Math.sqrt(1 - v * v);
+        todo.push([W * (0.5 + 0.4 * (u * c - v * s)), H * (0.5 + 0.4 * (u * s + v * c)), a + Math.PI + 0.35 * v + 0.2 * gauss(), q.size / unit * (0.55 + 0.55 * next()) * (k ? 0.85 : 1), q.w / unit, 0]);   // 排在两头的往中间偏一点：贴着边长出去的只剩一小截，孤零零一截像只小虫
+      }
+      grow(todo, k, 0.47);
+      planes.push(new THREE.Vector4(0, 0, 1, f));
+    }
+  }
+  const px = new Uint8Array(buf.length);
+  for (let i = 0; i < px.length; i++) px[i] = 255 * buf[i];
+  const tex = new THREE.DataArrayTexture(px, W, H, K);
+  Object.assign(tex, { format: THREE.RedFormat, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
+  const [c0, c1] = q.color.map(c => new THREE.Vector3(...new THREE.Color(c).toArray()));
+  return { fT: { value: tex }, fN: { value: planes }, fM: { value: new THREE.Vector4(1 / (W * cm), 1 / (H * cm), cm, q.gain) }, fC0: { value: c0 }, fC1: { value: c1 } };
+}

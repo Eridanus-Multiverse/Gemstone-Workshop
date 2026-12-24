@@ -2,7 +2,7 @@
 // 刻面与凹面切工照原网格导出；蛋面、糖塔、葡萄状、珍珠在着色器里才有真形或需要高细分无缝封口，用同一套常数在 JS 里铺成流形网格。
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { CUTN, absorb, lin, depthAt, nameAt, cauchy } from './gems.js';
+import { CUTN, absorb, lin, depthAt, nameAt, cauchy, own } from './gems.js';
 import { SUGAR } from './cabochon.js';
 import { measure, carats } from './carat.js';
 
@@ -65,6 +65,7 @@ function sphereGeo(r, seg = 192, rings = 96) {
 function buildLocalGeo(mesh) {
   const u = mesh.material.uniforms ?? {}, d = mesh.material.defines ?? {};
   if (u.radius) { if (!mesh.geometry.userData.pearl) return sphereGeo(u.radius.value); const g = mesh.geometry.clone(); g.deleteAttribute('bend'); return g; }   // 不是正圆的珍珠：长出来的那张网格本来就是闭合的
+  if (d.SHAPE >= 4) return mesh.geometry.clone();
   if (u.R) {
     const { x: rx, y: ry, z: rz } = u.R.value;
     if (d.SHAPE === 1) {
@@ -127,12 +128,14 @@ export async function toGLB(mesh, gem, parsed, line) {
   const ior = Array.isArray(gem.ior) ? (gem.ior[0] + gem.ior[1]) / 2 : (gem.ior ?? 1.5);
   const iors = Array.isArray(gem.ior) ? [...gem.ior] : biref > 0 && gem.ior != null ? [+(ior - biref / 2).toFixed(4), +(ior + biref / 2).toFixed(4)] : null;
   const opaque = gem.kind === 'pearl' || !!gem.opaque || (parsed.body ?? 0) >= 1;
-  const coat = gem.coat ? { iridescence: 1, iridescenceIOR: gem.coat.n, iridescenceThicknessMinimum: gem.coat.nm[0], iridescenceThicknessMaximum: gem.coat.nm[1] } : {};
+  // 用绘制这颗石头时的膜厚。extras.gem 保留原参数和编号，按配方重建时只取一次范围。
+  const film = gem.coat && own(gem).coat;
+  const coat = film ? { iridescence: 1, iridescenceIOR: film.n, iridescenceThicknessMinimum: film.nm[0], iridescenceThicknessMaximum: film.nm[1] } : {};
   let mat;
   if (opaque) {
     const rgb = lin(gem.body ?? gem.color ?? gem.pleo?.[(3 - 'xyz'.indexOf(gem.axis ?? 'x') + (gem.faceK ? 1 : 0)) % 3] ?? '#FFFFFF');   // 多色性取落在 x 上那一色（pleo 第一个落在光轴上，见 gems.js 的 tint）；c 躺在台面里的（写 faceK 的锂辉石）x 上是近无色那束，取台面里 y 上那一色
-    const c = gem.kind === 'pearl' ? rgb.map(v => v ** k) : rgb;
-    mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...c, THREE.LinearSRGBColorSpace), metalness: 0, roughness: gem.kind === 'pearl' ? 0.25 : 0.1, transmission: 0, ior, ...coat });
+    const c = gem.metal ? gem.metal.f0.map(v => v ** k) : gem.kind === 'pearl' ? rgb.map(v => v ** k) : rgb;   // 金属的底色就是它的反射率
+    mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...c, THREE.LinearSRGBColorSpace), metalness: gem.metal ? 1 : 0, roughness: gem.kind === 'pearl' ? 0.25 : 0.1, transmission: 0, ior, ...coat });
   } else {
     const u = mesh.material.uniforms ?? {};
     let sigma;

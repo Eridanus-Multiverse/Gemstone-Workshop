@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>纪念卡 · 宝石花工坊</title>
-<meta name="description" content="宝石花工坊纪念卡：五款双面纪念卡，深浅两色，支持定制切磨署名、赠言与日期，导出 2160×2700 PNG 与 GLB 模型。">
+<meta name="description" content="宝石花工坊纪念卡：九款双面纪念卡，深浅两色，支持定制切磨署名、赠言与日期，导出 2160×2700 PNG 与 GLB 模型。">
 <meta property="og:title" content="纪念卡 · 宝石花工坊">
-<meta property="og:description" content="五款双面纪念卡，导出 2160×2700 PNG 与 GLB 模型。">
+<meta property="og:description" content="九款双面纪念卡，导出 2160×2700 PNG 与 GLB 模型。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html">
 <meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
@@ -76,6 +76,15 @@
 <noscript>请启用 JavaScript 来制作纪念卡。</noscript>
 <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+// 配方没写号的照链接里的字（配方、署名、赠言）算一个写进地址：同一条链接永远是同一颗。首页来的是首页上那颗，不添
+import { withSeed } from './loose.js';
+const u = new URL(location.href), r = u.searchParams.get('r');
+if (r && u.searchParams.get('from') !== 'home') {
+  u.searchParams.set('r', withSeed(r, u.searchParams.get('by') ?? '', u.searchParams.get('msg') ?? ''));
+  history.replaceState(history.state, '', u);
+}
 </script>
 <script type="module" src="cards/studio.js"></script>
 </body>

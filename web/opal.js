@@ -146,6 +146,9 @@ void lamella(vec3 p, vec3 d, out vec3 n, out vec3 spec) {
   // 浅层：顺着折射光线退回到离拱面 oT 深的那一层取点（几个深度上看到同一条边，边利；跟表面的小窗差一截深度，有视差）
   float rate = max(dot(d, -oNs), 0.25);
   vec2 pxy = deep > 0.5 ? p.xy : p.xy - d.xy * (dz - oT) / rate;
+#ifdef OWN
+  pxy = turned(vec3(pxy, 0.0)).xy;
+#endif
   vec3 q = vec3(pxy / sc, p.z / (oP.y * sc)) + seed * vec3(17.31, 9.17, 5.3) + deep * vec3(31.7, 47.3, 0.0);
 #ifdef FLAKE
     vec2 qs = q.xy - seed * vec2(17.31, 9.17), i1, c1, i2, c2;
@@ -190,7 +193,9 @@ void lamella(vec3 p, vec3 d, out vec3 n, out vec3 spec) {
   }
   // 贴着外形平滑收边：腰边一圈颜色慢慢淡下去，轮廓不带毛边；深层在边上收得更早（斜着看进去几个深度叠成重影）
   float rim = 1.0 - smoothstep(mix(0.90, 0.55, deep), mix(0.975, 0.85, deep), er);   // 腰边只在最外一圈淡出（0.80 起淡时，靠边的块被切成一弯暗的、还发糊）
-  float dd = sqrt(d2) - sqrt(d1), fp = length(vec2(fStep.x / streak, fStep.y)) / sc, ew = deep > 0.5 ? max(max(0.05 + oM.w * dz, 1.5 * lamPx / sc), fp) : 1.5 * lamPx / sc, dim = bar * rim * exp(-oM.z * dz) * (1.0 - smoothstep(0.4 * oT2, oT2, dz));
+  float dd = sqrt(d2) - sqrt(d1), fp = length(vec2(LSTEP.x / streak, LSTEP.y)) / sc, ew = deep > 0.5 ? max(max(0.05 + oM.w * dz, 1.5 * lamPx / sc), fp) : 1.5 * lamPx / sc, dim = bar * rim * exp(-oM.z * dz) * (1.0 - smoothstep(0.4 * oT2, oT2, dz));
+  // 两层各有一套彩斑。采样点跨过分界时先把这一层的贡献淡到零，避免拱顶显出硬边圆环。
+  dim *= smoothstep(0.0, 0.2 * oT2, abs(dz - oM.x));
   float aa = 0.5 + 0.5 * min(dd / ew, 1.0);
   opalCell(c1, q, d, -r1.xy, n, spec);
   spec *= aa * dim;
@@ -206,7 +211,7 @@ export function opalLayer(m, g, env) {
   mat.defines.OPAL = 1;
   u.oP = { value: new THREE.Vector4(0, welo ? 3 : 2.2, (g.bar ?? 0) * rz, welo ? 1 : 0.45) };
   u.oB = { value: new THREE.Vector3(g.body && !flake ? 0.4 * rz : 0, 0.14, 0.004) };
-  u.oM = { value: new THREE.Vector4((flake ? 9 : 0.25) * rz, 0.6, 35, 1.2) };
+  u.oM = { value: new THREE.Vector4((flake ? 9 : 0.35) * rz, 0.6, 35, 1.2) };
   u.oT = { value: 0.05 };
   u.oT2 = { value: (flake ? 0.25 : 0.45) * rz };
   if (u.kE) mat.defines.CLEAN_DOME = 1;

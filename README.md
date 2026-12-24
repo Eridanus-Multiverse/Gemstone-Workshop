@@ -4,7 +4,7 @@
 
 [![宝石花工坊](docs/img/hero.png)](https://eridanus-multiverse.github.io/Gemstone-Workshop/)
 
-> **2026-12-21 更新**　[黑曜石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=obsidian&sel=obsidian)上架了。手机上调色时，选中的宝石会留在眼前。浅色卡纸也添了补光，试试[摩根石白卡](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=A&tone=light&r=摩根石，祖母绿切，7毫米)。
+> **12 月 24 日更新**　268 种宝石，736 个颜色，61 种切工，9 款纪念卡。打开[蓝光月光石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=moonstone&sel=moonstone)，点「换一颗」看看光落在哪里。挑到喜欢的那颗，复制完整配方就能留住它。[查看更新日志](CHANGELOG.md)
 
 想送给一个人一颗宝石，你会选什么颜色？
 
@@ -25,7 +25,9 @@ A browser-based gemstone customizer, flower gallery and keepsake card maker buil
 
 > 想请你送我一颗像傍晚第一盏灯的宝石。材质、颜色深浅、切工、大小和卡片样式都由你定。给我一行中文配方、裸石和纪念卡的链接，在卡背署上你的名字，再写一句赠言。
 
-比如 AI 选了 `紫尖晶，长春花形，7毫米，深浅0.68`，它只要把这行字填到网址的 `r=` 后面，再用 `design=F` 和 `tone=light` 选好雾紫格纸，把自己的名字和赠言填进 `by=` 和 `msg=`，就能写出[裸石链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68)和[纪念卡链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68&by=你的AI&msg=给你留一盏傍晚的灯。)。
+比如 AI 选了 `紫尖晶，长春花形，7毫米，深浅0.68`，把配方填入 `r`，署名填入 `by`，赠言填入 `msg`。[裸石链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=紫尖晶，长春花形，7毫米，深浅0.68&by=你的AI&msg=给你留一盏傍晚的灯。)和[纪念卡链接](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?design=F&tone=light&r=紫尖晶，长春花形，7毫米，深浅0.68&by=你的AI&msg=给你留一盏傍晚的灯。)都带上相同的三项，卡片再用 `design=F` 和 `tone=light` 选好雾紫格纸。
+
+如果配方里还没有编号，支持编号的宝石会根据这三项确定光彩和纹理。喜欢哪一颗，就在裸石页点「复制配方」，保留其中的「种子」和数字。分享链接时，拿到链接的人都能看到署名和赠言。
 
 **你点开链接时，浏览器才会按配方画出 3D 宝石。** 如果你的设备也没联网，先存下配方和链接，等联网后再打开。想换颜色，接着告诉 AI「保留切工，把紫色调浅一点」就好。
 
@@ -38,9 +40,11 @@ A browser-based gemstone customizer, flower gallery and keepsake card maker buil
 
 用手机打开[宝石册](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=beryl&sel=morganite)，选一颗宝石就能放大。滚动调色台时，预览一直可见。点左右箭头比较同一家族的颜色，切回来时，每颗石头都记得自己的设置。拖动宝石可以转动它，双击回正，点「取消选择」回到刚才浏览的位置。
 
-- **种与颜色**　当前可选 **50 个家族、190 个颜色条目**，包括[黑曜石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=obsidian&sel=obsidian)和有变彩的黑欧泊、白欧泊、晶质欧泊、砾背欧泊和埃塞俄比亚欧泊。数据表共收录 51 个家族、195 个条目，另有 5 个暂未开放。
+- **种与颜色**　可选 **268 种宝石、736 个颜色**。从[黑曜石](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=obsidian&sel=obsidian)的金色、银色和彩虹光泽，到[欧泊](https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html?p=opal&sel=white-opal)随角度变化的彩斑，都可以转动细看。
+- **配方里的名字**　「紫水晶」和「紫色水晶」都能认。写「欧泊」会选中带变彩的白欧泊，喜欢橙红色的那颗请写「火欧泊」。想试试不规则的珍珠，可以写 `巴洛克珍珠` 或 `南洋白珠，客旭`。
+- **光彩和纹理**　其中 **214 个颜色**支持「换一颗」。比如[蓝光月光石](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=蓝光月光石，蛋面，种子2718)的光会落在不同位置，[海纹石](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=海纹石，蛋面，种子42)的水波纹也会变。
 - **深浅与品级**：可在现实浓度区间内连续调节，跨界时自动切换品种名（如粉色蓝宝石 → 红宝石、绿色绿柱石 → 祖母绿）或商业品级（如 D 色、矢车菊蓝、皇家蓝、鸽血红；合成刚玉不显示商业品级）。
-- **切工**：提供 39 种可定制切工（30 种通用刻面、5 种钻石专用古典/尖顶切工、3 种蛋面系、1 种葡萄状，另有珍珠不切刻面），按宝石现实可切范围自动过滤（镀膜石只切刻面）；阶梯切（祖母绿切、阿斯切、长阶梯）按等距同角刻面建形；梅花形另支持「亭部星」图案。
+- **切工**　共 61 种，包括 47 种通用刻面、5 种钻石专用切工、7 种蛋面、葡萄状和磨顶。试着把同一颗海蓝宝切成[风筝形](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=海蓝宝，风筝形，8毫米)，再看看[磨顶](https://eridanus-multiverse.github.io/Gemstone-Workshop/stone.html?r=海蓝宝，磨顶，8毫米)的圆弧和亭部刻面。每种材料能选的切工不同，详见[切工词表](docs/recipe.md)。
 - **大小**：按长边毫米数设定，克拉数根据真实三维几何体积 × 比重 ÷ 0.2 实时换算；石头在画面里保持构图大小，但内部光程按真实毫米数缩放，大石更浓、小石更淡。
 - **处理**：支持坦桑石（有烧 / 无烧）、刚玉（红宝石支持有烧 / 无烧 / 铅玻璃充填 / 焰熔法合成，其余大部分刚玉支持有烧 / 无烧 / 焰熔法合成，双色蓝宝石支持有烧 / 无烧，星光红蓝宝石不可切换）、祖母绿（注油 轻/中/重 / 无油）、白钻（未处理 / 裂隙充填）与神秘托帕石（镀膜）。小卡按 AGTA 单字母代码标注（宝石册小图底下不写处理，只在挑选台与小卡上显示）。
 - **包裹体与体色结构**：支持调节「体」（玻璃体 → 冰体 → 奶油体散射）、「丝」（无烧完整细短针 / 加热断丝、发晶金红石针数、幽灵水晶层数）、「裂隙」（刻面透明石可调，区分开放、注油、玻璃充填三种层折射率），以及焰熔法合成的弯曲生长纹与气泡、分色（条带、芯皮、条纹）、日长石闪片、青金石黄铁矿粒、玉石/玛瑙纹样等。
@@ -59,7 +63,7 @@ python3 -m http.server -d web
 - `http://localhost:8000/book.html` — **宝石册**：按种浏览全部宝石，挑选切工、处理、大小、体、丝与分色，点击「取出这颗」进入裸石页。
 - `http://localhost:8000/stone.html?r=坦桑石，长春花形` — **裸石页**：放大查看单颗裸石、拖动倾斜观察、查看参数小卡、复制配方、导出透明底 PNG 或 GLB 模型。
 - `http://localhost:8000/flowers.html` — **花册**：十一种宝石做的花，从花苞、半开到全开，点一朵它慢慢开。
-- `http://localhost:8000/card.html?design=F&tone=light&r=紫尖晶，长春花形` — **纪念卡**，可换成 A、B、C、E、F 五种款式，配色可选 `dark` 或 `light`。
+- `http://localhost:8000/card.html?design=F&tone=light&r=紫尖晶，长春花形` — **纪念卡**，可换成 A、B、C、E、F、G、H、I、J 九种款式，配色可选 `dark` 或 `light`。
 - `http://localhost:8000/embed.html` — **活石头示例**：展示 `<gem-stone>` 元素在普通网页里的多颗混排与静态缩略图用法。
 
 > 需要支持 ES Import Maps、JSON Import Attributes（`with { type: 'json' }`）和 WebGL2 的现代浏览器。不要直接用 `file://` 双击打开。
@@ -77,6 +81,10 @@ python3 -m http.server -d web
 | C 现代画廊 | 深蓝 | 棉白 |
 | E 法式缎带 | 黑樱桃 | 粉白 |
 | F 格纸手帐 | 暮藤 | 雾紫 |
+| G 包石纸 | 墨纸 | 白纸 |
+| H 明信片 | 松烟 | 奶油 |
+| I 花笺 | 磁青 | 宣纸 |
+| J 光路图 | 墨褐 | 书页 |
 
 例如 [西瓜碧玺 · 羊皮纸](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?r=西瓜碧玺，长阶梯&design=B&tone=light) 和 [樱花 · 雾紫](https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html?f=sakura&design=F&tone=light)。原有配方链接仍可用。未注明的处理方式显示为「未记录」。深色纸上的刻面彩光默认关闭，有可追踪的刻面时可开启，在空白处拖动换灯。
 
@@ -134,7 +142,7 @@ python3 -m http.server -d web
 在普通日光下，制卡页和宝石册分别控制刻面上的灯箱倒影和内部折射光，减少迎灯时整块切面泛白。透明糖塔与幽灵水晶有独立的高光、底光处理。不同页面的棚灯和相机位置仍有差别。
 
 - **刻面石**：在片元着色器里按真实多面体几何（含等距同角阶梯切与凹面模型切工）逐次追踪折射、全反射与菲涅耳反射，沿光程按比尔-朗伯定律做体色吸收与三轴多色性衰减；色散按柯西公式与 CIE/sRGB 有效 RGB 波长计算真实物理折射率，高色散宝石（`disp > 0.15`）自动分份追踪；双折射达到 `0.018` 以上时按单轴晶波法线面拆分寻常光与非常光两束；叠加日光下铬红荧光、裂隙薄层（开放 / 注油 / 充填）、针状丝（无烧细短针与加热断丝）、焰熔法合成弯曲生长纹与气泡，以及神秘托帕石亭部的钛 + 二氧化钛双层薄膜干涉。
-- **蛋面与珍珠**：蛋面另有一套解析曲面着色器（半椭球、糖塔、葡萄状），计算体散射、抛光底（配白底座）与磨砂底反射、月光石/拉长石的薄片干涉、猫眼/星光管状反射（含四射斜交星光与抗锯齿线宽）及内部纹样；珍珠另有基于珍珠层布拉格干涉与球谐辐照度的独立着色器。
+- **蛋面与珍珠**：蛋面另有一套解析曲面着色器（半椭球、糖塔、葡萄状、水滴、马眼、垫形、双凸和磨顶），计算体散射、抛光底（配白底座）与磨砂底反射、月光石/拉长石的薄片干涉、猫眼/星光管状反射（含四射斜交星光与抗锯齿线宽）及内部纹样；珍珠另有基于珍珠层布拉格干涉与球谐辐照度的独立着色器。
 - **相机、摄影棚与抗锯齿**：全站统一使用 **Khronos PBR Neutral** 色调映射（保留高饱和宝石色相），按宝石品类与页面分设多套摄影棚（含像素级柔光箱、阶梯切棚、条灯蛋面棚与宝石册暗石头变体），泛光按三通道最大值取亮，常规画面仅对超出门槛的部分施加总量 2% 的真镜头杂散光幂律权重（紫外荧光模式保留人眼眩光权重）；带后期合成器的页面采用亮度加权 MSAA 解析，宝石册和裸石拖动时自适应缩放，静止后按设备像素比逐帧抗锯齿（触屏最高 3 倍）。裸石累积 8 帧，宝石册在桌面累积 16 帧、触屏交互时累积 8 帧，完成后停止绘制。详见 [docs/studio.md](docs/studio.md) 与 [docs/element.md](docs/element.md)。
 
 ## 数据来源
@@ -147,7 +155,6 @@ python3 -m http.server -d web
 
 如实说明当前版本的边界，不夸大效果：
 
-- **尚未开放的 5 个条目**　孔克珠、美乐珠、金珀、血珀、蓝珀。
 - **视觉与更多处理仍在完善**：透明光滑圆顶蛋面现采用抛光底配白底座、抠图置于黑底上，无色的白水晶透过去看见的是底座的白，会读成一颗干净的白珠子而非「无色透明」（要读出无色透明需页面上铺设与四周相连的真实底衬，属页面铺底范畴）；扩散、辐照切换等更多处理选项**待补**；数据里祖母绿的 `garden` 字段目前仍为预留（裂隙与注油已接入，完整花园晶体包体待补）。
 - **三维模型导出的表达边界**：glTF 无法表达的雾（`haze`）、丝（`silk` / `rutile` / `phantom`）、裂隙（`fiss`）、合成生长纹与气泡、闪片（`glitter`）、星光、猫眼、月光/拉长石晕彩、变色、多色性、荧光只原样写入节点 `extras`，别家渲染器看不到；体积吸收按三轴均值导出；镀膜石仅导出二氧化钛层的 `KHR_materials_iridescence`，底层钛金属吸收层无法写入该扩展，因此外部渲染器里比网页里淡；Blender 5.2 的 Principled BSDF 导入器未接入 `KHR_materials_dispersion` 色散扩展。
 - **部分切工与品级局限**：葡萄牙切（`portuguese`）因亭部反光结构问题暂未开放选用；品级名称目前仅取决于深浅浓度，暂未随尺寸变化联动。

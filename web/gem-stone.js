@@ -160,7 +160,8 @@ class GemStone extends HTMLElement {
     if (s.mm) grow(mesh, s.mm / (GEMS[s.key].mm ?? (10 * measure(mesh)[0])));   // 光在里面走的路照真的大小
     // 长春花形带色的进暗屋（studio.js 的 DIM）：柔光箱里每一面都映着浅棚，整颗发雾、明暗一样匀。不带色的、照描的照旧在柔光箱里。
     //   身子里散开的光（hazeL）照这间重算：灯换成白光，不再偏粉
-    const dimmed = !forced && faceted && g.cut === 'vinca' && Math.max(...['sigX', 'sigY', 'sigZ'].flatMap(n => mesh.material.uniforms[n].value.toArray())) > 0.5;   // 带色：最吃的那色走一厘米剩不到六成（白钻不到 0.1，坦桑石近 5）
+    // 金属刻面只反射棚光，没有用来判断透光颜色的三个吸收系数。
+    const dimmed = !forced && faceted && !g.metal && g.cut === 'vinca' && Math.max(...['sigX', 'sigY', 'sigZ'].flatMap(n => mesh.material.uniforms[n].value.toArray())) > 0.5;   // 带色：最吃的那色走一厘米剩不到六成（白钻不到 0.1，坦桑石近 5）
     if (dimmed) {
       const dim = hold(await shed('dim', () => photo(r, center, DIM)));
       if (stale()) return free(mesh);

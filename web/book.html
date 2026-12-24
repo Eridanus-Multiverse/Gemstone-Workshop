@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宝石册 · 宝石花工坊</title>
-<meta name="description" content="按种翻看 50 种宝石、190 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
+<meta name="description" content="按种翻看 268 种宝石、736 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
 <meta property="og:title" content="宝石册 · 宝石花工坊">
-<meta property="og:description" content="按种翻看 50 种宝石、190 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
+<meta property="og:description" content="按种翻看 268 种宝石、736 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html">
 <meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
@@ -132,6 +132,7 @@
   <div class="brow" id="bodyrow"><span class="lab">体</span><span class="ctl"><span class="dim">玻璃体</span><input id="body" type="range" min="0" max="1" step="0.005"><span class="dim">奶油体</span><b id="bodyname"></b></span><span class="why"></span></div>
   <div class="brow" id="silkrow"><span class="lab" id="silklab">丝</span><span class="ctl"><span class="dim" id="silklo">无丝</span><input id="silk" type="range" min="0" max="1" step="0.005"><span class="dim" id="silkhi">满丝</span></span><span class="why"></span></div>
   <div id="opalrows" hidden></div>
+  <div id="nextrow" hidden><div class="brow"><span class="lab"></span><button id="op-next">换一颗</button></div></div>
   <div class="brow" id="sheenrow"><span class="lab" id="sheenlab">游彩</span><span class="dim">淡</span><input id="sheen" type="range" min="0" max="1" step="0.005"><span class="dim">浓</span></div>
   <div class="brow" id="fissrow"><span class="lab">裂隙</span><span class="ctl"><span class="dim">无</span><input id="fiss" type="range" min="0" max="1" step="0.005"><span class="dim">多</span></span><span class="why"></span></div>
   <div id="zbench">
@@ -163,11 +164,11 @@ import * as THREE from 'three';
 import { bookView, FILL, ratio, cameraTilt, touch, dispose, room } from './book-view.js';
 import { Turn, turnPad } from './turn.js';
 import { Scaler } from './dpr.js';
-import { SPECIES, GEMS, CUTN, PATS, showRz, depthAt, nameAt, gradeAt, glow, reading, zoneLayout } from './gems.js';
+import { numbered, SPECIES, GEMS, CUTN, PATS, showRz, depthAt, nameAt, gradeAt, glow, reading, zoneLayout } from './gems.js';
 import { stoneLink } from './stone-link.js';
-import { cutsFor, whyNot } from './stone.js';
+import { cutsFor, whyNot, GEOMETRIC, HISTORIC, VARIANTS, BEADS } from './stone.js';
 import { carats } from './carat.js';
-import { opalControls, newSeed, format, take, fissOK, sheenOK, sheenWord, GLOW } from './loose.js';
+import { opalControls, newSeed, nextSeed, format, take, fissOK, sheenOK, sheenWord, GLOW } from './loose.js';
 import { SHAPEN, TPLN, shapesFor, tplsFor, shapeOf, spinOf } from './pearl.js';
 import { fissOf, withOil } from './fissure.js';
 
@@ -184,7 +185,7 @@ const AA = Number.isFinite(aa) && aa > 0 ? Math.ceil(aa) : touch ? 8 : 16;
 
 // 一种一页；一个颜色都还没做出样子的几种（不透明的、有机的）并到最后一页，先列名字
 const live = k => Object.values(SPECIES[k].colors).some(v => !v.todo);
-const PAGES = [...Object.keys(SPECIES).filter(live), 'later'];
+const PAGES = [...Object.keys(SPECIES).filter(live), ...Object.keys(SPECIES).every(live) ? [] : ['later']];   // 全做完了就不留空页
 const SIZE = 0.62, SX = 1.1, SY = 1.3, ELEV = 68, DEG = Math.PI / 180;
 let uv = ['lw', 'sw'].includes(q.get('uv')) ? q.get('uv') : null;
 const UVN = { lw: '长波', sw: '短波' }, AFTER = 4;   // 磷光按 e^(−t/4 秒) 退
@@ -209,18 +210,24 @@ if (q.has('sel') && q.has('fiss')) edits[q.get('sel')] = { ...edits[q.get('sel')
 if (q.has('sel') && q.has('sheen')) edits[q.get('sel')] = { ...edits[q.get('sel')], sheen: +q.get('sheen') * GEMS[q.get('sel')].sheen };   // ?sheen=：截图时直接拉游彩（库里那么强的几倍）
 for (const [p, f] of [['pat', 'pattern'], ['treat', 'treatment'], ['shape', 'shape'], ['tpl', 'tpl'], ['seed', 'seed']]) if (q.has('sel') && q.has(p)) edits[q.get('sel')] = { ...edits[q.get('sel')], [f]: q.get(p) };
 if (shot && q.has('pall')) { const [shape, tpl, s0, d] = q.get('pall').split(':'); Object.keys(SPECIES.pearl.colors).filter(k => !GEMS[k].todo).forEach((k, j) => { edits[k] = { ...edits[k], shape, tpl, seed: +(s0 || 1) + j * +(d ?? 1) }; }); }   // ?pall=形状:样子:种子[:步]：截图时整页珍珠换成这个形状，种子一颗颗往上加步（默认 1；0 就都是同一个种子）
-const keep = history.state?.book ?? JSON.parse(sessionStorage.getItem('book') ?? 'null'); sessionStorage.removeItem('book');   // 从裸石页「回去」：哪页、深浅、光、选中哪颗、调过的都照原样
+// 同一标签页可能又打开了别的宝石链接。只在回到原地址或不带参数返回时恢复调色。
+const savedBook = JSON.parse(sessionStorage.getItem('book') ?? 'null');
+sessionStorage.removeItem('book');
+const keep = history.state?.book ?? (!location.search || savedBook?.href === location.href ? savedBook : null);
 if (keep) { page = Math.max(0, PAGES.indexOf(keep.p)); t = keep.t; lamp = keep.lamp ?? lamp; uv = keep.uv ?? uv; selKey = keep.sel; Object.assign(edits, keep.edits); }
 let baseDepth = keep?.baseDepth ?? (selKey ? 0.5 : t);
 const depths = keep?.depths ?? (selKey ? { [selKey]: t } : {});
 const depth = s => depths[s.key] ?? baseDepth;
 setUV(uv);
-function seedOpal() {
-  if (selKey !== 'black-opal') return;
+function seedStone() {
+  if (!selKey || !GEMS[selKey] || !numbered(GEMS[selKey])) return;   // 选中一颗开始调：没有号就抽一个
+  if (shot && !GEMS[selKey].opalBlack && edits[selKey]?.seed == null) return;   // 截图不写号是标准样
   const e = edits[selKey] ??= {};
-  e.seed = Number.isInteger(+e.seed) && e.seed >= 1 && e.seed <= 9999 ? +e.seed : newSeed();
+  if (Number.isInteger(+e.seed) && e.seed >= 1 && e.seed <= 9999) { e.seed = +e.seed; return; }
+  e.seed = newSeed();
+  return true;
 }
-seedOpal();
+seedStone();
 const tilt = shot && q.get('tilt')?.split(',').map(a => a * Math.PI / 180);
 // 大小的上下限（长的那边，毫米）：一般 2–15；钻石小到 1 毫米的碎钻也常见；珍珠 2（小 Akoya）到 20（大南洋珠）。
 // 现实里过几克拉就几乎没有的，再按切出来过的最大那颗封顶（克拉）：红色绿柱石约 8、蓝锥矿 15.42
@@ -248,7 +255,7 @@ const showIndex = shelf({
   },
   pick(i,key) {
     selKey = key || null;
-    if (key === 'black-opal') seedOpal();
+    seedStone();
     show(i);
     document.body.scrollTop = 0;
   }
@@ -414,9 +421,16 @@ function fit() {
   }
 }
 
+function uvNote(g) {
+  const read = stone => reading(stone, uv) ?? '未记录';
+  if (g.uv || !g.zones) return read(g);
+  const values = zoneLayout(g.zones).keys.map(key => read(GEMS[key]));
+  return [...new Set(values)].join('／');
+}
+
 function label(s) {
     const k = depthAt(s.g, depth(s));
-    const note = uv ? `${UVN[uv]} ${s.g.uv ? reading(s.g, uv) : [...new Set(zoneLayout(s.g.zones).keys.map(key => reading(GEMS[key], uv)))].join('／')}`
+    const note = uv ? `${UVN[uv]} ${uvNote(s.g)}`
       : [s.g.synth ? '' : gradeAt(s.g, k), s.g.from, s.g.note].filter(Boolean).join(' · ');   // note：彩光月光石其实是拉长石这类。处理不写在这（这页本来就挤），只在挑选台那一行和裸石页小卡上
     if (s.mesh) s.size = mmText(carats(s.mesh, s.g, s.g.mm));
     const size = (s.key === selKey || s.g.mm) && s.size;   // 选中的、拉过大小的，小字一行、大小克拉另起一行（不拼成一行在末尾挂「·」）
@@ -479,8 +493,7 @@ function pick(key, dragging = false) {
   }
   selKey = key;
   $('.tools').scrollTop = 0;
-  if (key === 'black-opal') {
-    seedOpal();
+  if (key && seedStone()) {
     const s = stones.find(o => o.key === key);
     s.g = data(key);
     rebuild(s);
@@ -490,10 +503,10 @@ function pick(key, dragging = false) {
   if (!dragging) focusGem(wasEditing);
   retint(!key && wasEditing); thumbs();
 }
-// 切工照珠宝行分五组；蛋面那组是这颗剩下的（蛋面、圆蛋面、糖塔、葡萄状）。opened：[哪颗, 开着哪组]
+// 切工分组，蛋面组列出这颗可用的其余磨法。opened：[哪颗, 开着哪组]
 const GROUPS = { 经典: ['brilliant', 'oval', 'cushion', 'pear', 'marquise', 'trillion', 'princess', 'emerald', 'asscher', 'baguette', 'radiant', 'heart', 'heart-step'],
-  花形: ['sakura', 'sakura-shape', 'plum', 'vinca', 'clover', 'star', 'frosted_cherry', 'hex_blossom', 'snowflake'], 古典: ['rose', 'double_rose', 'oldmine', 'old_european', 'mazarin', 'peruzzi'],
-  奇巧: ['checkerboard', 'opposed_bars', 'highpoint', 'point_rays', 'crescent', 'fan', 'briolette'], 蛋面: 'rest' };
+  几何: GEOMETRIC, 花形: ['sakura', 'sakura-shape', 'plum', 'vinca', 'clover', 'star', 'frosted_cherry', 'hex_blossom', 'snowflake'], 古典: ['rose', 'double_rose', 'oldmine', 'old_european', 'mazarin', 'peruzzi', ...HISTORIC],
+  变式: VARIANTS, 奇巧: ['checkerboard', 'opposed_bars', 'highpoint', 'point_rays', 'crescent', 'fan', 'briolette', ...BEADS], 蛋面: 'rest' };
 let opened = [];
 const HMAX = 3.2, hazeOf = g => Math.max(0, ...[g.haze ?? 0].flat());
 const hmaxOf = key => GEMS[key].body || GEMS[key].room === 'clear' ? 3 * hazeOf(GEMS[key]) : HMAX;   // 半透明的（写 body 的、进透光那间的）：线拉到头是库里那么浓的三倍，拉到底是玻璃体
@@ -506,7 +519,7 @@ function setEdit(patch) {
   if (s) {
     const before = room(s.g), cracked = fissOf(s.g) > 0, made = !!s.g.synth;
     s.g = data(selKey);
-    if (room(s.g) !== before || (fissOf(s.g) > 0) !== cracked || !!s.g.synth !== made) rebuild(s);   // 裂隙从 0 拉起、拉回 0，挑上、拿掉焰熔法合成：那段着色器要编进去、拿掉
+    if (room(s.g) !== before || (fissOf(s.g) > 0) !== cracked || !!s.g.synth !== made || patch.seed != null && !s.g.opalBlack) rebuild(s);   // 裂隙从 0 拉起、拉回 0，挑上、拿掉焰熔法合成：那段着色器要编进去、拿掉
   }
   retint();
   clearTimeout(thumbTimer);
@@ -515,8 +528,8 @@ function setEdit(patch) {
 const opBox = $('#opalrows');
 opBox.innerHTML = opalControls.map(([k, name, unit, min, max, step, lo, hi]) =>
   `<label class="brow"><span class="lab">${name}</span><span class="ctl"><span class="dim">${lo}</span><input id="op-${k}" type="range" min="${min}" max="${max}" step="${step}"><span class="dim">${hi}</span><b id="op-${k}-val"></b></span></label>`
-).join('') + '<div class="brow"><span class="lab"></span><button id="op-next">换一颗</button></div>';
-$('#op-next').onclick = () => setEdit({ seed: newSeed(edits[selKey].seed) });
+).join('');
+$('#op-next').onclick = () => setEdit({ seed: nextSeed(GEMS[selKey], edits[selKey]?.seed ?? 0) });
 function bench() {
   // 不透明的（库里写 opaque：绿松石、煤精）拉体没有意义，不给这根线
   const box = $('#bench'), g = selKey && data(selKey), cuts = g ? cutsFor(g) : [], bodyOK = g && g.cut !== 'pearl' && !g.opaque;
@@ -528,6 +541,7 @@ function bench() {
   // 体：玻璃体（几乎不散）→ 冰体 → 奶油体，线上走的是每厘米散开几成；丝：几成的格里长着针，满丝是这种石头现实里丝最密的样子
   // 面板说明字：因为石头本身的道理不给的，行留着，把控件换成一句说明
   opBox.hidden = !g.opalBlack;
+  $('#nextrow').hidden = !numbered(GEMS[selKey]) || !!g.shape && g.shape !== 'round';   // 珍珠挑了形状的，「换一颗」在样子那行
   if (g.opalBlack) {
     for (const [k, , unit] of opalControls) {
       const input = $('#op-' + k), val = $('#op-' + k + '-val');

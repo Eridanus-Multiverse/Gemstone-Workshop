@@ -190,3 +190,58 @@ export function pearlGeo(r, g) {
   geo.userData.pearl = [ext[0] * r, ext[1] * r, V * r ** 3];   // 长、宽、体积（carat.js 的 measure 照这个算）
   return geo;
 }
+
+// ---------------- 珠母：贝壳内层（gems.json 里写 pearly 的）。霰石片一层层叠着，跟珍珠层是同一样东西，只是铺成平平一大片。
+// 片间光程在石头上慢慢变（scale 一团多大、streak 顺着纹拉长几倍），反回来的光就一大片粉、一大片绿地渐变；视线斜一点，凑齐的波长变短，颜色跟着游走。
+//   silk 是生长线：极细的、顺着纹的起伏，把光拉出丝绢似的细条。seam 是鲍贝层间夹的深色壳角蛋白线：线跟着纹走、只起伏不回头，不绕成圈。
+// 要 noise()、fbm()、irradiance()、blurEnv()、toWorld()（cabochon.js 里有）。
+export const PEARLY_GLSL = /* glsl */`
+uniform vec4 pL;   // 光程范围（微米）、伴色多显、反光糊几度（弧度）
+uniform vec4 pS;   // 一团多大（厘米）、拉长几倍、生长线多重、深色线多重
+uniform vec3 pR;   // 纹的方向（cos、sin）、环境图取哪一级
+uniform vec3 pB;   // 底色
+uniform float pG;   // 这层彩多亮：黑蝶贝的珠母层薄而暗，写小于 1
+float pBragg(float l, float L, float c) { return 0.5 + 0.5 * cos(12.566371 * L * c / l); }
+vec3 pTone(float L, float c) {   // 红绿蓝各取两根波长平均
+  return vec3(pBragg(0.605, L, c) + pBragg(0.655, L, c), pBragg(0.52, L, c) + pBragg(0.56, L, c), pBragg(0.44, L, c) + pBragg(0.475, L, c)) / 2.0;
+}
+vec3 pearly(vec3 p, vec3 N, vec3 I, float px) {
+  vec3 q = vec3(pR.x * p.x + pR.y * p.y, pR.x * p.y - pR.y * p.x, p.z), x = q / pS.x * vec3(1.0 / pS.y, 1.0, 1.0) + seed * vec3(0.731, 0.377, 0.533);
+  float w = fbm(x), w2 = noise(x * 1.7 + 31.0);
+  // 生长线：跟着大的起伏一起弯，比像素细就淡掉
+  float ph = (q.y + 0.35 * pS.x * (w - 0.5) * 2.0) / 0.011;
+  float fine = (noise(vec3(q.x * 7.0, ph, 3.0)) - 0.5 + 0.6 * (noise(vec3(q.x * 11.0, ph * 2.3, 9.0)) - 0.5)) * (1.0 - smoothstep(0.2, 0.9, px / 0.011)) * pS.z;
+  vec3 T = vec3(-pR.y, pR.x, 0.0);
+  vec3 n = normalize(N + T * (0.5 * fine + 0.35 * (w2 - 0.5)));
+  float c = clamp(-dot(I, N), 1e-3, 1.0), s = sqrt(1.0 - c * c) / 1.62, ci = sqrt(1.0 - s * s);
+  float F = 0.045 + 0.955 * pow(1.0 - c, 5.0), L, dark = 0.0;
+#ifdef SEAM
+  float g = q.y / pS.x + 1.3 * (noise(x * 0.6 + 5.0) - 0.5) + 0.25 * (w - 0.5);   // 一层层铺过去的坐标：q.y 那项压着起伏，线不回头
+  L = mix(pL.x, pL.y, smoothstep(0.15, 0.85, 0.7 * noise(vec3(x.x * 0.35, g * 2.1, 11.0)) + 0.3 * w)) + 0.03 * fine;   // 颜色只跟着层走，顺着层几乎不变：不收口成一圈套一圈
+  float r = floor(g * 2.6), lw = 0.05 + 0.1 * noise(vec3(q.x * 5.0, r * 3.7, 2.0)), d1 = abs(fract(g * 2.6) - 0.5);
+  dark = pS.w * (1.0 - smoothstep(lw * 0.4, lw + 0.06, d1)) * smoothstep(0.2, 0.5, noise(vec3(q.x * 4.0, r * 1.9, 5.0)));
+#else
+  L = mix(pL.x, pL.y, smoothstep(0.22, 0.78, w)) + 0.04 * fine;
+#endif
+  vec3 R = reflect(I, n), hue = mix(vec3(1.0), 2.0 * pTone(L, ci), pL.z);
+  // 层里反回来的光：一份是糊开的反光，一份摊得很开（片子铺得不平），所以整面都看得见颜色，不是只有灯底下那块
+  vec3 lay = 0.45 * blurEnv(env, toWorld(R), pL.w, pR.z) + 0.75 * irradiance(normalize(n + 0.6 * R)) / 3.1415927;
+  vec3 col = (0.42 * pG * hue * lay * (0.8 + 0.9 * fine) + 0.6 * pB * irradiance(n) / 3.1415927) * (1.0 - 0.85 * dark);
+  return F * textureLod(env, toWorld(reflect(I, N)), 0.0).rgb + (1.0 - F) * col;
+}`;
+export const pearlyOf = q => ({ pL: { value: new THREE.Vector4(...q.lam, q.orient, (q.blur ?? 14) * Math.PI / 180) }, pS: { value: new THREE.Vector4(q.scale, q.streak ?? 2, q.silk ?? 0.5, q.seam ?? 0) },
+  pR: { value: new THREE.Vector3(Math.cos((q.turn ?? 0) * Math.PI / 180), Math.sin((q.turn ?? 0) * Math.PI / 180), 0) }, pG: { value: q.gain ?? 1 } });
+
+// 火焰纹（gems.json 里珍珠写 flame 的：孔克珠、美乐珠）。这类珠不是一层层的珍珠层，是一束束交错叠着的霰石细柱（交错纹片结构）：
+//   相邻两束的柱子一左一右斜着，光从一边来，一束亮、隔壁一束暗，转过去就反过来。束是细长的、两头尖，大致顺一个方向，看着像一簇簇火苗。
+// s 是这一点在哪边的束里（-1 到 1），法线照它左右歪，亮暗自己跟着灯走；pale 是束里本来就白一点的那几分。
+export const FLAME_GLSL = /* glsl */`
+uniform vec4 flm;   // 多显、绕一圈的疏密、纹的方向（cos、sin）
+float flame(vec3 p) {
+  vec3 q = vec3(flm.z * p.x + flm.w * p.y, flm.z * p.y - flm.w * p.x, p.z);
+  q.yz += 0.16 * (vec2(noise(q * vec3(1.6, 2.2, 2.2) + 7.0), noise(q * vec3(1.6, 2.2, 2.2) + 19.0)) - 0.5);   // 顺着走，微微弯
+  float rr = max(length(q.yz), 1e-3);
+  vec2 u = q.yz / rr * flm.y;   // 绕着这根轴一圈分成多少束：束跟经线一样往两头收细，两头淡掉，不在头上切出一堆圆点
+  float a = noise(vec3(q.x * 3.2, u)), b = noise(vec3(q.x * 5.0 + 13.0, u * 2.3));
+  return clamp((0.62 * a + 0.38 * b - 0.5) / 0.2, -1.0, 1.0) * smoothstep(0.12, 0.5, rr) * (1.0 - smoothstep(0.5, 1.6, 2.0 * flm.y * length(fwidth(p)) / rr));
+}`;

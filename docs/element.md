@@ -111,6 +111,7 @@ const blob = await stone.toGLB();
 - **坐标系与单位**：一颗石头导出为单一节点、单一网格、单一材质，不受 `<gem-stone>` 当前展示倾斜或旋转姿势影响。单位为**米**（与 `carat.js` 的毫米尺寸和克拉换算使用同一缩放比，如 6.26 毫米对应 `0.00626` 米）；glTF 右手坐标系 **`+Y` 朝上**（台面、穹顶或水滴珠尖朝 `+Y`）、**腰心在原点**（腰或蛋面平底在 `y = 0`）、**腰最长的方向顺着 `X`**。
 - **几何**：
   - 刻面与凹面切工（含凸包刻面、折叠花形与长春花形、水滴珠等模型切工）：保留按面拆开的顶点与平面法线，仅导出 `position` 与 `normal`。
+  - 水滴蛋面、马眼蛋面、垫形蛋面、双凸蛋面和磨顶沿用显示时的闭合网格，保留轮廓、底面和亭部。
   - 蛋面、糖塔、葡萄状、珍珠：用着色器同一套常数在 JS 中铺成闭合流形网格（每条边正好两个三角形共用、外法线朝外、体积为正）。蛋面/圆蛋面与无底占位蛋面按半轴铺 `96 × 192` 精确半椭球加平底封口（底边拆开保留硬棱法线）；糖塔按 `SUGAR`（`sq: 6, pc: 0.86, h: 1.6`）铺 `64 × 320` 超椭圆网格加平底封口；葡萄状按着色器距离场参数（`R`、`gB`、`nB`、`gK`）沿射线二分铺 `96 × 192` 网格加平底封口；珍珠铺 `96 × 192` 无缝球体（两极单顶点、无退化三角）。
 - **材质与扩展**（基于 `THREE.MeshPhysicalMaterial` 导出）：
   - **透明与半透宝石**（非珍珠、非 `opaque`、且配方未将 `body` 拉满到 `1`）：`color` 为纯白、`metalness = 0`、`roughness = 0`（不拿表面粗糙度假装内部雾散射），写出四个扩展：
@@ -118,8 +119,8 @@ const blob = await stone.toGLB();
     - `KHR_materials_ior`：`ior` 取该宝石的折射率（`gem.ior` 为数组时取均值，标量双折射石种本身为均值；默认 `1.5` 时 glTF 省略扩展）。
     - `KHR_materials_dispersion`：当 `gem.disp > 0` 且 `ior > 1` 时，`dispersion = 20 / V`，其中阿贝数 $V = (n_d - 1) / (n_F - n_C)$ 由宝石学 B–G 色散（`gem.disp`，686.7–430.8 nm）按 Cauchy 色散公式 $n(\lambda) = A + B/\lambda^2$ 换算到 F–C 间隔（486.1–656.3 nm）：$n_F - n_C = \text{disp} \cdot (486.1^{-2} - 656.3^{-2}) / (430.8^{-2} - 686.7^{-2})$。
     - `KHR_materials_volume`：`thicknessFactor` 与 `attenuationDistance` 均取导出网格全深 $H$（米）；`attenuationColor` 取线性 RGB 透射率 $\exp(-\sigma \cdot H \cdot 100)$（不转 sRGB），其中每厘米吸收系数 $\sigma$ 取着色器当前深浅档的吸收（刻面取 `sigX/sigY/sigZ` 三轴均值，蛋面由 `sigA` 扣除灯箱系数 `deep` 与缩放倍率还原，其余由 `gem.sig` 或 `absorb()` 乘深浅系数 `k` 计算）。
-    - `KHR_materials_iridescence`（仅带 `coat` 的镀膜石，如神秘托帕石）：`iridescenceFactor = 1`、`iridescenceIor = coat.n`、`iridescenceThicknessMinimum / Maximum = coat.nm`（纳米）。**注意**：模型里的镀膜只有二氧化钛那层的干涉色，底层的半透钛金属层这个扩展写不了，所以比网页里淡。另注：内置 Three.js r187 的 `GLTFExporter` 在写出该扩展时仍读取已在 r184 标记弃用的 `iridescenceThicknessRange`，导出镀膜石时控制台会出现一条无害弃用警告，不影响导出的 `.glb` 文件内容。
-  - **身子不透的宝石**（珍珠、`gem.opaque` 为真、或配方 `body >= 1`）：`transmission = 0`、`metalness = 0`，抛光面 `roughness = 0.1`、珍珠 `roughness = 0.25`；`color` 取色样（`gem.body ?? gem.color ?? gem.pleo?.[0] ?? '#FFFFFF'`）转线性 RGB（珍珠另按深浅做 `c ** k`）写入 `baseColorFactor`；折射率不为 `1.5` 时同样带 `KHR_materials_ior`（若带 `coat` 亦附带 `KHR_materials_iridescence`）。
+    - `KHR_materials_iridescence` 用于神秘托帕石、镀膜水晶和北极光水钻。材质的 `iridescenceFactor` 为 1，`iridescenceIor` 等于 `coat.n`。两个厚度字段 `iridescenceThicknessMinimum` 和 `iridescenceThicknessMaximum` 以纳米为单位。带编号时，导出材质使用这颗石头在网页上的膜厚范围。标准样使用库里的 `coat.nm`。节点的 `extras.gem` 保留原参数和编号。**注意**：模型里的镀膜只有二氧化钛那层的干涉色，底层的半透钛金属层这个扩展写不了，所以比网页里淡。另注：内置 Three.js r187 的 `GLTFExporter` 在写出该扩展时仍读取已在 r184 标记弃用的 `iridescenceThicknessRange`，导出镀膜石时控制台会出现一条无害弃用警告，不影响导出的 `.glb` 文件内容。
+  - **身子不透的宝石**（珍珠、`gem.opaque` 为真、或配方 `body >= 1`）：`transmission = 0`、`metalness = 0`，抛光面 `roughness = 0.1`、珍珠 `roughness = 0.25`；`color` 取色样（`gem.body ?? gem.color ?? gem.pleo?.[0] ?? '#FFFFFF'`）转线性 RGB（珍珠另按深浅做 `c ** k`）写入 `baseColorFactor`；金属光泽的石头（写了 `metal` 的，如黄铁矿、铁陨石）`metalness = 1`，`color` 直接取 `metal.f0`（本来就是线性 RGB，同样按深浅做 `c ** k`），铁陨石的蚀纹不随文件导出；折射率不为 `1.5` 时同样带 `KHR_materials_ior`（若带 `coat` 亦附带 `KHR_materials_iridescence`）。
 - **节点 `extras` 字段**（由导出网格节点的 `userData` 写入 glTF `nodes[0].extras`）：
   - `recipe`：规整后的标准配方字符串（同 `el.line`）
   - `gem`：合并后的完整宝石数据对象（雾、丝、闪片、晕彩、变色、多色性、荧光等 glTF 无法直接表达的光学属性原样保留于此）

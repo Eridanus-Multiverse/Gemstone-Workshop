@@ -169,7 +169,7 @@ export const STEP = { wall: 0.12, foot: 0.15, floor: 0.08, warm: [1, 1, 1], key:
 //   斜 30° 时小图上四到六成的地方主要是从近相机那侧亭部漏下去、看见底的，再加照墙脚的：底 0.3、墙脚 0.5，这些地方是深的体色，
 //   底 0.2 时阿斯切小图八成多暗下去，布和底一起压暗（底 0.06）时台子上那颗也四分之三暗下去；底再亮，台子上那颗台面透成一扇浅薄荷窗
 export const STEPT = { wall: 0.12, foot: 0.5, floor: 0.3, lens: [12, 3, 1], warm: [1, 1, 1], key: [BOX.key[0], 0.6, 4, 16, 115], fill: [BOX.fill[0], 0.3, 4], cards: [[110, 60, 20, 14, 0.04], [300, 40, 12, 15, 0.04]], gain: 1.4 };
-export const stepCut = cut => /^(emerald|asscher|baguette)$/.test(cut);
+export const stepCut = cut => /^(emerald|asscher|baguette|shield|kite|hexagon|octagon|lozenge|trapezoid|bullet|scissors)$/.test(cut);
 
 // 白纸的反光从底部和四周补进来。保留原棚的灯位、镜头孔和黑旗，让暗面仍有层次。
 export function paperBox(cut, dimmed, amount) {

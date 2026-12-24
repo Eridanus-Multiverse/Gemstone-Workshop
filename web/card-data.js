@@ -1,4 +1,4 @@
-import { SPECIES, CUTN, PATS, depthAt, nameAt } from './gems.js';
+import { GEMS, SPECIES, CUTN, PATS, depthAt, nameAt } from './gems.js';
 import { carats } from './carat.js';
 import { treatCard } from './loose.js';
 import { SHAPEN } from './pearl.js';
@@ -61,6 +61,10 @@ async function stoneImage(stone) {
   }
 }
 
+// 光路图和切工线稿照这几样现画。写了 body 的石头不透亮，光进不去；花卡给的是花瓣那颗，没有单独的几何体
+const optic = (g, cut, geometry) => ({ n: g.ior && [g.ior].flat().reduce((sum, x, _, all) => sum + x / all.length, 0),
+  disp: g.disp, cut, clear: !g.body, geometry });
+
 export function stoneCard(stone) {
   const g = stone.gem, s = stone.parsed, line = stone.line, k = depthAt(g, s.t);
   const sp = SPECIES[g.species] ?? {};
@@ -98,24 +102,29 @@ export function stoneCard(stone) {
   if (pleo) rows.push(pleo);
   if (g.from) rows.push(['产地', g.from]);
   if (treat) rows.push(['处理', treat]);
-  return { line, noStr, cnName, cutWord, L, enSub, family, variety, common, pleo, axes, line1, line2, rows, image: () => stoneImage(stone) };
+  return { line, noStr, cnName, cutWord, L, enSub, family, variety, common, pleo, axes, line1, line2, rows, image: () => stoneImage(stone),
+    optic: optic(g, g.cut, stone.mesh.geometry) };
 }
 
 // 只让拍花的卡加载花头与棚。没有独立心石的花按实物记金蕊、连雕或空心。
 export async function flowerCard(kind, value, depth) {
   const { KINDS } = await import('./flower.js');
   if (!Object.hasOwn(KINDS, kind)) return null;
-  const { petalColor } = await import('./flower-order.js');
+  const { petalColor, order } = await import('./flower-order.js');
   const { flowerShot } = await import('./flower-shot.js');
-  const K = KINDS[kind], { petal, label, t } = petalColor(kind, value, depth);
+  const K = KINDS[kind], { petal, label, t, key, cut } = petalColor(kind, value, depth);
   const enSub = { sakura: 'Cherry Blossom', forgetmenot: 'Forget-me-not', daisy: 'Daisy', violet: 'Violet', rose: 'Rose',
     lily: 'Lily of the Valley', 'lily-pearl': 'Lily of the Valley', narcissus: 'Narcissus', platycodon: 'Balloon Flower',
     mume: 'Plum Blossom', hydrangea: 'Hydrangea', tulip: 'Tulip' }[kind];
   const center = K.stones.center ?? ({ rose: '同料连雕', mume: '金蕊', tulip: '金蕊' }[kind] ?? '无独立心石');
   const cnName = K.cn, line1 = '花瓣 · ' + label, line2 = '花心 · ' + center;
+  // 两行用料之外，金件和瓣石的物性也照实记，卡背要用。金名跟 metal.js 的牌号一致
+  const g = GEMS[key], [treat] = treatCard(g), gold = { yellow: '18K黄金' }[order(kind, value, depth).metal];
+  const facts = [['金件', gold], ['折射率', g.ior && [g.ior].flat().join('–')], ['色散', g.disp], ['比重', g.sg], ['硬度', g.hard && [g.hard].flat().join('–')], ['处理', treat]]
+    .filter(([, value]) => value != null).map(([label, value]) => [label, String(value)]);
   const line = [cnName, line1, '深浅' + (+t.toFixed(6)), line2].join('，');
   return { kind, petal, t, line, noStr: hashNo(line), cnName, cutWord: '宝石花', enSub, line1, line2,
-    rows: [['花瓣', label], ['花心', center]], image: () => flowerShot(kind, petal, 1280, t) };
+    rows: [['花瓣', label], ['花心', center], ...facts], optic: optic(g, cut), image: () => flowerShot(kind, petal, 1280, t) };
 }
 
 const LEAD_PUNCT = /^[，。、；：！？,.!?;:）」』》】\)”’]/;
@@ -199,7 +208,7 @@ export function cardFields(card, { by, msg, date, palette, photo, zoom }) {
     no: card.noStr.replace(/^No\. /, ''), date: `${d} · ${roman} · ${y}`, stamp: iso.replaceAll('-', '.'),
     longDate: `${y} 年 ${m} 月 ${d} 日`, by, msg, lines: splitDedication(msg), photo, zoom, flower,
     values: values.map(x => x || '—'), cut: row.切工, weight: row.重量, dims: row.尺寸,
-    flowerRows: flower ? [['花名', name], ...card.rows, ['署名', by || '—']] : [],
-    color, swatches, origin: row.产地,
+    flowerRows: flower ? [['花名', name], ...card.rows.slice(0, 2), ['署名', by || '—']] : [], metal: row.金件,
+    color, swatches, origin: row.产地, optic: card.optic,
   };
 }

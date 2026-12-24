@@ -15,7 +15,17 @@ export function measure(mesh) {
   const u = mesh.material.uniforms ?? {}, d = mesh.material.defines ?? {}, geo = mesh.geometry;
   let L, W, V = 0;
   if (u.radius) [L, W, V] = geo.userData.pearl ?? [2 * u.radius.value, 2 * u.radius.value, Math.PI / 6 * (2 * u.radius.value) ** 3];   // 珍珠：正圆是球；别的形状长出来时量好了（pearl.js：长、宽是外框最长的两边，体积按散度定理）
-  else if (u.R) {
+  else if (d.SHAPE >= 4) {
+    // 成形蛋面的网格即成品。按每个三角面的有向体积称重，磨顶的亭部也算在内。
+    const p = geo.attributes.position, I = geo.index.array;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i=0; i<I.length; i+=3) {
+      a.fromBufferAttribute(p,I[i]); b.fromBufferAttribute(p,I[i+1]); c.fromBufferAttribute(p,I[i+2]);
+      V += a.dot(b.cross(c));
+    }
+    V = Math.abs(V)/6;
+    L = 2*u.R.value.x; W = 2*u.R.value.y;
+  } else if (u.R) {
     const { x: a, y: b, z: c } = u.R.value;
     [L, W] = [2 * Math.max(a, b), 2 * Math.min(a, b)];
     if (d.SHAPE === 1) {   // 糖塔：超椭圆面积 4a²∫₀¹(1 − xⁿ)^(1/n)dx，数值积

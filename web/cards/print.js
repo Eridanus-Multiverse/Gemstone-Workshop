@@ -1,4 +1,8 @@
 import { drawCaustics } from '../caustics.js';
+import { parcel } from './parcel.js';
+import { postcard } from './postcard.js';
+import { letter } from './letter.js';
+import { treatise } from './treatise.js';
 
 // 纸张、固定徽章和装饰来自排版器定稿。所有可变内容均由同一个 400 × 500 画板绘制。
 // 堂内缩略图、翻面、放大、导出只改变分辨率，不从屏幕抓图。
@@ -8,6 +12,12 @@ export const designs = {
   C: { name: '现代画廊', dark: ['深蓝','#0b264c'], light: ['棉白','#f9f9f8'], center: 196, size: 200 },
   E: { name: '法式缎带', dark: ['黑樱桃','#761d2f'], light: ['粉白','#f9d9df'], center: 177, size: 190 },
   F: { name: '格纸手帐', dark: ['暮藤','#454270'], light: ['雾紫','#eae4f6'], center: 220, size: 218 },
+  // 往后的款式一款一个文件，墨色、彩光范围和排版都在自己那份里。摘掉一款就删这一行、那份文件和它的底纸，再重拼缩略图。
+  // 只有 facets.js 是 H 和 J 合用的，ray.js 只归 J。
+  G: parcel,
+  H: postcard,
+  I: letter,
+  J: treatise,
 };
 
 const serif = '"Atelier Roman", "Gem Serif", "Songti SC", serif';
@@ -31,7 +41,8 @@ export async function papers(id, tone) {
 
 export function fonts(text) {
   return Promise.allSettled([
-    document.fonts.load('16px "Gem Serif"', text + labels.join('') + '宝石花工坊未记录毫克拉取色花名花瓣花心署名年月日三二性产地'),
+    document.fonts.load('16px "Gem Serif"', text + labels.join('') + '宝石花工坊未记录毫克拉取色花名花瓣花心署名年月日三二性产地' +
+      Object.values(designs).map(d => d.glyphs ?? '').join('')),
     document.fonts.load('22px "Atelier Roman"'), document.fonts.load('italic 16px "Atelier Roman"'),
     document.fonts.load('48px "Atelier Script"'),
   ]);
@@ -54,7 +65,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
     E: dark ? ['#f3e1d9','#dabeaf','#ffc0c5'] : ['#65444a','#8e515f','#a02d43'],
     F: dark ? ['#fff8fc','#e7dbfb','#ffcfdf'] : ['#493d65','#675679','#975981'],
   };
-  const [ink, sub, accent] = inks[id];
+  const [ink, sub, accent] = designs[id].inks?.[tone] ?? inks[id];
   const foil = ctx.createLinearGradient(55,0,345,0);
   (dark ? ['#bd9052','#ffe9ad','#d3af6b','#fff0b8','#c89f60'] :
     ['#634012','#9d7333','#74531e','#956726','#634012']).forEach((c,i) => foil.addColorStop(i/4,c));
@@ -89,7 +100,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
     const parts = [...msg].length <= oneLine && !msg.includes('\n') ? [msg] : lines;
     parts.forEach((part,i) => text(part,x,y+(i-(parts.length-1)/2)*spacing,px,width,align,fill,tracking));
   }
-  function palette(x,y,width,box=false) {
+  function palette(x,y,width,box=false,edge=null) {
     const w = box ? 18 : 14;
     const wordWidth = width - swatches.length*(w+4)-10;
     ctx.save();
@@ -97,8 +108,10 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
     let left = x - Math.min(wordWidth, ctx.measureText(color[1]).width+8) - 12 - swatches.length*(w+4);
     for (const hue of swatches) {
       ctx.fillStyle = hue;
-      if (box) ctx.fillRect(left,y-5,w,10);
-      else {
+      if (box) {
+        ctx.fillRect(left,y-5,w,10);
+        if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = .6; ctx.strokeRect(left,y-5,w,10); }   // 深色底上的深色色样要一道细边才看得见
+      } else {
         ctx.beginPath(); ctx.arc(left+w/2,y,6.6,0,Math.PI*2); ctx.fill();
       }
       left += w+4;
@@ -123,7 +136,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
     const edge = size * data.zoom / 100;
     const { lightPose, optics } = data;
     if (optics && dark && !thumb) {
-      const [top, bottom] = { A:[97,294], B:[24,292], C:[66,299], E:[57,265], F:[114,336] }[id];
+      const [top, bottom] = designs[id].glow ?? { A:[97,294], B:[24,292], C:[66,299], E:[57,265], F:[114,336] }[id];
       ctx.save();
       ctx.scale(1/2.7,1/2.7);
       lightPose.previous = drawCaustics(ctx, {
@@ -134,10 +147,16 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
     ctx.save();
     ctx.translate(200,center);
     if (flower) ctx.rotate(lightPose.spin);
+    // 款式给了 shade 才有影子：[颜色, 虚多少, 右移, 下移]，照石头自己的轮廓落在纸上
+    for (const [colour,blur,dx,dy] of designs[id].shade?.[tone] ?? []) {
+      ctx.save(); ctx.shadowColor = colour; ctx.shadowBlur = blur*scale; ctx.shadowOffsetX = dx*scale; ctx.shadowOffsetY = dy*scale;
+      ctx.drawImage(photo,-edge/2,-edge/2,edge,edge); ctx.restore();
+    }
     ctx.drawImage(photo,-edge/2,-edge/2,edge,edge);
     ctx.restore();
   }
-  if (id === 'A') {
+  if (designs[id].paint) designs[id].paint({ ctx, data, dark, back, ink, sub, accent, labels, text, palette });
+  else if (id === 'A') {
     text('Nº '+no,43,449,13,96,'left',accent,.85);
     text(date,357,449,13,104,'right',accent,.85);
     if (!back) {

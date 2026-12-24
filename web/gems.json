@@ -7,9 +7,13 @@
     "blue-diamond": {"cn": "蓝钻", "color": "#85A5CF", "depth": [0.2, 3.2], "grades": [[0, "微"], [0.3, "微浅"], [0.45, "浅"], [0.65, "淡彩"], [1, "中彩"], [1.5, "浓彩"], [2.2, "艳彩"], [2.9, "深彩"]], "uv": ["惰性", "惰性"], "phos": "中橙红"},
     "green-diamond": {"cn": "绿钻", "color": "#B0D5A3", "depth": [0.3, 3], "grades": [[0, "浅"], [0.6, "淡彩"], [1, "中彩"], [1.6, "浓彩"], [2.4, "艳彩"]], "uv": ["弱绿", "极弱绿"]},
     "orange-diamond": {"cn": "橙钻", "color": "#F3AC62", "depth": [0.4, 2.6], "grades": [[0, "淡彩"], [0.8, "中彩"], [1.3, "浓彩"], [2, "艳彩"]], "uv": ["弱橙黄", "极弱橙"]},
-    "champagne-diamond": {"cn": "香槟钻", "color": "#DCBA8A", "depth": [0.3, 3.2], "names": [[0, "香槟钻"], [2.8, "干邑钻"]], "grades": [[0, "C1"], [0.45, "C2"], [0.7, "C3"], [1, "C4"], [1.4, "C5"], [2, "C6"], [2.8, "C7"]], "uv": ["弱黄绿", "极弱绿"]},
+    "champagne-diamond": {"cn": "香槟钻", "aka": ["棕钻"], "color": "#DCBA8A", "depth": [0.3, 3.2], "names": [[0, "香槟钻"], [2.8, "干邑钻"]], "grades": [[0, "C1"], [0.45, "C2"], [0.7, "C3"], [1, "C4"], [1.4, "C5"], [2, "C6"], [2.8, "C7"]], "uv": ["弱黄绿", "极弱绿"]},
     "red-diamond": {"cn": "红钻", "color": "#DD3861", "depth": [0.9, 1.5], "grades": [[0, "彩红"]], "uv": ["弱蓝", "惰性"]},
-    "black-diamond": {"cn": "黑钻", "from": "津巴布韦马朗格", "color": "#2A2A2A", "path": 0.004, "room": "dark", "book": "dark", "depth": [1, 1], "grades": [[0, "彩黑"]], "uv": ["极弱黄", "惰性"]}
+    "black-diamond": {"cn": "黑钻", "from": "津巴布韦马朗格", "color": "#2A2A2A", "path": 0.004, "room": "dark", "book": "dark", "depth": [1, 1], "grades": [[0, "彩黑"]], "uv": ["极弱黄", "惰性"]},
+    "grey-diamond": {"cn": "灰钻", "color": "#A9AFB4", "depth": [0.3, 2.2]},
+    "purple-diamond": {"cn": "紫钻", "color": "#C0A2C6", "depth": [0.3, 2.2]},
+    "white-diamond": {"cn": "白色彩钻", "aka": ["乳白钻", "乳白钻石", "奶钻"], "color": "#FBFBF8", "haze": 2.5, "depth": [1, 1]},
+    "chameleon-diamond": {"cn": "变色龙钻石", "aka": ["变色龙钻", "变色龙彩钻"], "note": "受热或久放暗处会从黄绿变黄", "color": "#B2AE58", "depth": [0.5, 2.2], "uv": ["中黄", "中黄"], "phos": "强黄"}
   }},
   "corundum": {"cn": "刚玉", "en": "Corundum", "ior": 1.766, "disp": 0.018, "biref": 0.008, "sign": -1, "hard": 9, "sg": 4.00, "cut": "oval", "treat": "加热", "heated": true, "treats": {"有烧": {}, "无烧": {"treat": null, "heated": false}, "焰熔法合成": {"treat": "焰熔法", "heated": false, "synth": true}}, "zoning": {"palette": ["yellow-sapphire", "sapphire", "green-sapphire", "teal-sapphire", "white-sapphire"], "types": ["half", "three"]}, "silk": {"dirs": 3, "cell": 0.015, "r": 0.0001, "fill": 0, "max": 0.45, "len": 0.003, "lenMax": 0.05, "gain": 1.0, "n": 2.75}, "colors": {
     "ruby": {"cn": "红宝石", "color": "#ED2750", "depth": [0.3, 2.5], "names": [[0, "粉色蓝宝石"], [0.6, "红宝石"]], "grades": [[0.95, "鸽血红"], [1.7, "牛血红"]], "treat": "加热", "uv": ["极强红", "强红"], "dayfl": "低铁",
@@ -17,7 +21,7 @@
     "sapphire": {"cn": "蓝宝石", "color": "#3861E1", "depth": [0.2, 2.2], "grades": [[0, "淡蓝"], [0.4, "矢车菊蓝"], [0.85, "皇家蓝"], [1.7, "墨水蓝"]], "uv": ["惰性", "惰性"]},
     "padparadscha": {"cn": "帕帕拉恰", "color": "#F6A09A", "depth": [0.4, 1.6], "uv": ["中橙红", "弱橙红"]},
     "purple-sapphire": {"cn": "紫色蓝宝石", "color": "#C450DA", "depth": [0.3, 2], "uv": ["中红", "弱红"]},
-    "yellow-sapphire": {"cn": "黄色蓝宝石", "color": "#F7D654", "depth": [0.25, 2.2], "grades": [[1.5, "金黄"]], "uv": ["强橙", "弱橙黄"]},
+    "yellow-sapphire": {"cn": "黄色蓝宝石", "aka": ["金色蓝宝石"], "color": "#F7D654", "depth": [0.25, 2.2], "grades": [[1.5, "金黄"]], "uv": ["强橙", "弱橙黄"]},
     "orange-sapphire": {"cn": "橙色蓝宝石", "color": "#F9A04F", "depth": [0.4, 2], "uv": ["中橙", "弱橙"]},
     "green-sapphire": {"cn": "绿色蓝宝石", "color": "#76B389", "depth": [0.4, 2], "uv": ["惰性", "极弱橙红"]},
     "teal-sapphire": {"cn": "蓝绿色蓝宝石", "color": "#5BABBB", "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
@@ -26,7 +30,8 @@
     "white-sapphire": {"cn": "白色蓝宝石", "color": "#FFFFFF", "uv": ["中橙红", "极弱橙红"]},
     "star-ruby": {"cn": "星光红宝石", "color": "#B8204A", "depth": [0.5, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.0}, "uv": ["强红", "中红"], "dayfl": "低铁", "treat": "未处理", "heated": false, "treats": null},
     "star-sapphire": {"cn": "星光蓝宝石", "color": "#3F5CA8", "depth": [0.3, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.0}, "uv": ["惰性", "惰性"], "treat": "未处理", "heated": false, "treats": null},
-    "black-star-sapphire": {"cn": "黑星光蓝宝石", "from": "泰国", "color": "#261F15", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 6, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.78}, "aka": ["黑色星光蓝宝石"], "uv": ["惰性", "惰性"], "treat": "未处理", "heated": false, "treats": null, "cab": {"light": 1, "deep": 1.4, "turn": 13}}
+    "black-star-sapphire": {"cn": "黑星光蓝宝石", "from": "泰国", "color": "#261F15", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 6, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.78}, "aka": ["黑色星光蓝宝石"], "uv": ["惰性", "惰性"], "treat": "未处理", "heated": false, "treats": null, "cab": {"light": 1, "deep": 1.4, "turn": 13}},
+    "trapiche-ruby": {"cn": "达碧兹红宝石", "body": "#A81C38", "haze": 10, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "seed": 5, "vein": {"type": "cross", "arms": 3, "own": true, "x": [0.02, 0.004, 4.5, 0.01], "colors": [{"body": "#A81C38"}, {"body": "#EDE0B8", "haze": 30}, {"body": "#CC7884", "haze": 20}]}, "depth": [0.4, 2], "treat": "未处理", "heated": false, "treats": null}
   }},
   "beryl": {"cn": "绿柱石", "en": "Beryl", "ior": 1.577, "disp": 0.014, "biref": 0.006, "sign": -1, "hard": [7.5, 8], "sg": 2.73, "cut": "emerald", "silk": {"dirs": 1, "cell": 0.03, "r": 0.0012, "fill": 0, "max": 0.5, "len": 0.3, "gain": 1.2}, "colors": {
     "emerald": {"cn": "祖母绿", "color": "#148C55", "depth": [0.3, 1.6], "names": [[0, "绿色绿柱石"], [0.55, "祖母绿"]], "garden": true, "fiss": 0.3, "fill": {"n": 1.52, "rim": 0.1}, "uv": ["弱红", "极弱红"],
@@ -37,96 +42,302 @@
     "peach-morganite": {"cn": "桃色摩根石", "sg": 2.81, "color": "#F9E2CF", "depth": [0.5, 2.5], "uv": ["极弱粉", "惰性"]},
     "heliodor": {"cn": "金绿柱石", "sg": 2.77, "color": "#F8E07A", "depth": [0.3, 2.5], "uv": ["惰性", "惰性"]},
     "red-beryl": {"cn": "红色绿柱石", "sg": 2.68, "color": "#E75089", "depth": [0.5, 2.2], "ior": 1.57, "uv": ["惰性", "惰性"]},
-    "goshenite": {"cn": "透绿柱石", "sg": 2.77, "color": "#FFFFFF", "uv": ["惰性", "惰性"]}
+    "goshenite": {"cn": "透绿柱石", "sg": 2.77, "color": "#FFFFFF", "uv": ["惰性", "惰性"]},
+    "emerald-cats-eye": {"cn": "祖母绿猫眼", "from": "哥伦比亚", "color": "#2FA468", "haze": 3, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.03, "r": 0.0012, "fill": 0.5, "max": 0.5, "len": 0.25, "gain": 1.2}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]},
+    "trapiche-emerald": {"cn": "达碧兹祖母绿", "aka": ["达碧兹"], "from": "哥伦比亚", "body": "#12884F", "haze": 12, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "seed": 5, "vein": {"type": "cross", "arms": 3, "own": true, "x": [0.015, 0.0055, 3.5, 0.008], "colors": [{"body": "#12884F"}, {"body": "#0C0E0C", "haze": 40}, {"body": "#14442E", "haze": 24}]}, "depth": [0.4, 2]}
+  }},
+  "pezzottaite": {"cn": "草莓红绿柱石", "en": "Pezzottaite", "ior": 1.613, "biref": 0.009, "sign": -1, "hard": 8, "sg": 3.09, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "pezzottaite": {"cn": "草莓红绿柱石", "aka": ["铯绿柱石"], "from": "马达加斯加", "pleo": ["#F58A7E", "#EE6BAE", "#EE6BAE"], "depth": [0.4, 2]}
+  }},
+  "euclase": {"cn": "蓝柱石", "en": "Euclase", "ior": 1.663, "disp": 0.016, "biref": 0.022, "sign": 1, "hard": [6.5, 7.5], "sg": 3.1, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "blue-euclase": {"cn": "蓝色蓝柱石", "from": "津巴布韦", "pleo": ["#A9C4DC", "#4F86D8", "#6FA6DC"], "depth": [0.3, 2.4]},
+    "green-euclase": {"cn": "蓝绿蓝柱石", "from": "巴西米纳斯吉拉斯", "color": "#BFE6DC", "depth": [0.4, 2.4]},
+    "colourless-euclase": {"cn": "无色蓝柱石", "color": "#FFFFFF"}
+  }},
+  "phenakite": {"cn": "硅铍石", "en": "Phenakite", "ior": 1.662, "disp": 0.015, "biref": 0.016, "sign": 1, "hard": [7.5, 8], "sg": 2.96, "cut": "brilliant", "uv": ["极弱蓝", "极弱蓝"], "colors": {
+    "phenakite": {"cn": "无色硅铍石", "color": "#FFFFFF"},
+    "yellow-phenakite": {"cn": "淡黄硅铍石", "color": "#F8EDB4", "depth": [0.4, 2]}
   }},
   "chrysoberyl": {"cn": "金绿宝石", "en": "Chrysoberyl", "ior": 1.75, "disp": 0.015, "biref": 0.009, "sign": 1, "hard": 8.5, "sg": 3.74, "cut": "cushion", "silk": {"dirs": 1, "cell": 0.015, "r": 0.0008, "fill": 0, "max": 0.7, "len": 0.3, "gain": 1.4}, "colors": {
-    "alexandrite": {"cn": "亚历山大变石", "from": "俄罗斯乌拉尔", "color": "#7DB8A6", "change": "#C06A92", "depth": [0.5, 2], "uv": ["弱红", "弱红"]},
+    "alexandrite": {"cn": "亚历山大变石", "aka": ["变石", "亚历山大石"], "from": "俄罗斯乌拉尔", "color": "#7DB8A6", "change": "#C06A92", "depth": [0.5, 2], "uv": ["弱红", "弱红"]},
     "alexandrite-brazil": {"cn": "亚历山大变石", "from": "巴西", "color": "#68B6AC", "change": "#B85E98", "depth": [0.5, 2], "uv": ["弱红", "弱红"]},
     "alexandrite-srilanka": {"cn": "亚历山大变石", "from": "斯里兰卡", "color": "#A9B87B", "change": "#B8735E", "depth": [0.5, 2.2], "uv": ["弱红", "弱红"]},
     "alexandrite-tanzania": {"cn": "亚历山大变石", "from": "坦桑尼亚", "color": "#80BA8F", "change": "#C2627C", "depth": [0.5, 2], "uv": ["弱红", "弱红"]},
     "chrysoberyl": {"cn": "金绿宝石", "color": "#E2EE7E", "depth": [0.3, 2.2], "uv": ["惰性", "惰性"]},
-    "cats-eye": {"cn": "金绿猫眼", "color": "#D9B44A", "depth": [0.4, 2], "haze": 4, "cut": "cabochon", "ratio": 0.8, "dome": 0.7, "silk": {"dirs": 1, "cell": 0.015, "r": 0.0008, "fill": 0.7, "max": 0.7, "len": 0.3, "gain": 1.4}, "uv": ["惰性", "惰性"]},
+    "cats-eye": {"cn": "金绿猫眼", "aka": ["猫眼", "金绿宝石猫眼"], "color": "#D9B44A", "depth": [0.4, 2], "haze": 4, "cut": "cabochon", "ratio": 0.8, "dome": 0.7, "silk": {"dirs": 1, "cell": 0.015, "r": 0.0008, "fill": 0.7, "max": 0.7, "len": 0.3, "gain": 1.4}, "uv": ["惰性", "惰性"]},
     "alexandrite-cats-eye": {"cn": "变石猫眼", "color": "#6AA587", "change": "#B86A86", "depth": [0.5, 2], "haze": 3.5, "cut": "cabochon", "ratio": 0.8, "dome": 0.7, "silk": {"dirs": 1, "cell": 0.015, "r": 0.0008, "fill": 0.7, "max": 0.7, "len": 0.3, "gain": 1.4}, "uv": ["弱红", "弱红"]}
   }},
   "spinel": {"cn": "尖晶石", "en": "Spinel", "ior": 1.718, "disp": 0.02, "hard": 8, "sg": 3.59, "cut": "cushion", "colors": {
     "red-spinel": {"cn": "红尖晶", "color": "#F0506C", "depth": [0.5, 2.5], "uv": ["强红", "弱红"], "dayfl": "低铁"},
     "mahenge-spinel": {"cn": "马亨盖尖晶", "color": "#F97CBC", "depth": [0.4, 2], "uv": ["强粉红", "弱红"]},
     "pink-spinel": {"cn": "粉尖晶", "color": "#F9CCE5", "depth": [0.3, 2], "uv": ["中红", "弱红"]},
-    "flame-spinel": {"cn": "火焰尖晶", "color": "#F99561", "depth": [0.4, 2], "uv": ["强橙红", "弱红"]},
+    "flame-spinel": {"cn": "火焰尖晶", "aka": ["橙色尖晶石"], "color": "#F99561", "depth": [0.4, 2], "uv": ["强橙红", "弱红"]},
     "cobalt-spinel": {"cn": "钴尖晶", "color": "#6189F3", "depth": [0.4, 2], "ior": 1.715, "uv": ["弱红", "惰性"]},
     "lavender-spinel": {"cn": "紫尖晶", "color": "#DAC4ED", "depth": [0.3, 2.5], "names": [[0, "薰衣草尖晶"], [1.2, "紫尖晶"]], "uv": ["弱红", "惰性"]},
     "grey-spinel": {"cn": "灰尖晶", "color": "#C4C8D2", "depth": [0.4, 3], "uv": ["惰性", "惰性"]},
-    "star-spinel": {"cn": "星光尖晶石", "from": "斯里兰卡", "color": "#A42DBD", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 0.54}, "cab": {"light": 3.4, "deep": 0.78, "turn": 13}}
+    "star-spinel": {"cn": "星光尖晶石", "from": "斯里兰卡", "color": "#A42DBD", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 0.54}, "cab": {"light": 3.4, "deep": 0.78, "turn": 13}},
+    "blue-spinel": {"cn": "蓝尖晶", "color": "#8494AE", "depth": [0.4, 2.4], "uv": ["惰性", "惰性"]},
+    "colour-change-spinel": {"cn": "变色尖晶石", "from": "斯里兰卡", "color": "#7488C8", "depth": [0.4, 2], "change": "#A874BE"},
+    "black-spinel": {"cn": "黑尖晶", "from": "泰国", "ior": 1.775, "sg": 3.8, "color": "#2A2A2A", "path": 0.004, "room": "dark", "book": "dark", "depth": [1, 1], "uv": ["惰性", "惰性"]},
+    "jedi-spinel": {"cn": "绝地尖晶石", "aka": ["绝地武士尖晶石", "绝地武士"], "from": "缅甸", "color": "#FF4A86", "depth": [0.5, 2.2], "uv": ["强红", "弱红"], "dayfl": "低铁"}
+  }},
+  "gahnite": {"cn": "锌尖晶石", "en": "Gahnite", "ior": 1.8, "hard": [7.5, 8], "sg": 4.4, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "blue-gahnite": {"cn": "蓝色锌尖晶石", "from": "尼日利亚", "color": "#5F86B8", "depth": [0.4, 2.6]},
+    "green-gahnite": {"cn": "蓝绿锌尖晶石", "color": "#5E9C93", "depth": [0.4, 2.6]}
+  }},
+  "taaffeite": {"cn": "塔菲石", "en": "Taaffeite", "ior": 1.723, "disp": 0.02, "biref": 0.004, "sign": -1, "hard": [8, 8.5], "sg": 3.61, "cut": "oval", "uv": ["极弱红", "弱黄绿"], "colors": {
+    "mauve-taaffeite": {"cn": "淡紫塔菲石", "from": "斯里兰卡", "color": "#DDC6EC", "depth": [0.4, 2.4]},
+    "pink-taaffeite": {"cn": "粉紫塔菲石", "from": "缅甸抹谷", "color": "#E59CC6", "depth": [0.4, 2.2]}
+  }},
+  "magnesiotaaffeite": {"cn": "镁塔菲石", "en": "Musgravite", "ior": 1.729, "disp": 0.02, "biref": 0.004, "sign": -1, "hard": [8, 8.5], "sg": 3.65, "cut": "cushion", "uv": ["极弱橙", "弱红"], "colors": {
+    "grey-musgravite": {"cn": "灰紫镁塔菲石", "aka": ["铍镁晶石"], "color": "#C6BCD0", "depth": [0.4, 2.6]},
+    "green-musgravite": {"cn": "灰绿镁塔菲石", "color": "#BCCBAE", "depth": [0.4, 2.4]}
+  }},
+  "sapphirine": {"cn": "假蓝宝石", "en": "Sapphirine", "ior": 1.713, "disp": 0.019, "biref": 0.006, "sign": -1, "hard": 7.5, "sg": 3.49, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "sapphirine": {"cn": "假蓝宝石", "from": "斯里兰卡", "pleo": ["#A9BFB4", "#5F8FD0", "#3F6BC0"], "depth": [0.35, 2]}
   }},
   "garnet": {"cn": "石榴石", "en": "Garnet", "ior": 1.76, "disp": 0.025, "hard": [7, 7.5], "cut": "brilliant", "uv": ["惰性", "惰性"], "silk": {"dirs": 2, "cell": 0.012, "r": 0.0004, "fill": 0, "max": 0.45, "len": 0.03, "gain": 1.0}, "colors": {
     "pyrope": {"cn": "镁铝榴石", "sg": 3.75, "color": "#D8282F", "depth": [0.6, 2.6], "ior": 1.746, "disp": 0.022},
-    "almandine": {"cn": "铁铝榴石", "sg": 4.12, "color": "#B4234F", "depth": [0.5, 2.6], "ior": 1.79, "disp": 0.024, "hard": 7.5},
-    "rhodolite": {"cn": "玫瑰榴石", "sg": 3.84, "color": "#EA89BC", "depth": [0.4, 2.2], "disp": 0.026},
+    "almandine": {"cn": "铁铝榴石", "aka": ["紫牙乌"], "sg": 4.12, "color": "#B4234F", "depth": [0.5, 2.6], "ior": 1.79, "disp": 0.024, "hard": 7.5},
+    "rhodolite": {"cn": "玫瑰榴石", "aka": ["红榴石", "罗德兰石榴石", "罗德兰"], "sg": 3.84, "color": "#EA89BC", "depth": [0.4, 2.2], "disp": 0.026},
     "spessartine": {"cn": "锰铝榴石", "sg": 4.15, "color": "#F9AD38", "depth": [0.4, 2.4], "ior": 1.8, "disp": 0.027, "names": [[0, "锰铝榴石"], [0.8, "芬达石"]]},
     "malaya": {"cn": "马拉亚石榴石", "sg": 3.82, "color": "#F9C4A0", "depth": [0.4, 2], "disp": 0.027},
-    "tsavorite": {"cn": "沙弗莱", "sg": 3.64, "color": "#7CE57C", "depth": [0.3, 2.4], "ior": 1.74, "disp": 0.028, "names": [[0, "薄荷榴石"], [0.6, "沙弗莱"]]},
-    "hessonite": {"cn": "桂榴石", "sg": 3.64, "color": "#E19A50", "depth": [0.5, 2.4], "ior": 1.745, "disp": 0.027},
-    "demantoid": {"cn": "翠榴石", "sg": 3.86, "color": "#B3ED6C", "depth": [0.3, 2.4], "ior": 1.888, "disp": 0.057, "hard": [6.5, 7]},
+    "tsavorite": {"cn": "沙弗莱", "aka": ["铬钒钙铝榴石"], "sg": 3.64, "color": "#7CE57C", "depth": [0.3, 2.4], "ior": 1.74, "disp": 0.028, "names": [[0, "薄荷榴石"], [0.6, "沙弗莱"]]},
+    "hessonite": {"cn": "桂榴石", "aka": ["贵榴石", "钙铝榴石"], "sg": 3.64, "color": "#E19A50", "depth": [0.5, 2.4], "ior": 1.745, "disp": 0.027},
+    "demantoid": {"cn": "翠榴石", "aka": ["钙铁榴石"], "sg": 3.86, "color": "#B3ED6C", "depth": [0.3, 2.4], "ior": 1.888, "disp": 0.057, "hard": [6.5, 7]},
     "topazolite": {"cn": "黄榴石", "sg": 3.90, "color": "#F2E06E", "depth": [0.3, 1.8], "ior": 1.888, "disp": 0.057, "hard": [6.5, 7]},
-    "colour-change-garnet": {"cn": "变色石榴石", "sg": 3.82, "color": "#A0B3C4", "change": "#CB6CAA", "depth": [0.5, 2], "disp": 0.027},
-    "star-garnet": {"cn": "星光石榴石", "from": "美国爱达荷州", "color": "#76112C", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 2, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.12, "ang": 70.53, "w": [1, 0.87]}, "sg": 4.12, "ior": 1.79, "disp": 0.024, "hard": 7.5, "aka": ["星光铁铝榴石"], "cab": {"light": 2, "deep": 1, "turn": -35}}
+    "colour-change-garnet": {"cn": "变色石榴石", "aka": ["蓝石榴石"], "sg": 3.82, "color": "#A0B3C4", "change": "#CB6CAA", "depth": [0.5, 2], "disp": 0.027},
+    "star-garnet": {"cn": "星光石榴石", "from": "美国爱达荷州", "color": "#76112C", "depth": [0.4, 2], "haze": 3, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 2, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.12, "ang": 70.53, "w": [1, 0.87]}, "sg": 4.12, "ior": 1.79, "disp": 0.024, "hard": 7.5, "aka": ["星光铁铝榴石"], "cab": {"light": 2, "deep": 1, "turn": -35}},
+    "hydrogrossular": {"cn": "水钙铝榴石", "aka": ["德兰士瓦玉", "南非玉", "特兰斯瓦尔玉"], "from": "南非", "ior": 1.7, "disp": 0.02, "agg": true, "sg": 3.35, "body": "#7DAE6C", "haze": 13, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.45, "stain": [0, 0.2], "grain": {"f0": [0.04, 0.04, 0.04], "cell": 0.045, "r": 0.28, "fill": 0.09, "clump": 0.12, "tilt": 0, "relief": 0, "blur": 10, "rough": 0.9}, "depth": [0.4, 2]},
+    "pink-hydrogrossular": {"cn": "粉色水钙铝榴石", "from": "南非", "ior": 1.7, "disp": 0.02, "agg": true, "sg": 3.35, "body": "#D8929A", "haze": 14, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.5, "stain": [0, 0.2], "depth": [0.4, 2]},
+    "mali-garnet": {"cn": "马里石榴石", "aka": ["马里榴石"], "from": "马里", "ior": 1.77, "disp": 0.035, "hard": 7, "sg": 3.67, "color": "#D4DC6A", "depth": [0.3, 2.4], "uv": ["惰性", "惰性"]},
+    "uvarovite": {"cn": "钙铬榴石", "from": "俄罗斯乌拉尔", "ior": 1.87, "disp": 0.018, "hard": 7.5, "sg": 3.77, "color": "#1E9048", "depth": [0.4, 1.8], "uv": ["惰性", "惰性"]},
+    "melanite": {"cn": "黑榴石", "ior": 1.875, "disp": 0.057, "hard": [6.5, 7], "sg": 3.9, "color": "#2A2826", "path": 0.004, "room": "dark", "book": "dark", "depth": [1, 1], "uv": ["惰性", "惰性"]},
+    "rainbow-garnet": {"cn": "彩虹石榴石", "aka": ["彩虹钙铁榴石"], "from": "日本奈良", "ior": 1.888, "disp": 0.057, "hard": [6.5, 7], "sg": 3.86, "body": "#5A3418", "haze": 30, "opaque": true, "cut": "cabochon", "room": "bright", "book": "dark", "depth": [0.5, 2], "veil": {"color": "#FFFFFF", "gain": 0.1, "lobe": 10, "tilt": [20, 60], "wave": 3, "scale": 0.3, "bands": {"w": 0.1, "lam": [0.3, 0.62], "turn": 30, "sect": true}}, "seed": 8}
   }},
   "tourmaline": {"cn": "碧玺", "en": "Tourmaline", "ior": 1.63, "disp": 0.017, "biref": 0.018, "sign": -1, "hard": [7, 7.5], "sg": 2.97, "cut": "emerald", "zoning": {"palette": ["rubellite", "verdelite", "indicolite", "achroite"], "types": ["half", "three", "core"]}, "silk": {"dirs": 1, "cell": 0.03, "r": 0.0015, "fill": 0, "max": 0.5, "len": 0.25, "gain": 1.2}, "colors": {
-    "rubellite": {"cn": "红碧玺", "color": "#E761A0", "depth": [0.25, 2.4], "names": [[0, "粉碧玺"], [0.75, "红碧玺"]], "uv": ["极弱红紫", "极弱红紫"]},
+    "rubellite": {"cn": "红碧玺", "aka": ["电气石", "卢比来"], "color": "#E761A0", "depth": [0.25, 2.4], "names": [[0, "粉碧玺"], [0.75, "红碧玺"]], "uv": ["极弱红紫", "极弱红紫"]},
     "verdelite": {"cn": "绿碧玺", "color": "#6EC285", "depth": [0.4, 3], "uv": ["惰性", "惰性"]},
     "cats-eye-tourmaline": {"cn": "碧玺猫眼", "color": "#5AA56E", "depth": [0.4, 2.5], "haze": 3.5, "cut": "cabochon", "ratio": 0.8, "dome": 0.7, "silk": {"dirs": 1, "cell": 0.03, "r": 0.0015, "fill": 0.5, "max": 0.5, "len": 0.25, "gain": 1.2}, "uv": ["惰性", "惰性"]},
     "indicolite": {"cn": "蓝碧玺", "color": "#61AACC", "depth": [0.4, 3], "uv": ["惰性", "惰性"]},
     "paraiba": {"cn": "帕拉伊巴", "axis": "z", "color": "#22D8EE", "depth": [0.3, 1.8], "uv": ["惰性", "惰性"]},
     "chrome-tourmaline": {"cn": "铬碧玺", "color": "#59DA89", "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
-    "canary-tourmaline": {"cn": "金丝雀碧玺", "axis": "z", "color": "#F6EA5E", "depth": [0.3, 1.8], "uv": ["惰性", "惰性"]},
+    "canary-tourmaline": {"cn": "金丝雀碧玺", "aka": ["黄碧玺", "黄色碧玺"], "axis": "z", "color": "#F6EA5E", "depth": [0.3, 1.8], "uv": ["惰性", "惰性"]},
     "achroite": {"cn": "无色碧玺", "axis": "z", "color": "#FFFFFF", "uv": ["惰性", "惰性"]},
     "watermelon": {"cn": "西瓜碧玺", "axis": "z", "zones": {"type": "core", "colors": ["rubellite", "achroite", "verdelite"], "at": [0.42, 0.52], "soft": 0.1}, "depth": [0.4, 2], "cut": "cushion"},
     "bicolour-tourmaline": {"cn": "双色碧玺", "zones": {"type": "half", "colors": ["rubellite", "verdelite"], "at": [0], "soft": 0.1}, "depth": [0.4, 2]},
-    "tricolour-tourmaline": {"cn": "三色碧玺", "zones": {"type": "three", "colors": ["verdelite", "achroite", "rubellite"], "at": [-0.3, 0.3], "soft": 0.12}, "depth": [0.4, 2]}
+    "tricolour-tourmaline": {"cn": "三色碧玺", "zones": {"type": "three", "colors": ["verdelite", "achroite", "rubellite"], "at": [-0.3, 0.3], "soft": 0.12}, "depth": [0.4, 2]},
+    "black-tourmaline": {"cn": "黑碧玺", "ior": 1.653, "sg": 3.2, "color": "#2A2A2A", "path": 0.004, "cut": "cushion", "room": "dark", "book": "dark", "depth": [1, 1]},
+    "dravite": {"cn": "褐碧玺", "aka": ["镁碧玺"], "ior": 1.64, "sg": 3.1, "color": "#C07A34", "depth": [0.35, 2.2]},
+    "pink-cats-eye-tourmaline": {"cn": "红碧玺猫眼", "color": "#D8587E", "haze": 3.5, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.03, "r": 0.0015, "fill": 0.5, "max": 0.5, "len": 0.25, "gain": 1.2}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2.2]}
   }},
   "topaz": {"cn": "托帕石", "en": "Topaz", "ior": 1.62, "disp": 0.014, "biref": 0.009, "sign": 1, "hard": 8, "sg": 3.53, "cut": "oval", "colors": {
     "imperial-topaz": {"cn": "帝王托帕", "color": "#F5A27A", "depth": [0.4, 2.2], "ior": 1.63, "uv": ["中橙黄", "弱黄"]},
     "sherry-topaz": {"cn": "雪莉托帕", "color": "#E9B67C", "depth": [0.4, 2.5], "uv": ["中橙黄", "弱黄"]},
     "pink-topaz": {"cn": "粉托帕", "color": "#F2A6C0", "depth": [0.3, 1.8], "uv": ["中橙黄", "极弱黄"]},
     "blue-topaz": {"cn": "蓝托帕", "color": "#A0E1F6", "depth": [0.25, 2.4], "ior": 1.61, "grades": [[0, "天空蓝"], [0.6, "瑞士蓝"], [1.4, "伦敦蓝"]], "treat": "辐照", "uv": ["弱黄绿", "惰性"]},
-    "white-topaz": {"cn": "无色托帕", "color": "#FFFFFF", "book": "dark", "uv": ["弱黄绿", "惰性"]},
-    "mystic-topaz": {"cn": "神秘托帕石", "en": "Mystic topaz", "base": "white-topaz", "color": "#FFFFFF", "treat": "镀膜", "coat": {"ti": 10, "n": 2.30, "nm": [165, 225]}, "uv": ["弱黄绿", "惰性"]}
+    "white-topaz": {"cn": "无色托帕", "aka": ["白托帕"], "color": "#FFFFFF", "book": "dark", "uv": ["弱黄绿", "惰性"]},
+    "mystic-topaz": {"cn": "神秘托帕石", "en": "Mystic topaz", "base": "white-topaz", "color": "#FFFFFF", "treat": "镀膜", "coat": {"ti": 10, "n": 2.30, "nm": [165, 225]}, "uv": ["弱黄绿", "惰性"]},
+    "yellow-topaz": {"cn": "黄托帕", "color": "#F8DA78", "depth": [0.3, 2.2], "uv": ["中橙黄", "弱黄"]},
+    "red-topaz": {"cn": "红托帕", "from": "巴西欧鲁普雷图", "color": "#E8506A", "ior": 1.63, "depth": [0.5, 1.8], "uv": ["弱橙黄", "弱黄"]}
+  }},
+  "zunyite": {"cn": "氯黄晶", "en": "Zunyite", "ior": 1.6, "hard": 7, "sg": 2.87, "cut": "trillion", "uv": ["强红", "强红"], "colors": {
+    "zunyite": {"cn": "氯黄晶", "from": "美国亚利桑那州夸茨赛特", "color": "#FFFFFF"}
+  }},
+  "danburite": {"cn": "赛黄晶", "en": "Danburite", "ior": 1.633, "disp": 0.017, "biref": 0.007, "sign": -1, "hard": 7, "sg": 3, "cut": "cushion", "uv": ["中天蓝", "弱天蓝"], "colors": {
+    "danburite": {"cn": "无色赛黄晶", "from": "墨西哥查尔卡斯", "color": "#FFFFFF"},
+    "yellow-danburite": {"cn": "金黄赛黄晶", "from": "马达加斯加", "color": "#F8E07C", "depth": [0.3, 2.2]},
+    "pink-danburite": {"cn": "淡粉赛黄晶", "from": "墨西哥查尔卡斯", "color": "#F9DEDC", "depth": [0.4, 2]}
+  }},
+  "jeremejevite": {"cn": "硼铝石", "en": "Jeremejevite", "ior": 1.644, "disp": 0.017, "biref": 0.008, "sign": -1, "hard": [6.5, 7.5], "sg": 3.29, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "blue-jeremejevite": {"cn": "蓝色硼铝石", "from": "纳米比亚", "pleo": ["#E6EEF8", "#8DB6F0", "#8DB6F0"], "depth": [0.3, 2.4]},
+    "yellow-jeremejevite": {"cn": "淡黄硼铝石", "from": "纳米比亚", "color": "#F6EBAE", "depth": [0.4, 2]},
+    "colourless-jeremejevite": {"cn": "无色硼铝石", "color": "#FFFFFF"}
+  }},
+  "johachidolite": {"cn": "硼铝钙石", "en": "Johachidolite", "ior": 1.72, "biref": 0.007, "sign": 1, "hard": 7.5, "sg": 3.45, "cut": "cushion", "uv": ["强蓝白", "弱蓝"], "colors": {
+    "johachidolite": {"cn": "硼铝钙石", "from": "缅甸抹谷", "color": "#F4C25A", "depth": [0.3, 2.2]}
+  }},
+  "poudretteite": {"cn": "硅硼钾钠石", "en": "Poudretteite", "ior": 1.521, "biref": 0.021, "sign": 1, "hard": 5, "sg": 2.52, "cut": "oval", "colors": {
+    "poudretteite": {"cn": "硅硼钾钠石", "from": "缅甸抹谷", "pleo": ["#E08CC6", "#F4DCE8", "#F4DCE8"], "depth": [0.35, 2.2]}
+  }},
+  "milarite": {"cn": "整柱石", "en": "Milarite", "ior": 1.54, "biref": 0.003, "sign": -1, "hard": [5.5, 6], "sg": 2.535, "cut": "oval", "colors": {
+    "milarite": {"cn": "整柱石", "from": "墨西哥瓜纳华托", "color": "#E6EE9E", "depth": [0.3, 1.8]}
+  }},
+  "zektzerite": {"cn": "硅锆钠锂石", "en": "Zektzerite", "ior": 1.583, "biref": 0.002, "sign": -1, "hard": 6, "sg": 2.79, "cut": "princess", "uv": ["惰性", "弱黄"], "colors": {
+    "zektzerite": {"cn": "硅锆钠锂石", "from": "美国华盛顿州奥卡诺根县", "color": "#F4D2BC", "depth": [0.3, 1.6]}
+  }},
+  "boracite": {"cn": "方硼石", "en": "Boracite", "ior": 1.665, "disp": 0.024, "biref": 0.011, "sign": 1, "hard": [7, 7.5], "sg": 2.95, "cut": "cushion", "colors": {
+    "green-boracite": {"cn": "淡绿方硼石", "from": "德国", "color": "#B4DCC4", "depth": [0.35, 2.2], "uv": ["极弱绿", "惰性"]}
+  }},
+  "chambersite": {"cn": "锰方硼石", "en": "Chambersite", "ior": 1.738, "biref": 0.012, "sign": 1, "hard": 7, "sg": 3.5, "cut": "trillion", "uv": ["惰性", "惰性"], "colors": {
+    "chambersite": {"cn": "锰方硼石", "from": "美国得克萨斯", "color": "#A98AD6", "depth": [0.35, 2]}
   }},
   "zircon": {"cn": "锆石", "en": "Zircon", "ior": 1.95, "disp": 0.039, "biref": 0.059, "sign": 1, "axis": "z", "hard": 7.5, "sg": 4.70, "cut": "brilliant", "colors": {
     "blue-zircon": {"cn": "蓝锆石", "color": "#B3EDF9", "depth": [0.4, 2.2], "treat": "加热", "uv": ["惰性", "惰性"]},
-    "golden-zircon": {"cn": "金黄锆石", "color": "#F9DC8C", "depth": [0.3, 2], "uv": ["弱黄", "弱黄"]},
-    "red-zircon": {"cn": "红锆石", "color": "#F0A07C", "depth": [0.5, 2.5], "uv": ["弱黄", "弱黄"]},
+    "golden-zircon": {"cn": "金黄锆石", "aka": ["黄锆石"], "color": "#F9DC8C", "depth": [0.3, 2], "uv": ["弱黄", "弱黄"]},
+    "red-zircon": {"cn": "红锆石", "aka": ["风信子石"], "color": "#F0A07C", "depth": [0.5, 2.5], "uv": ["弱黄", "弱黄"]},
     "green-zircon": {"cn": "绿锆石", "sg": 4.00, "color": "#C4E5B3", "depth": [0.5, 2], "ior": 1.8, "biref": 0.005, "hard": [6, 6.5], "uv": ["惰性", "惰性"]},
-    "white-zircon": {"cn": "无色锆石", "color": "#FFFFFF", "treat": "加热", "uv": ["中黄", "中黄"]}
+    "white-zircon": {"cn": "无色锆石", "aka": ["白锆石"], "color": "#FFFFFF", "treat": "加热", "uv": ["中黄", "中黄"]},
+    "orange-zircon": {"cn": "橙锆石", "color": "#F8B262", "depth": [0.4, 2.2], "uv": ["弱黄", "弱黄"]},
+    "brown-zircon": {"cn": "褐锆石", "color": "#A88768", "depth": [0.35, 2.4], "uv": ["弱黄", "弱黄"]}
+  }},
+  "scheelite": {"cn": "白钨矿", "en": "Scheelite", "ior": 1.928, "disp": 0.038, "biref": 0.017, "sign": 1, "hard": [4.5, 5], "sg": 6.1, "cut": "brilliant", "uv": ["惰性", "强天蓝"], "colors": {
+    "orange-scheelite": {"cn": "橙黄白钨矿", "aka": ["钨酸钙矿"], "from": "中国四川平武", "color": "#F8B45E", "depth": [0.3, 2.4]},
+    "yellow-scheelite": {"cn": "淡黄白钨矿", "color": "#F9EBA6", "depth": [0.3, 2]},
+    "colourless-scheelite": {"cn": "无色白钨矿", "color": "#FFFFFF"}
+  }},
+  "huebnerite": {"cn": "钨锰矿", "en": "Huebnerite", "ior": 2.245, "biref": 0.13, "sign": 1, "hard": [4, 4.5], "sg": 7.15, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "huebnerite": {"cn": "钨锰矿", "from": "秘鲁帕斯托布埃诺", "color": "#A8361C", "path": 0.3, "depth": [0.6, 2]}
+  }},
+  "powellite": {"cn": "钼钙矿", "en": "Powellite", "ior": 1.979, "disp": 0.058, "biref": 0.01, "sign": 1, "hard": [3.5, 4], "sg": 4.23, "cut": "brilliant", "uv": ["弱黄", "中黄"], "colors": {
+    "yellow-powellite": {"cn": "草黄钼钙矿", "from": "印度纳西克", "color": "#EFCB62", "depth": [0.35, 2.2]},
+    "blue-powellite": {"cn": "蓝绿钼钙矿", "from": "美国密歇根", "pleo": ["#5FAE94", "#3C78C0", "#3C78C0"], "depth": [0.35, 2]}
+  }},
+  "bastnasite": {"cn": "氟碳铈矿", "en": "Bastnäsite", "ior": 1.77, "disp": 0.024, "biref": 0.1, "sign": 1, "hard": [4, 4.5], "sg": 4.99, "cut": "oval", "colors": {
+    "bastnasite": {"cn": "橙褐氟碳铈矿", "from": "巴基斯坦", "color": "#D07628", "depth": [0.35, 2]}
+  }},
+  "parisite": {"cn": "氟碳钙铈矿", "en": "Parisite", "ior": 1.721, "biref": 0.1, "sign": 1, "hard": 4.5, "sg": 4.38, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "parisite": {"cn": "氟碳钙铈矿", "aka": ["氟碳铈钙石"], "from": "哥伦比亚穆索", "pleo": ["#C97A2C", "#E4BC78", "#E4BC78"], "depth": [0.4, 2]}
+  }},
+  "monazite": {"cn": "独居石", "en": "Monazite", "ior": 1.82, "biref": 0.045, "sign": 1, "hard": [5, 5.5], "sg": 5.15, "cut": "oval", "colors": {
+    "monazite": {"cn": "橙黄独居石", "color": "#DC9A3A", "depth": [0.35, 2]}
   }},
   "quartz": {"cn": "石英", "en": "Quartz", "ior": 1.547, "disp": 0.013, "biref": 0.009, "sign": 1, "hard": 7, "sg": 2.65, "cut": "oval", "zoning": {"palette": ["amethyst", "citrine", "smoky-quartz", "rock-crystal"], "types": ["half", "three"]}, "colors": {
-    "amethyst": {"cn": "紫水晶", "color": "#B572E2", "depth": [0.2, 3], "grades": [[0, "法兰西玫瑰"], [0.5, ""], [1.5, "西伯利亚"]], "uv": ["惰性", "惰性"]},
-    "citrine": {"cn": "黄水晶", "color": "#F9D870", "depth": [0.3, 3], "grades": [[0, "柠檬黄"], [0.7, ""], [1.8, "马德拉"]], "treat": "多是紫晶加热", "uv": ["惰性", "惰性"]},
+    "amethyst": {"cn": "紫水晶", "aka": ["紫晶"], "color": "#B572E2", "depth": [0.2, 3], "grades": [[0, "法兰西玫瑰"], [0.5, ""], [1.5, "西伯利亚"]], "uv": ["惰性", "惰性"]},
+    "citrine": {"cn": "黄水晶", "aka": ["黄晶"], "color": "#F9D870", "depth": [0.3, 3], "grades": [[0, "柠檬黄"], [0.7, ""], [1.8, "马德拉"]], "treat": "多是紫晶加热", "uv": ["惰性", "惰性"]},
     "ametrine": {"cn": "紫黄晶", "cut": "emerald", "zones": {"type": "half", "colors": ["amethyst", "citrine"], "at": [0], "soft": 0.15}, "depth": [0.4, 2]},
-    "smoky-quartz": {"cn": "烟晶", "color": "#DAC8B3", "depth": [0.3, 6], "names": [[0, "茶晶"], [1.2, "烟晶"], [4, "墨晶"]], "uv": ["惰性", "惰性"]},
+    "smoky-quartz": {"cn": "烟晶", "aka": ["茶水晶"], "color": "#DAC8B3", "depth": [0.3, 6], "names": [[0, "茶晶"], [1.2, "烟晶"], [4, "墨晶"]], "uv": ["惰性", "惰性"]},
     "prasiolite": {"cn": "绿水晶", "color": "#EAF5DA", "depth": [0.5, 2.2], "treat": "多是紫晶加热", "uv": ["惰性", "惰性"]},
-    "rock-crystal": {"cn": "白水晶", "color": "#FFFFFF", "uv": ["惰性", "惰性"]},
-    "rose-quartz": {"cn": "粉晶", "aka": ["芙蓉石", "蔷薇石英"], "color": "#F0B8C8", "path": 2.5, "room": "clear", "book": "dark", "haze": 3, "mottle": 0.35, "cut": "cabochon", "depth": [0.4, 2.5], "uv": ["惰性", "惰性"]},
-    "tigers-eye": {"cn": "虎眼石", "sg": 2.61, "from": "南非北开普", "body": "#865819", "haze": 20, "opaque": true, "gloss": "vitreous", "cut": "cabochon", "room": "bright", "ratio": 0.75, "dome": 0.7, "vein": {"type": "layer", "dir": 90, "tilt": [0, 3], "band": [0.035, 0.5, 0.22, 0.6], "x": [0, 1, 0.03, 0.18], "colors": [{"body": "#AE7D33"}, {"body": "#3C230E"}]}, "silk": {"dirs": 1, "fill": 0.8, "max": 1, "gain": 1.2, "spread": 2.5, "bend": 3, "bendLen": 0.06}, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
-    "rutilated-quartz": {"cn": "散发晶", "note": "金红石发晶", "aka": ["金红石发晶", "发晶"], "color": "#FFFFFF", "cut": "emerald", "book": "ice", "rutile": {"n": 12, "max": 64, "bundles": 4, "spread": 6, "width": 0.06, "loose": 0.25, "len": [0.25, 0.8], "r": [0.0007, 0.0045], "color": "#F4C752", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
+    "rock-crystal": {"cn": "白水晶", "aka": ["闪灵钻", "水晶", "白晶"], "color": "#FFFFFF", "uv": ["惰性", "惰性"]},
+    "rose-quartz": {"cn": "粉晶", "aka": ["芙蓉石", "蔷薇石英", "粉水晶", "芙蓉晶"], "color": "#F0B8C8", "path": 2.5, "room": "clear", "book": "dark", "haze": 3, "mottle": 0.35, "cut": "cabochon", "depth": [0.4, 2.5], "uv": ["惰性", "惰性"]},
+    "tigers-eye": {"cn": "虎眼石", "aka": ["虎睛石", "木变石"], "sg": 2.61, "from": "南非北开普", "body": "#865819", "haze": 20, "opaque": true, "gloss": "vitreous", "cut": "cabochon", "room": "bright", "ratio": 0.75, "dome": 0.7, "vein": {"type": "layer", "dir": 90, "tilt": [0, 3], "band": [0.035, 0.5, 0.22, 0.6], "x": [0, 1, 0.03, 0.18], "colors": [{"body": "#AE7D33"}, {"body": "#3C230E"}]}, "silk": {"dirs": 1, "fill": 0.8, "max": 1, "gain": 1.2, "spread": 2.5, "bend": 3, "bendLen": 0.06}, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
+    "rutilated-quartz": {"cn": "散发晶", "note": "金红石发晶", "aka": ["金红石发晶", "发晶", "金发晶"], "color": "#FFFFFF", "cut": "emerald", "book": "ice", "rutile": {"n": 12, "max": 64, "bundles": 4, "spread": 6, "width": 0.06, "loose": 0.25, "len": [0.25, 0.8], "r": [0.0007, 0.0045], "color": "#F4C752", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
     "rutilated-quartz-straight": {"cn": "顺发晶", "note": "金红石发晶", "aka": ["金红石发晶·顺发"], "color": "#FFFFFF", "cut": "emerald", "book": "ice", "rutile": {"n": 26, "max": 64, "bundles": 1, "dir": "long", "even": true, "spread": 2.2, "width": 0.3, "loose": 0, "len": [0.5, 1.1], "r": [0.0005, 0.0022], "color": "#F4C752", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
-    "phantom-quartz": {"cn": "幽灵水晶", "aka": ["绿幽灵"], "color": "#FFFFFF", "cut": "cabochon", "phantom": {"n": 3, "flip": true, "max": 4, "piece": 2.5, "pieceDust": 0.3, "tip": 0.55, "span": 0.5, "r": 0.45, "side": 0.3, "yaw": 10, "dust": 0.2, "cell": 0.15, "fade": 0.5, "color": ["#B9C4A6", "#5E7A42"], "gain": [28, 10]}, "uv": ["惰性", "惰性"]},
-    "star-rose-quartz": {"cn": "星光芙蓉石", "from": "马达加斯加", "color": "#FDCED5", "depth": [0.4, 2], "haze": 2.5, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.27, "max": 0.45, "len": 0.025, "gain": 0.12}, "aka": ["星光粉晶", "星光蔷薇石英"], "uv": ["惰性", "惰性"], "cab": {"light": 7.4, "deep": 0.45, "turn": 13, "milk": 0.25}}
+    "phantom-quartz": {"cn": "幽灵水晶", "aka": ["绿幽灵", "幽灵"], "color": "#FFFFFF", "cut": "cabochon", "phantom": {"n": 3, "flip": true, "max": 4, "piece": 2.5, "pieceDust": 0.3, "tip": 0.55, "span": 0.5, "r": 0.45, "side": 0.3, "yaw": 10, "dust": 0.2, "cell": 0.15, "fade": 0.5, "color": ["#B9C4A6", "#5E7A42"], "gain": [28, 10]}, "uv": ["惰性", "惰性"]},
+    "star-rose-quartz": {"cn": "星光芙蓉石", "from": "马达加斯加", "color": "#FDCED5", "depth": [0.4, 2], "haze": 2.5, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.27, "max": 0.45, "len": 0.025, "gain": 0.12}, "aka": ["星光粉晶", "星光蔷薇石英"], "uv": ["惰性", "惰性"], "cab": {"light": 7.4, "deep": 0.45, "turn": 13, "milk": 0.25}},
+    "aventurine": {"cn": "东陵石", "aka": ["砂金石英", "砂金石", "耀石英", "东陵玉", "绿东陵石", "印度玉"], "from": "印度", "agg": true, "color": "#CDEBD0", "haze": 5, "cut": "cabochon", "room": "clear", "gloss": "vitreous", "mottle": 0.35, "glitter": {"color": "#A6D0A2", "cell": 0.014, "r": 0.17, "fill": 0.3, "tilt": [0, 0], "spread": 0.45, "clump": [0.12, 0.3]}, "depth": [0.4, 2.2], "uv": ["极弱红", "惰性"]},
+    "hawks-eye": {"cn": "鹰眼石", "aka": ["蓝虎眼", "蓝虎眼石", "鹰睛石"], "from": "南非北开普", "sg": 2.61, "body": "#2C3E4C", "haze": 20, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "vein": {"type": "layer", "dir": 90, "tilt": [0, 3], "band": [0.035, 0.5, 0.22, 0.6], "x": [0, 1, 0.03, 0.18], "colors": [{"body": "#4C6476"}, {"body": "#10181F"}]}, "silk": {"dirs": 1, "fill": 0.8, "max": 1, "gain": 1.2, "spread": 2.5, "bend": 3, "bendLen": 0.06}, "ratio": 0.75, "dome": 0.7, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
+    "red-tigers-eye": {"cn": "红虎眼石", "aka": ["牛眼石"], "from": "南非北开普", "sg": 2.61, "body": "#6A2213", "haze": 20, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "vein": {"type": "layer", "dir": 90, "tilt": [0, 3], "band": [0.035, 0.5, 0.22, 0.6], "x": [0, 1, 0.03, 0.18], "colors": [{"body": "#8A3A20"}, {"body": "#280B07"}]}, "silk": {"dirs": 1, "fill": 0.8, "max": 1, "gain": 1.2, "spread": 2.5, "bend": 3, "bendLen": 0.06}, "ratio": 0.75, "dome": 0.7, "depth": [0.5, 1.8], "treat": "加热", "uv": ["惰性", "惰性"]},
+    "red-phantom-quartz": {"cn": "红幽灵", "note": "红色矿粉", "color": "#FFFFFF", "cut": "cabochon", "phantom": {"n": 3, "flip": true, "max": 4, "piece": 2.5, "pieceDust": 0.3, "tip": 0.55, "span": 0.5, "r": 0.45, "side": 0.3, "yaw": 10, "dust": 0.2, "cell": 0.15, "fade": 0.5, "color": ["#D8A48C", "#A8482C"], "gain": [28, 10]}, "uv": ["惰性", "惰性"]},
+    "white-phantom-quartz": {"cn": "白幽灵", "note": "白色矿粉", "color": "#FFFFFF", "cut": "cabochon", "phantom": {"n": 3, "flip": true, "max": 4, "piece": 2.5, "pieceDust": 0.3, "tip": 0.55, "span": 0.5, "r": 0.45, "side": 0.3, "yaw": 10, "dust": 0.2, "cell": 0.15, "fade": 0.5, "color": ["#F2F0EA", "#DAD6CC"], "gain": [28, 10]}, "uv": ["惰性", "惰性"]},
+    "titanium-quartz": {"cn": "钛晶", "from": "巴西巴伊亚", "note": "金红石板晶", "color": "#FFFDF8", "cut": "emerald", "book": "ice", "rutile": {"n": 22, "max": 64, "bundles": 2, "spread": 7, "width": 0.2, "loose": 0.1, "len": [0.4, 1.1], "r": [0.004, 0.013], "color": "#E2A83C", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
+    "red-rutilated-quartz": {"cn": "红发晶", "aka": ["铜发晶", "红铜发"], "color": "#FFF9F4", "cut": "emerald", "book": "ice", "rutile": {"n": 60, "max": 64, "bundles": 1, "spread": 6, "width": 0.32, "loose": 0, "len": [0.4, 1.1], "r": [0.0012, 0.0042], "color": "#C4562A", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
+    "green-hair-quartz": {"cn": "绿发晶", "note": "阳起石针", "color": "#F6FAF2", "cut": "emerald", "rutile": {"n": 64, "max": 64, "bundles": 1, "spread": 9, "width": 0.32, "loose": 0.2, "len": [0.4, 1.1], "r": [0.0008, 0.0028], "color": "#3E6A3A", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
+    "black-hair-quartz": {"cn": "黑发晶", "note": "黑碧玺针", "color": "#FFFFFF", "cut": "emerald", "rutile": {"n": 40, "max": 64, "bundles": 1, "spread": 12, "width": 0.3, "loose": 0.3, "len": [0.4, 1.1], "r": [0.0015, 0.006], "color": "#151312", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]},
+    "rabbit-hair-quartz": {"cn": "兔毛水晶", "aka": ["白兔毛"], "color": "#FFFDFA", "cut": "emerald", "rutile": {"n": 44, "max": 64, "hair": {"cell": 0.075, "r": 0.0005, "bend": 0.35, "fill": 3, "spread": 0.5, "clump": [0.25, 0.6], "flow": 0.8, "pass": 0.8, "gain": 1.6, "color": ["#FFFBF2", "#EAD2A8"]}}, "uv": ["惰性", "惰性"]},
+    "strawberry-quartz": {"cn": "草莓晶", "from": "哈萨克斯坦", "color": "#FFD6DE", "haze": 0.1, "cut": "cabochon", "room": "clear", "hair": {"cell": 0.06, "r": 0.0013, "fill": 1, "spread": 4, "clump": [0.3, 0.9], "flake": 0.06, "pass": 0.25, "gain": 0.9, "color": ["#C01822", "#7A0E14"]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "milky-quartz": {"cn": "乳石英", "color": "#FCFBF8", "haze": 4, "cut": "cabochon", "room": "clear", "mottle": 0.4, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "quartz-cats-eye": {"cn": "石英猫眼", "aka": ["水晶猫眼"], "from": "斯里兰卡", "color": "#D2CDA6", "haze": 3.5, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.3}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "morion": {"cn": "黑水晶", "note": "近黑的烟晶", "color": "#3A2C22", "path": 0.006, "depth": [1, 1], "uv": ["惰性", "惰性"], "room": "dark", "book": "dark"},
+    "lemon-quartz": {"cn": "柠檬晶", "aka": ["柠檬水晶"], "note": "辐照后再加热", "color": "#E4F07C", "depth": [0.4, 2.2], "treat": "辐照"},
+    "goethite-amethyst": {"cn": "针铁矿紫晶", "aka": ["超七", "超级七"], "note": "紫晶里包着针铁矿", "color": "#B98AE0", "haze": 0.1, "cut": "cabochon", "room": "clear", "hair": {"cell": 0.09, "r": 0.0014, "fill": 0.6, "spread": 10, "clump": [0.45, 0.5], "flake": 0.04, "pass": 0.25, "gain": 0.9, "color": ["#D8A040", "#8E2A1C"]}, "depth": [0.4, 2]},
+    "gold-coated-quartz": {"cn": "镀金水晶", "note": "白水晶镀金膜", "base": "rock-crystal", "color": "#9ADFF6", "treat": "镀膜", "coat": {"ti": 1, "n": 2.30, "nm": [45, 75], "span": [15, 82]}},
+    "gold-platinum-coated-quartz": {"cn": "镀金铂水晶", "note": "白水晶镀金铂膜", "base": "rock-crystal", "color": "#FBFAFF", "treat": "镀膜", "coat": {"ti": 1, "n": 2.30, "nm": [90, 140], "span": [88, 172]}},
+    "titania-coated-quartz": {"cn": "彩虹镀膜水晶", "note": "白水晶镀二氧化钛膜", "base": "rock-crystal", "color": "#FFFFFF", "treat": "镀膜", "coat": {"ti": 10, "n": 2.30, "nm": [110, 260]}},
+    "blue-aventurine": {"cn": "蓝东陵石", "aka": ["蓝色东陵石"], "note": "含蓝线石", "agg": true, "haze": 5, "cut": "cabochon", "room": "clear", "gloss": "vitreous", "mottle": 0.35, "color": "#B8D0F2", "glitter": {"color": "#B8CCF0", "cell": 0.014, "r": 0.17, "fill": 0.14, "tilt": [0, 0], "spread": 0.45, "clump": [0.12, 0.3]}, "depth": [0.4, 2.2]},
+    "purple-aventurine": {"cn": "紫东陵石", "aka": ["紫色东陵石"], "note": "含锂云母", "agg": true, "haze": 5, "cut": "cabochon", "room": "clear", "gloss": "vitreous", "mottle": 0.35, "color": "#DCC6EE", "glitter": {"color": "#DDB8EC", "cell": 0.014, "r": 0.17, "fill": 0.3, "tilt": [0, 0], "spread": 0.45, "clump": [0.12, 0.3]}, "depth": [0.4, 2.2]},
+    "red-rabbit-hair": {"cn": "红兔毛", "aka": ["红兔毛水晶", "维纳斯水晶"], "color": "#FFFDFA", "cut": "emerald", "rutile": {"n": 44, "max": 64, "hair": {"cell": 0.075, "r": 0.0005, "bend": 0.35, "fill": 3, "spread": 0.5, "clump": [0.25, 0.6], "flow": 0.8, "pass": 0.8, "gain": 1.6, "color": ["#D26A3C", "#7C2E18"]}}, "uv": ["惰性", "惰性"]},
+    "silver-rutilated-quartz": {"cn": "银发晶", "note": "白色金红石针", "color": "#FFFFFF", "cut": "emerald", "book": "ice", "rutile": {"n": 16, "max": 64, "bundles": 4, "spread": 6, "width": 0.06, "loose": 0.25, "len": [0.25, 0.8], "r": [0.0006, 0.003], "color": "#E9E7E1", "gain": [0.8, 0.4]}, "uv": ["惰性", "惰性"]}
+  }},
+  "pietersite": {"cn": "彼得石", "en": "Pietersite", "ior": [1.54, 1.55], "agg": true, "hard": [6.5, 7], "sg": 2.54, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "uv": ["弱绿", "中绿"], "colors": {
+    "blue-pietersite": {"cn": "蓝彼得石", "from": "纳米比亚奥乔", "body": "#5E7386", "haze": 40, "opaque": true, "seed": 17, "plume": {"form": "block", "base": "#0E1319", "size": 0.09, "long": 2.0, "fan": 0.35, "curl": 0.28, "jit": 360, "flow": 60, "tilt": 38, "spread": 9, "gain": 0.19, "fine": 0.0016, "colors": ["#8E9DAB", "#B48A4C", "#6E3C28"]}, "depth": [0.75, 1.5]},
+    "golden-pietersite": {"cn": "金彼得石", "from": "纳米比亚奥乔", "body": "#9A6A34", "haze": 40, "opaque": true, "seed": 5, "plume": {"form": "block", "base": "#1C0E08", "size": 0.09, "long": 2.0, "fan": 0.35, "curl": 0.28, "jit": 360, "flow": 60, "tilt": 38, "spread": 9, "gain": 0.23, "fine": 0.0016, "colors": ["#CC9350", "#7A4228", "#75899C"]}, "depth": [0.75, 1.5]},
+    "red-pietersite": {"cn": "红彼得石", "from": "纳米比亚奥乔", "body": "#7E3320", "haze": 40, "opaque": true, "seed": 14, "plume": {"form": "block", "base": "#1A0A08", "size": 0.09, "long": 2.0, "fan": 0.35, "curl": 0.28, "jit": 360, "flow": 60, "tilt": 38, "spread": 9, "gain": 0.22, "fine": 0.0016, "colors": ["#A8482C", "#6A2418", "#B58A48"]}, "depth": [0.75, 1.5]}
+  }},
+  "tiger-iron": {"cn": "铁虎眼", "en": "Tiger iron", "agg": true, "hard": [5, 7], "sg": 2.68, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "tiger-iron": {"cn": "铁虎眼", "from": "西澳皮尔巴拉", "body": "#8C5226", "haze": 40, "opaque": true, "seed": 17, "plume": {"form": "band", "base": "#1C0E08", "size": 0.2, "curl": 0.7, "turn": 20, "tilt": 22, "spread": 7, "gain": 0.17, "fray": 6, "fine": 0.0018, "colors": ["#C98F42", "#4F1D15", "#6E7078"]}, "depth": [0.75, 1.5]}
   }},
   "peridot": {"cn": "橄榄石", "en": "Peridot", "ior": 1.67, "disp": 0.02, "biref": 0.036, "sign": 1, "hard": [6.5, 7], "sg": 3.35, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
     "peridot": {"cn": "橄榄石", "color": "#C4ED6C", "depth": [0.3, 2.5]}
   }},
+  "tephroite": {"cn": "锰橄榄石", "en": "Tephroite", "ior": 1.7975, "agg": true, "hard": 6, "sg": 4.11, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "tephroite": {"cn": "锰橄榄石", "from": "美国新泽西富兰克林", "body": "#8A4A3C", "haze": 20, "mottle": 0.6, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "sinhalite": {"cn": "硼铝镁石", "en": "Sinhalite", "ior": 1.689, "disp": 0.018, "biref": 0.038, "sign": -1, "hard": [6.5, 7], "sg": 3.48, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "brown-sinhalite": {"cn": "金褐硼铝镁石", "from": "斯里兰卡", "pleo": ["#D9A24C", "#E6C878", "#C9A95A"], "depth": [0.3, 2.4]},
+    "yellow-sinhalite": {"cn": "淡黄硼铝镁石", "from": "斯里兰卡", "color": "#F2E3A0", "depth": [0.4, 2]}
+  }},
+  "clinohumite": {"cn": "斜硅镁石", "en": "Clinohumite", "ior": 1.65, "disp": 0.021, "biref": 0.034, "sign": 1, "hard": 6, "sg": 3.25, "cut": "oval", "uv": ["惰性", "中橙黄"], "colors": {
+    "clinohumite": {"cn": "斜硅镁石", "from": "塔吉克斯坦帕米尔", "pleo": ["#F29A3A", "#F9BE4E", "#F9C95E"], "depth": [0.35, 2.2]}
+  }},
+  "chondrodite": {"cn": "粒硅镁石", "en": "Chondrodite", "ior": 1.63, "disp": 0.016, "biref": 0.031, "sign": 1, "hard": [6, 6.5], "sg": 3.15, "cut": "oval", "colors": {
+    "chondrodite": {"cn": "橙褐粒硅镁石", "color": "#D87A28", "depth": [0.35, 2], "uv": ["弱橙", "弱黄"]}
+  }},
   "zoisite": {"cn": "黝帘石", "en": "Zoisite", "ior": 1.695, "disp": 0.021, "biref": 0.009, "sign": 1, "hard": [6, 7], "sg": 3.35, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
-    "tanzanite": {"cn": "坦桑石", "pleo": ["#D3A0F9", "#95B3F9", "#E795C4"], "depth": [0.4, 2.4], "treat": "加热",
-      "treats": {"有烧": {}, "无烧": {"treat": null, "pleo": ["#D4AC74", "#95B3F9", "#E795C4"]}}}
+    "tanzanite": {"cn": "坦桑石", "aka": ["丹泉石"], "pleo": ["#D3A0F9", "#95B3F9", "#E795C4"], "depth": [0.4, 2.4], "treat": "加热",
+      "treats": {"有烧": {}, "无烧": {"treat": null, "pleo": ["#D4AC74", "#95B3F9", "#E795C4"]}}},
+    "green-zoisite": {"cn": "绿色黝帘石", "aka": ["绿坦桑石"], "from": "坦桑尼亚梅勒拉尼", "pleo": ["#8FC8B0", "#7FC27A", "#C8D27A"], "depth": [0.4, 2.2]},
+    "pink-zoisite": {"cn": "粉色黝帘石", "aka": ["粉坦桑石"], "from": "坦桑尼亚梅勒拉尼", "pleo": ["#EBA6C0", "#F0C2D0", "#F3CDA8"], "depth": [0.4, 2]},
+    "yellow-zoisite": {"cn": "黄色黝帘石", "from": "坦桑尼亚梅勒拉尼", "pleo": ["#EBD67A", "#E9DE94", "#D8CE6A"], "depth": [0.4, 2]},
+    "thulite": {"cn": "锰黝帘石", "from": "挪威", "agg": true, "sg": 3.1, "body": "#DC7F92", "haze": 26, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.6, "vein": {"type": "streak", "x": [0.07, 2, 0.6, 0.16], "colors": [{"body": "#F0DAD8"}]}, "depth": [0.4, 2]},
+    "ruby-in-zoisite": {"cn": "红绿宝石", "from": "坦桑尼亚隆基多", "note": "红宝石与绿色黝帘石共生", "agg": true, "body": "#5C9A54", "haze": 26, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.5, "vein": {"type": "streak", "x": [0.2, 1.2, 0.56, 0.03], "colors": [{"body": "#A81E50"}], "glow": [0, 1, 0, 0]}, "grain": {"f0": [0.04, 0.04, 0.04], "cell": 0.05, "r": 0.3, "fill": 0.12, "clump": 0.2, "tilt": 0, "relief": 0, "blur": 10, "rough": 0.9}, "depth": [0.5, 1.8], "uv": ["中红", "弱红"]}
+  }},
+  "lawsonite": {"cn": "硬柱石", "en": "Lawsonite", "ior": 1.6755, "biref": 0.019, "sign": 1, "hard": [6, 7.5], "sg": 3.085, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "lawsonite": {"cn": "硬柱石", "pleo": ["#C4D8EE", "#E2EACB", "#F8F8F6"], "depth": [0.3, 1.6]}
+  }},
+  "epidote": {"cn": "绿帘石", "en": "Epidote", "ior": 1.749, "disp": 0.03, "biref": 0.03, "sign": -1, "hard": [6, 7], "sg": 3.4, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "epidote": {"cn": "绿帘石", "from": "奥地利萨尔茨堡", "pleo": ["#7F9840", "#5E5420", "#30681E"], "depth": [0.3, 1.8]}
+  }},
+  "clinozoisite": {"cn": "斜黝帘石", "en": "Clinozoisite", "ior": 1.702, "disp": 0.03, "biref": 0.01, "sign": 1, "hard": [6, 7], "sg": 3.3, "cut": "oval", "colors": {
+    "clinozoisite": {"cn": "黄褐斜黝帘石", "color": "#D8C078", "depth": [0.35, 2.2]}
+  }},
+  "vesuvianite": {"cn": "符山石", "en": "Vesuvianite", "ior": 1.712, "disp": 0.019, "biref": 0.006, "sign": -1, "hard": 6.5, "sg": 3.4, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "green-vesuvianite": {"cn": "黄绿符山石", "aka": ["维苏威石"], "from": "肯尼亚", "color": "#AEC062", "depth": [0.35, 2.4]},
+    "brown-vesuvianite": {"cn": "金褐符山石", "from": "坦桑尼亚", "color": "#D8A24A", "depth": [0.35, 2.4]},
+    "californite": {"cn": "符山石玉", "aka": ["加州玉"], "from": "美国加利福尼亚", "agg": true, "body": "#8FAE5C", "haze": 14, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "mottle": 0.6, "streak": 2, "stain": [0, 0], "depth": [0.4, 2]}
   }},
   "cordierite": {"cn": "堇青石", "en": "Cordierite", "ior": 1.54, "disp": 0.017, "biref": 0.009, "sign": -1, "hard": [7, 7.5], "sg": 2.62, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
-    "iolite": {"cn": "堇青石", "pleo": ["#7C6FE0", "#A9BCEB", "#F2EEDB"], "depth": [0.4, 2.4]}
+    "iolite": {"cn": "堇青石", "pleo": ["#7C6FE0", "#A9BCEB", "#F2EEDB"], "depth": [0.4, 2.4]},
+    "bloodshot-iolite": {"cn": "血滴堇青石", "color": "#A9B0E4", "haze": 0.3, "glitter": {"color": "#96281A", "cell": 0.04, "r": 0.1, "fill": 0.35, "tilt": [20, 90], "spread": 0.12, "clump": [0.12, 0.6]}, "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]}
+  }},
+  "axinite": {"cn": "斧石", "en": "Axinite", "ior": 1.68, "disp": 0.019, "biref": 0.011, "sign": -1, "hard": [6.5, 7], "sg": 3.3, "cut": "cushion", "colors": {
+    "axinite": {"cn": "丁香褐斧石", "pleo": ["#A07F60", "#93618F", "#A37278"], "depth": [0.3, 2.2], "uv": ["惰性", "惰性"]},
+    "yellow-axinite": {"cn": "黄色斧石", "from": "坦桑尼亚", "color": "#EBCB72", "depth": [0.4, 2], "uv": ["中橙红", "中橙红"]}
+  }},
+  "staurolite": {"cn": "十字石", "en": "Staurolite", "ior": 1.749, "disp": 0.023, "biref": 0.013, "sign": 1, "hard": [7, 7.5], "sg": 3.75, "cut": "oval", "colors": {
+    "staurolite": {"cn": "十字石", "pleo": ["#C08048", "#8E401E", "#6A2614"], "depth": [0.35, 1.8]}
+  }},
+  "kornerupine": {"cn": "柱晶石", "en": "Kornerupine", "ior": 1.673, "disp": 0.018, "biref": 0.014, "sign": -1, "hard": 6.5, "sg": 3.35, "cut": "oval", "colors": {
+    "green-kornerupine": {"cn": "绿色柱晶石", "from": "肯尼亚", "pleo": ["#8FDCA0", "#D8E2A0", "#7FCF9A"], "depth": [0.35, 2.2], "uv": ["中黄", "强黄"]},
+    "brown-kornerupine": {"cn": "褐绿柱晶石", "from": "斯里兰卡", "pleo": ["#6F8450", "#94785A", "#7C7A48"], "depth": [0.35, 2], "uv": ["惰性", "惰性"]}
   }},
   "spodumene": {"cn": "锂辉石", "en": "Spodumene", "ior": 1.665, "disp": 0.017, "biref": 0.015, "sign": 1, "hard": [6.5, 7], "sg": 3.18, "axis": "x", "cut": "cushion", "room": "bright", "cab": {"deep": 2.2, "haze": 6}, "silk": {"tube": true, "dirs": 1, "cell": 0.03, "r": 0.0015, "fill": 0.12, "cab": 0.5, "max": 0.6, "len": 0.2, "gain": 0.6}, "colors": {
-    "kunzite": {"cn": "紫锂辉石", "pleo": ["#F8F5F7", "#F2BEDF", "#DEC4F2"], "faceK": 1.5, "cabColor": "#825B88", "cab": {"deep": 3, "haze": 30}, "mottle": 1.0, "depth": [0.5, 3], "uv": ["中粉橙", "弱粉橙"]},
+    "kunzite": {"cn": "紫锂辉石", "aka": ["孔赛石"], "pleo": ["#F8F5F7", "#F2BEDF", "#DEC4F2"], "faceK": 1.5, "cabColor": "#825B88", "cab": {"deep": 3, "haze": 30}, "mottle": 1.0, "depth": [0.5, 3], "uv": ["中粉橙", "弱粉橙"]},
     "hiddenite": {"cn": "翠绿锂辉石", "color": "#C4F1CC", "depth": [0.4, 2.4], "uv": ["弱橙", "极弱橙"]},
     "triphane": {"cn": "黄锂辉石", "color": "#F1E89C", "depth": [0.4, 2.2], "uv": ["弱橙黄", "极弱橙黄"]}
+  }},
+  "petalite": {"cn": "透锂长石", "en": "Petalite", "ior": 1.511, "biref": 0.014, "sign": 1, "hard": [6, 6.5], "sg": 2.4, "cut": "oval", "uv": ["极弱橙", "惰性"], "colors": {
+    "petalite": {"cn": "透锂长石", "from": "巴西米纳斯吉拉斯", "color": "#FFFFFF"}
+  }},
+  "pollucite": {"cn": "铯沸石", "en": "Pollucite", "ior": 1.521, "disp": 0.014, "hard": [6.5, 7], "sg": 2.9, "cut": "brilliant", "uv": ["弱橙", "弱粉"], "colors": {
+    "pollucite": {"cn": "铯沸石", "aka": ["铯榴石"], "from": "阿富汗库纳尔", "color": "#FFFFFF"}
+  }},
+  "amblygonite": {"cn": "磷铝锂石", "en": "Amblygonite", "ior": 1.595, "disp": 0.014, "biref": 0.022, "sign": -1, "hard": 6, "sg": 3.05, "cut": "oval", "uv": ["弱绿", "惰性"], "colors": {
+    "yellow-amblygonite": {"cn": "淡黄磷铝锂石", "aka": ["磷锂铝石"], "from": "巴西圣保罗", "color": "#F7EF9E", "depth": [0.3, 2.2]},
+    "green-amblygonite": {"cn": "淡绿磷铝锂石", "color": "#D5EDCB", "depth": [0.4, 2]},
+    "colourless-amblygonite": {"cn": "无色磷铝锂石", "color": "#FFFFFF"}
+  }},
+  "triphylite": {"cn": "磷铁锂矿", "en": "Triphylite", "ior": 1.6955, "biref": 0.007, "sign": 1, "hard": [4, 5], "sg": 3.42, "cut": "oval", "colors": {
+    "triphylite": {"cn": "磷铁锂矿", "from": "巴西米纳斯吉拉斯", "color": "#A87A48", "depth": [0.35, 1.6]}
+  }},
+  "brazilianite": {"cn": "磷铝钠石", "en": "Brazilianite", "ior": 1.612, "disp": 0.014, "biref": 0.02, "sign": 1, "hard": 5.5, "sg": 2.98, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "brazilianite": {"cn": "磷铝钠石", "aka": ["巴西石"], "from": "巴西米纳斯吉拉斯", "color": "#EEEF7C", "depth": [0.3, 2.2]}
+  }},
+  "augelite": {"cn": "水磷铝石", "en": "Augelite", "ior": 1.58, "biref": 0.017, "sign": 1, "hard": [4.5, 5], "sg": 2.723, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "augelite": {"cn": "水磷铝石", "from": "美国加利福尼亚莫诺县冠军矿", "color": "#FFFFFF"}
+  }},
+  "beryllonite": {"cn": "磷钠铍石", "en": "Beryllonite", "ior": 1.557, "disp": 0.01, "biref": 0.009, "sign": -1, "hard": [5.5, 6], "sg": 2.82, "cut": "trillion", "uv": ["惰性", "惰性"], "colors": {
+    "beryllonite": {"cn": "磷钠铍石", "from": "美国缅因州", "color": "#FFFFFF"}
+  }},
+  "herderite": {"cn": "磷铍钙石", "en": "Herderite", "ior": 1.615, "disp": 0.015, "biref": 0.03, "sign": -1, "hard": [5, 5.5], "sg": 2.96, "cut": "emerald", "uv": ["中绿", "中绿"], "colors": {
+    "green-herderite": {"cn": "淡绿磷铍钙石", "from": "巴西", "color": "#CDEBC4", "depth": [0.4, 2.2]},
+    "violet-herderite": {"cn": "淡紫磷铍钙石", "from": "巴西", "color": "#D6C2EA", "depth": [0.4, 2.2]}
+  }},
+  "hambergite": {"cn": "硼铍石", "en": "Hambergite", "ior": 1.591, "disp": 0.015, "biref": 0.072, "sign": 1, "hard": 7.5, "sg": 2.36, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "hambergite": {"cn": "硼铍石", "from": "马达加斯加", "color": "#FFFFFF"}
+  }},
+  "rhodizite": {"cn": "硼铍铝铯石", "en": "Rhodizite", "ior": 1.69, "disp": 0.026, "hard": [8, 8.5], "sg": 3.4, "cut": "cushion", "colors": {
+    "rhodizite": {"cn": "淡黄硼铍铝铯石", "from": "马达加斯加", "color": "#F2EFA8", "depth": [0.3, 2.2], "uv": ["弱绿黄", "弱黄绿"]}
   }},
   "scapolite": {"cn": "方柱石", "en": "Scapolite", "ior": 1.55, "disp": 0.017, "biref": 0.012, "sign": -1, "hard": [5.5, 6], "sg": 2.66, "cut": "emerald", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0, "max": 0.6, "len": 0.25, "gain": 1.3}, "colors": {
     "yellow-scapolite": {"cn": "金黄方柱石", "pleo": ["#F7E2A0", "#F4D265", "#F4D265"], "ior": 1.56, "biref": 0.02, "depth": [0.3, 2.2], "uv": ["强黄", "中黄"]},
@@ -144,24 +355,46 @@
     "colourless-fluorite": {"cn": "无色萤石", "color": "#FFFFFF", "uv": ["强蓝紫", "弱蓝紫"]},
     "colour-change-fluorite": {"cn": "变色萤石", "color": "#8FB8EC", "change": "#B59BE3", "depth": [0.4, 2], "uv": ["中蓝", "弱蓝"]},
     "rainbow-fluorite": {"cn": "彩虹萤石", "cut": "emerald", "k": 1.8, "zones": {"type": "stripes", "colors": ["purple-fluorite", "green-fluorite", "colourless-fluorite"], "width": 0.6, "soft": 0.12, "seed": 3}, "depth": [0.4, 2]},
-    "blue-john": {"cn": "蓝约翰", "from": "英国德比郡卡斯尔顿", "color": "#8A62D2", "book": "dark", "haze": 2.5, "gloss": "vitreous", "cut": "cabochon", "room": "clear", "vein": {"type": "layer", "tilt": [0, 4], "band": [0.05, 0.28, 0.3, 0.15], "x": [0.02, 0.1, 1.0, 0.5], "colors": [{"color": "#F2DFA6", "haze": 10}, {"color": "#2A0638", "haze": 2}]}, "depth": [0.5, 2], "uv": ["极弱蓝紫", "惰性"]}
+    "blue-john": {"cn": "蓝约翰", "from": "英国德比郡卡斯尔顿", "color": "#8A62D2", "book": "dark", "haze": 2.5, "gloss": "vitreous", "cut": "cabochon", "room": "clear", "vein": {"type": "layer", "tilt": [0, 4], "band": [0.05, 0.28, 0.3, 0.15], "x": [0.02, 0.1, 1.0, 0.5], "colors": [{"color": "#F2DFA6", "haze": 10}, {"color": "#2A0638", "haze": 2}]}, "picks": [1, 2, 6, 7, 8, 9, 16, 19, 21, 24, 25, 26, 32, 33, 37, 38, 39, 43, 45, 47, 48, 50, 51, 55, 56, 57, 61, 63, 65, 67, 72, 73, 77, 78, 81, 83, 85, 86, 88, 89, 93, 94, 96], "depth": [0.5, 2], "uv": ["极弱蓝紫", "惰性"]}
+  }},
+  "villiaumite": {"cn": "氟盐", "en": "Villiaumite", "ior": 1.33, "hard": 2, "sg": 2.79, "cut": "cushion", "colors": {
+    "villiaumite": {"cn": "氟盐", "color": "#C8183C", "depth": [0.4, 2], "uv": ["强橙红", "弱红"]}
+  }},
+  "cryolite": {"cn": "冰晶石", "en": "Cryolite", "ior": 1.3385, "disp": 0.024, "biref": 0.001, "sign": 1, "hard": 2.5, "sg": 2.97, "cut": "cabochon", "uv": ["弱黄", "强黄"], "phos": "弱黄", "colors": {
+    "cryolite": {"cn": "冰晶石", "from": "格陵兰伊维图特", "agg": true, "body": "#EEF0EE", "haze": 6, "room": "bright", "gloss": "greasy", "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "sellaite": {"cn": "氟镁石", "en": "Sellaite", "ior": 1.384, "biref": 0.012, "sign": 1, "hard": [5, 5.5], "sg": 3.15, "cut": "emerald", "colors": {
+    "sellaite": {"cn": "氟镁石", "from": "巴西巴伊亚布鲁马杜", "color": "#FFFFFF"}
+  }},
+  "celestine": {"cn": "天青石", "en": "Celestine", "ior": 1.627, "disp": 0.014, "biref": 0.011, "sign": 1, "hard": [3, 3.5], "sg": 3.98, "cut": "cushion", "uv": ["弱蓝", "弱蓝"], "colors": {
+    "blue-celestine": {"cn": "淡蓝天青石", "from": "马达加斯加", "color": "#C4E0F6", "depth": [0.4, 2.4]},
+    "orange-celestine": {"cn": "橙色天青石", "from": "加拿大", "color": "#F6B878", "depth": [0.4, 2]}
+  }},
+  "barite": {"cn": "重晶石", "en": "Barite", "ior": 1.642, "disp": 0.016, "biref": 0.012, "sign": 1, "hard": [3, 3.5], "sg": 4.45, "cut": "emerald", "uv": ["弱白", "惰性"], "colors": {
+    "golden-barite": {"cn": "金黄重晶石", "from": "加拿大不列颠哥伦比亚", "color": "#F3C86A", "depth": [0.3, 2.4]},
+    "blue-barite": {"cn": "淡蓝重晶石", "color": "#BFDDEB", "depth": [0.4, 2.2]},
+    "colourless-barite": {"cn": "无色重晶石", "color": "#FFFFFF"}
   }},
   "moonstone": {"cn": "月光石", "en": "Moonstone", "ior": 1.52, "disp": 0.012, "biref": 0.006, "sign": -1, "hard": [6, 6.5], "sg": 2.58, "cut": "cabochon", "kind": "moonstone", "uv": ["极弱蓝", "弱橙"], "silk": {"dirs": 1, "cell": 0.02, "r": 0.0008, "fill": 0, "max": 0.6, "len": 0.2, "gain": 1.2}, "colors": {
-    "moonstone": {"cn": "蓝光月光石", "from": "斯里兰卡", "color": "#F5F5F7", "book": "dark", "haze": 0.35, "stack": 1, "lam": [150, 158], "width": 0.1, "sheen": 15, "phen": "adularescence", "lobe": 10, "tilt": 1.5, "wave": 6, "scale": 0.16, "ratio": 0.78, "dome": 0.62},
+    "moonstone": {"cn": "蓝光月光石", "aka": ["月亮石", "蓝月光"], "from": "斯里兰卡", "color": "#F5F5F7", "book": "dark", "haze": 0.35, "stack": 1, "lam": [150, 158], "width": 0.1, "sheen": 15, "phen": "adularescence", "lobe": 10, "tilt": 1.5, "wave": 6, "scale": 0.16, "ratio": 0.78, "dome": 0.62},
     "indian-blue-moonstone": {"cn": "蓝光月光石", "from": "印度", "color": "#EEEEF0", "book": "dark", "haze": 1.4, "stack": 1, "lam": [148, 158], "width": 0.11, "sheen": 18, "phen": "adularescence", "lobe": 10, "tilt": 1.5, "wave": 7, "scale": 0.14, "ratio": 0.78, "dome": 0.62},
     "violet-moonstone": {"cn": "紫光月光石", "note": "拉长石", "ior": 1.555, "biref": 0.009, "color": "#F3F2F5", "book": "dark", "haze": 1.2, "stack": 1, "lam": [130, 140], "width": 0.08, "sheen": 22, "phen": "adularescence", "lobe": 10, "tilt": 1.5, "wave": 6, "scale": 0.15, "ratio": 0.76, "dome": 0.55, "uv": ["弱白", "弱粉"]},
-    "madagascar-moonstone": {"cn": "黄色正长石", "from": "马达加斯加", "color": "#F5D27C", "depth": [0.3, 2], "cut": "cushion"},
-    "rainbow-moonstone": {"cn": "彩光月光石", "from": "印度", "note": "拉长石", "ior": 1.555, "biref": 0.009, "color": "#F3F3F1", "book": "dark", "haze": 1.6, "lam": [145, 180], "bias": 4, "seed": 1, "sheen": 18, "lobe": 7, "width": 0.07, "phen": "labradorescence", "tilt": 3, "jitter": 6, "scale": 0.1, "streak": 3, "cover": 0.65, "twin": 0, "ratio": 0.76, "dome": 0.55, "uv": ["弱白", "弱粉"]},
+    "madagascar-moonstone": {"cn": "黄色正长石", "aka": ["正长石"], "from": "马达加斯加", "color": "#F5D27C", "depth": [0.3, 2], "cut": "cushion"},
+    "rainbow-moonstone": {"cn": "彩光月光石", "aka": ["彩虹月光石"], "from": "印度", "note": "拉长石", "ior": 1.555, "biref": 0.009, "color": "#F3F3F1", "book": "dark", "haze": 1.6, "lam": [145, 180], "bias": 4, "seed": 1, "sheen": 18, "lobe": 7, "width": 0.07, "phen": "labradorescence", "tilt": 3, "jitter": 6, "scale": 0.1, "streak": 3, "cover": 0.65, "twin": 0, "ratio": 0.76, "dome": 0.55, "uv": ["弱白", "弱粉"]},
     "rainbow-moonstone-madagascar": {"cn": "彩光月光石", "from": "马达加斯加", "note": "拉长石", "ior": 1.555, "biref": 0.009, "color": "#F5F5F3", "book": "dark", "haze": 1.0, "lam": [140, 205], "bias": 2, "seed": 3, "sheen": 22, "lobe": 6, "width": 0.06, "phen": "labradorescence", "tilt": 3, "jitter": 6, "scale": 0.09, "streak": 2.6, "cover": 0.85, "twin": 0.03, "ratio": 0.76, "dome": 0.5, "uv": ["弱白", "弱粉"]},
     "white-moonstone": {"cn": "白月光", "from": "印度", "color": "#F1F0EC", "book": "dark", "haze": 1.8, "lam": [250, 1200], "plate": 3000, "sheen": 10, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.78, "dome": 0.62},
     "moonstone-cats-eye": {"cn": "月光石猫眼", "from": "印度", "color": "#ECE9E3", "book": "dark", "haze": 1.8, "lam": [220, 1100], "plate": 3000, "sheen": 7, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.75, "dome": 0.7, "silk": {"dirs": 1, "cell": 0.02, "r": 0.0008, "fill": 0.6, "max": 0.6, "len": 0.2, "gain": 1.2}},
-    "peach-moonstone": {"cn": "橘月光", "from": "印度", "color": "#F0C2A0", "haze": 1.8, "lam": [220, 1100], "plate": 3000, "sheen": 11, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.78, "dome": 0.62},
+    "peach-moonstone": {"cn": "橘月光", "aka": ["橙月光"], "from": "印度", "color": "#F0C2A0", "haze": 1.8, "lam": [220, 1100], "plate": 3000, "sheen": 11, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.78, "dome": 0.62},
     "grey-moonstone": {"cn": "灰月光", "from": "印度", "color": "#9C9CA0", "book": "dark", "haze": 1.5, "lam": [220, 1100], "plate": 3000, "sheen": 11, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.78, "dome": 0.62},
     "black-moonstone": {"cn": "黑月光", "from": "印度", "color": "#4C4743", "book": "dark", "haze": 0.8, "lam": [220, 1100], "plate": 900, "sheen": 13, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "ratio": 0.78, "dome": 0.62},
     "star-moonstone": {"cn": "星光月光石", "from": "斯里兰卡", "color": "#F7F3EB", "depth": [0.4, 2], "haze": 1.9, "cut": "cabochon", "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 2, "cell": 0.02, "r": 0.0008, "fill": 0.39, "max": 0.6, "len": 0.2, "gain": 0.21, "w": [1, 0.82]}, "book": "dark", "lam": [220, 1100], "plate": 3000, "sheen": 1.95, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 5, "scale": 0.13, "cab": {"light": 7.4, "deep": 0.8, "turn": 13, "milk": 0.29}}
   }},
+  "sanidine": {"cn": "透长石", "en": "Sanidine", "ior": 1.524, "disp": 0.012, "biref": 0.006, "sign": -1, "hard": 6, "sg": 2.58, "cut": "oval", "uv": ["弱橙红", "弱橙红"], "colors": {
+    "brown-sanidine": {"cn": "茶褐透长石", "from": "德国艾费尔", "color": "#DDC19A", "depth": [0.3, 2.6]},
+    "colourless-sanidine": {"cn": "无色透长石", "from": "马达加斯加", "color": "#FFFFFF"}
+  }},
   "amazonite": {"cn": "天河石", "en": "Amazonite", "ior": 1.526, "biref": 0.008, "sign": -1, "hard": [6, 6.5], "sg": 2.57, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
-    "amazonite": {"cn": "天河石", "note": "微斜长石", "from": "美国科罗拉多派克峰", "body": "#6CC3B4", "haze": 12, "vein": {"type": "perthite", "own": true, "tilt": [0, 15], "x": [0.06, 0.004, 0.025, 0], "colors": [{"body": "#D8E8E2", "haze": 30}]}, "depth": [0.4, 2], "uv": ["弱黄绿", "弱绿褐"]}
+    "amazonite": {"cn": "天河石", "aka": ["亚马逊石"], "note": "微斜长石", "from": "美国科罗拉多派克峰", "body": "#6CC3B4", "haze": 12, "vein": {"type": "perthite", "own": true, "tilt": [0, 15], "x": [0.06, 0.004, 0.025, 0], "colors": [{"body": "#D8E8E2", "haze": 30}]}, "depth": [0.4, 2], "uv": ["弱黄绿", "弱绿褐"]}
   }},
   "labradorite": {"cn": "拉长石", "en": "Labradorite", "ior": 1.56, "disp": 0.012, "biref": 0.009, "sign": 1, "hard": [6, 6.5], "sg": 2.70, "cut": "cabochon", "kind": "labradorite", "colors": {
     "labradorite": {"cn": "拉长石", "body": "#5E655F", "room": "side", "book": "dark", "haze": 2, "lam": [150, 205], "sheen": 9, "lobe": 6, "width": 0.07, "phen": "labradorescence", "tilt": 3, "jitter": 6, "scale": 0.08, "streak": 2.5, "cover": 0.8, "twin": 0.035, "ratio": 0.76, "dome": 0.42, "uv": ["弱橙", "弱粉"]},
@@ -175,129 +408,871 @@
     "oregon-green": {"cn": "绿色俄勒冈日光石", "sg": 2.70, "color": "#8CCB9C", "depth": [0.4, 2], "uv": ["极弱橙", "惰性"]},
     "oregon-dichroic": {"cn": "红绿二色日光石", "sg": 2.70, "pleo": ["#E4535A", "#E4535A", "#7FC793"], "depth": [0.4, 2], "uv": ["极弱橙", "惰性"]},
     "oregon-zoned": {"cn": "分色俄勒冈日光石", "sg": 2.70, "zones": {"type": "core", "colors": ["oregon-red", "oregon-red", "oregon-green"], "at": [0.4, 0.45], "soft": 0.3}, "depth": [0.4, 2]},
-    "sunstone": {"cn": "日长石", "ior": 1.54, "biref": 0.007, "color": "#C45A14", "haze": 0.35, "glitter": {"color": "#F4A850", "cell": 0.09, "r": 0.13, "fill": 0.3, "tilt": [10, 235], "spread": 0.22, "clump": [0.12, 0.8]}, "cut": "cushion", "room": "clear", "book": "ice", "cab": {"deep": 0.4, "haze": 7, "glitter": {"cell": 0.045, "tilt": [0, 0], "spread": 0.4, "fill": 0.5, "blur": 8}}, "depth": [0.4, 2], "from": "印度", "uv": ["惰性", "惰性"]}
+    "sunstone": {"cn": "日长石", "aka": ["日光石", "太阳石"], "ior": 1.54, "biref": 0.007, "color": "#C45A14", "haze": 0.35, "glitter": {"color": "#F4A850", "cell": 0.09, "r": 0.13, "fill": 0.3, "tilt": [10, 235], "spread": 0.22, "clump": [0.12, 0.8]}, "cut": "cushion", "room": "clear", "book": "ice", "cab": {"deep": 0.4, "haze": 7, "glitter": {"cell": 0.045, "tilt": [0, 0], "spread": 0.4, "fill": 0.5, "blur": 8}}, "depth": [0.4, 2], "from": "印度", "uv": ["惰性", "惰性"]}
+  }},
+  "andesine": {"cn": "中长石", "en": "Andesine", "ior": 1.553, "biref": 0.009, "sign": 1, "hard": [6, 6.5], "sg": 2.67, "cut": "oval", "colors": {
+    "red-andesine": {"cn": "红色中长石", "aka": ["红长石"], "from": "中国内蒙古", "color": "#E2503C", "depth": [0.35, 2.2], "treat": "扩散"},
+    "yellow-andesine": {"cn": "淡黄中长石", "from": "中国内蒙古", "color": "#F6EDB8", "depth": [0.4, 2]}
+  }},
+  "bytownite": {"cn": "培长石", "en": "Bytownite", "ior": 1.572, "disp": 0.012, "biref": 0.009, "sign": -1, "hard": [6, 6.5], "sg": 2.73, "cut": "cushion", "colors": {
+    "bytownite": {"cn": "培长石", "aka": ["倍长石"], "from": "墨西哥奇瓦瓦", "color": "#F6E8A6", "depth": [0.3, 2.2]}
+  }},
+  "anorthite": {"cn": "钙长石", "en": "Anorthite", "ior": 1.5835, "biref": 0.013, "sign": -1, "hard": [6, 6.5], "sg": 2.76, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "anorthite": {"cn": "钙长石", "from": "美国阿拉斯加大锡特金岛", "color": "#F4EDC8", "depth": [0.3, 1.8]}
+  }},
+  "albite": {"cn": "钠长石", "en": "Albite", "ior": 1.534, "disp": 0.018, "biref": 0.01, "sign": 1, "hard": [6, 6.5], "sg": 2.62, "cut": "oval", "colors": {
+    "colourless-albite": {"cn": "无色钠长石", "from": "巴西", "color": "#FDFDFC", "uv": ["弱绿", "弱白"]},
+    "peristerite": {"cn": "晕长石", "from": "加拿大安大略", "ior": 1.54, "biref": 0.009, "sign": -1, "sg": 2.65, "kind": "moonstone", "color": "#F1F0EE", "haze": 4.5, "stack": 1, "lam": [150, 160], "width": 0.12, "sheen": 22, "phen": "adularescence", "lobe": 8, "tilt": 1.5, "wave": 6, "scale": 0.12, "cut": "cabochon", "book": "dark", "ratio": 0.78, "dome": 0.55}
+  }},
+  "oligoclase": {"cn": "奥长石", "en": "Oligoclase", "ior": 1.5435, "biref": 0.009, "sign": -1, "hard": [6, 6.5], "sg": 2.645, "cut": "oval", "colors": {
+    "oligoclase": {"cn": "奥长石", "aka": ["更长石"], "from": "美国北卡罗来纳州贝克斯维尔", "color": "#E8F0DA", "depth": [0.3, 1.6]}
   }},
   "opal": {"cn": "欧泊", "en": "Opal", "ior": 1.45, "disp": 0.01, "hard": [5.5, 6.5], "sg": 2.15, "cut": "cabochon", "colors": {
-    "fire-opal": {"cn": "火欧泊", "color": "#F9BC61", "depth": [0.3, 3], "ior": 1.43, "cut": "cushion", "names": [[0, "火欧泊"], [1.8, "樱桃欧泊"]], "uv": ["弱绿褐", "弱绿褐"]},
+    "fire-opal": {"cn": "火欧泊", "aka": ["火蛋白石", "红欧泊", "橙欧泊", "黄欧泊"], "color": "#F9BC61", "depth": [0.3, 3], "ior": 1.43, "cut": "cushion", "names": [[0, "火欧泊"], [1.8, "樱桃欧泊"]], "uv": ["弱绿褐", "弱绿褐"]},
     "black-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.825, "dome": 0.42, "tilt": 0, "twin": 0, "width": 0.075, "lobe": 14, "room": "side", "bias": 1, "streak": 1, "cn": "黑欧泊", "from": "闪电岭", "body": "#140F55", "opaque": true, "haze": 0.1, "bar": 0.12, "lam": [179, 191], "sheen": 40, "uv": ["弱蓝白", "惰性"], "opalBlack": true, "mm": 8, "bodyHaze": 0.3, "scale": 0.008, "cover": 1, "tone": 2, "brightness": 4, "spectrum": 0.68, "patch": 0.68},
-    "white-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "bias": 1, "streak": 1, "cn": "白欧泊", "from": "库伯佩迪", "color": "#F3F1EA", "haze": 3.0, "lam": [175, 270], "sheen": 30, "uv": ["中白", "弱白"], "phos": "弱白", "seed": 6, "scale": 0.15, "cover": 0.9},
-    "crystal-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "room": "side", "bias": 1, "streak": 1, "cn": "晶质欧泊", "from": "闪电岭", "color": "#F2F2F0", "haze": 0.25, "lam": [175, 290], "sheen": 8, "uv": ["弱白", "惰性"], "seed": 7, "scale": 0.15, "cover": 0.9},
-    "boulder-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "room": "side", "bias": 1, "streak": 1, "cn": "砾背欧泊", "from": "昆士兰", "body": "#3A2B20", "haze": 0.8, "lam": [175, 285], "sheen": 16, "uv": ["惰性", "惰性"], "seed": 8, "scale": 0.15, "cover": 0.9, "bar": 0.3},
-    "welo-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "bias": 1, "streak": 1, "cn": "埃塞俄比亚欧泊", "from": "沃洛", "color": "#F6EBD6", "haze": 2.0, "lam": [172, 295], "sheen": 16, "uv": ["惰性", "惰性"], "seed": 9, "scale": 0.13, "cover": 0.6, "opalDigit": true, "aka": ["威罗欧泊", "威罗"]}
+    "white-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "bias": 1, "streak": 1, "cn": "白欧泊", "aka": ["欧泊", "蛋白石", "澳宝", "欧珀"], "from": "库伯佩迪", "color": "#F3F1EA", "haze": 3.0, "lam": [175, 270], "sheen": 30, "uv": ["中白", "弱白"], "phos": "弱白", "seed": 6, "scale": 0.15, "cover": 0.9},
+    "crystal-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "room": "side", "bias": 1, "streak": 1, "cn": "晶质欧泊", "aka": ["水欧泊", "水晶欧泊"], "from": "闪电岭", "color": "#F2F2F0", "haze": 0.25, "lam": [175, 290], "sheen": 8, "uv": ["弱白", "惰性"], "seed": 7, "scale": 0.15, "cover": 0.9},
+    "boulder-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "room": "side", "bias": 1, "streak": 1, "cn": "砾背欧泊", "aka": ["铁欧泊", "砾石欧泊", "铁矿石欧泊", "铁矿石澳宝", "砾背蛋白石", "波尔德欧泊"], "from": "昆士兰", "body": "#3A2B20", "haze": 0.8, "lam": [175, 285], "sheen": 16, "uv": ["惰性", "惰性"], "seed": 8, "scale": 0.15, "cover": 0.9, "bar": 0.3},
+    "welo-opal": {"phen": "opal", "cut": "cabochon", "ratio": 0.78, "dome": 0.3, "tilt": 0, "twin": 0, "width": 0.045, "lobe": 3, "bias": 1, "streak": 1, "cn": "埃塞俄比亚欧泊", "from": "沃洛", "color": "#F6EBD6", "haze": 2.0, "lam": [172, 295], "sheen": 16, "uv": ["惰性", "惰性"], "seed": 9, "scale": 0.13, "cover": 0.6, "opalDigit": true, "aka": ["威罗欧泊", "威罗"]},
+    "pink-opal": {"cn": "粉欧泊", "aka": ["粉蛋白石"], "from": "秘鲁", "note": "无变彩", "body": "#EDBDBB", "haze": 12, "cut": "cabochon", "room": "bright", "gloss": "waxy", "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "blue-opal": {"cn": "蓝欧泊", "aka": ["蓝色蛋白石"], "from": "秘鲁", "note": "无变彩", "body": "#84C6C4", "haze": 8, "cut": "cabochon", "room": "bright", "gloss": "waxy", "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.4]},
+    "prase-opal": {"cn": "绿欧泊", "aka": ["绿蛋白石"], "note": "无变彩", "body": "#93BE72", "haze": 11, "cut": "cabochon", "room": "bright", "gloss": "waxy", "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "hyalite": {"cn": "玉滴石", "aka": ["玻璃蛋白石"], "from": "墨西哥萨卡特卡斯", "note": "无变彩", "ior": 1.46, "sg": 2.13, "color": "#FAFDFB", "haze": 0.15, "cut": "oval", "uv": ["中黄绿", "强黄绿"]},
+    "opal-cats-eye": {"cn": "欧泊猫眼", "from": "巴西", "note": "无变彩", "color": "#F6D27A", "haze": 12, "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.3}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]}
   }},
   "pearl": {"cn": "珍珠", "en": "Pearl", "kind": "pearl", "sg": 2.73, "cut": "pearl", "hard": [2.5, 4.5], "book": "dark", "colors": {
-    "akoya": {"cn": "Akoya", "body": "#F1ECE7", "nacre": [0.61, 0.66], "orient": 0.8, "luster": 4.0, "depth": [0.6, 1.8], "uv": ["弱蓝白", "极弱蓝"]},
-    "south-sea-white": {"cn": "南洋白珠", "body": "#EEEDEA", "nacre": [0.55, 0.64], "orient": 0.35, "luster": 5.0, "depth": [0.6, 1.6], "uv": ["弱绿蓝", "极弱绿蓝"]},
-    "south-sea-gold": {"cn": "南洋金珠", "body": "#E8B868", "nacre": [0.58, 0.64], "orient": 0.4, "luster": 5.0, "depth": [0.4, 1.8], "grades": [[0, "香槟"], [0.75, "金"], [1.4, "浓金"]], "uv": ["弱黄绿", "极弱黄绿"]},
-    "tahitian": {"cn": "大溪地黑珍珠", "body": "#4A4B52", "nacre": [0.52, 0.66], "orient": 1.0, "luster": 4.5, "depth": [0.5, 1.6], "uv": ["弱红", "惰性"]},
-    "freshwater-pink": {"cn": "淡水粉珠", "body": "#F0D2CE", "nacre": [0.6, 0.7], "orient": 0.5, "luster": 5.5, "depth": [0.5, 2], "uv": ["中绿黄", "弱绿黄"]},
-    "freshwater-lavender": {"cn": "淡水紫珠", "body": "#D9CDE3", "nacre": [0.55, 0.68], "orient": 0.5, "luster": 5.5, "depth": [0.5, 2], "uv": ["中绿黄", "弱绿黄"]},
-    "conch": {"cn": "孔克珠", "todo": "火焰纹（瓷光，没有珍珠层）"},
-    "melo": {"cn": "美乐珠", "todo": "橙色，火焰纹"}
+    "akoya": {"cn": "Akoya", "aka": ["阿古屋珍珠"], "body": "#F1ECE7", "nacre": [0.61, 0.66], "orient": 0.8, "luster": 4.0, "depth": [0.6, 1.8], "uv": ["弱蓝白", "极弱蓝"]},
+    "south-sea-white": {"cn": "南洋白珠", "aka": ["澳白", "澳洲白珠"], "body": "#EEEDEA", "nacre": [0.55, 0.64], "orient": 0.35, "luster": 5.0, "depth": [0.6, 1.6], "uv": ["弱绿蓝", "极弱绿蓝"]},
+    "south-sea-gold": {"cn": "南洋金珠", "aka": ["金珍珠"], "body": "#E8B868", "nacre": [0.58, 0.64], "orient": 0.4, "luster": 5.0, "depth": [0.4, 1.8], "grades": [[0, "香槟"], [0.75, "金"], [1.4, "浓金"]], "uv": ["弱黄绿", "极弱黄绿"]},
+    "tahitian": {"cn": "大溪地黑珍珠", "aka": ["黑珍珠"], "body": "#4A4B52", "nacre": [0.52, 0.66], "orient": 1.0, "luster": 4.5, "depth": [0.5, 1.6], "uv": ["弱红", "惰性"]},
+    "freshwater-pink": {"cn": "淡水粉珠", "aka": ["粉珍珠"], "body": "#F0D2CE", "nacre": [0.6, 0.7], "orient": 0.5, "luster": 5.5, "depth": [0.5, 2], "uv": ["中绿黄", "弱绿黄"]},
+    "freshwater-lavender": {"cn": "淡水紫珠", "aka": ["紫珍珠"], "body": "#D9CDE3", "nacre": [0.55, 0.68], "orient": 0.5, "luster": 5.5, "depth": [0.5, 2], "uv": ["中绿黄", "弱绿黄"]},
+    "conch": {"cn": "孔克珠", "aka": ["海螺珠"], "note": "瓷光珍珠 · 火焰纹", "sg": 2.85, "body": "#F2A6A0", "depth": [0.35, 2], "nacre": [0, 0.2], "orient": 0, "luster": 5, "flame": {"gain": 0.8, "freq": 11}},
+    "melo": {"cn": "美乐珠", "note": "瓷光珍珠 · 火焰纹", "body": "#EE9A4C", "depth": [0.35, 2], "nacre": [0, 0.2], "orient": 0, "luster": 5, "flame": {"gain": 0.9, "freq": 10}},
+    "freshwater-white": {"cn": "淡水白珠", "aka": ["淡水珍珠", "淡水珠"], "body": "#F3F0EA", "depth": [0.5, 1.8], "nacre": [0.58, 0.7], "orient": 0.55, "luster": 5, "uv": ["中绿黄", "弱绿黄"]},
+    "freshwater-peach": {"cn": "淡水橙珠", "body": "#F0C8A6", "depth": [0.5, 2], "nacre": [0.58, 0.7], "orient": 0.45, "luster": 5, "uv": ["中绿黄", "弱绿黄"]},
+    "edison": {"cn": "爱迪生珍珠", "note": "淡水有核", "body": "#A27FA0", "depth": [0.4, 1.8], "nacre": [0.55, 0.7], "orient": 0.75, "luster": 4.5, "uv": ["中绿黄", "弱绿黄"]},
+    "madama": {"cn": "真多麻", "from": "日本", "note": "灰蓝 Akoya", "body": "#B4BECA", "depth": [0.5, 1.8], "nacre": [0.55, 0.64], "orient": 0.8, "luster": 4, "uv": ["弱蓝白", "极弱蓝"]},
+    "tahitian-peacock": {"cn": "孔雀绿大溪地珠", "from": "大溪地", "body": "#3E5650", "depth": [0.5, 1.6], "nacre": [0.44, 0.62], "orient": 1.3, "luster": 4.5, "uv": ["弱红", "惰性"]},
+    "chocolate-pearl": {"cn": "巧克力珍珠", "note": "黑蝶贝", "body": "#6E4A38", "depth": [0.5, 1.6], "nacre": [0.54, 0.66], "orient": 0.8, "luster": 4.5, "treat": "漂白", "uv": ["弱红", "惰性"]},
+    "mabe-pearl": {"cn": "马贝珠", "aka": ["马贝珍珠", "马贝"], "note": "贴着贝壳长的半圆珠", "kind": "blister", "ior": [1.53, 1.69], "agg": true, "cut": "cabochon", "room": "bright", "body": "#EEEAE2", "haze": 30, "opaque": true, "ratio": 1, "dome": 0.5, "depth": [0.5, 2], "pearly": {"lam": [0.61, 0.66], "orient": 0.2, "blur": 6, "scale": 0.8, "streak": 1, "silk": 0}}
   }},
   "benitoite": {"cn": "蓝锥矿", "en": "Benitoite", "ior": 1.78, "disp": 0.044, "biref": 0.047, "sign": 1, "hard": [6, 6.5], "sg": 3.66, "cut": "brilliant", "zoning": {"palette": ["benitoite", "colourless-benitoite"], "types": ["half", "core"]}, "colors": {
     "benitoite": {"cn": "蓝锥矿", "pleo": ["#5F7CEB", "#F3F5FF", "#F3F5FF"], "depth": [0.4, 2], "uv": ["惰性", "强蓝白"]},
     "colourless-benitoite": {"cn": "无色蓝锥矿", "color": "#FFFFFF", "uv": ["弱粉红", "强蓝白"]},
     "bicolour-benitoite": {"cn": "蓝白双色蓝锥矿", "zones": {"type": "half", "colors": ["benitoite", "colourless-benitoite"], "at": [0.1], "soft": 0.2}, "depth": [0.4, 2]}
   }},
+  "painite": {"cn": "红硅硼铝钙石", "en": "Painite", "ior": 1.802, "biref": 0.029, "sign": -1, "hard": 8, "sg": 4.01, "cut": "cushion", "uv": ["弱红", "强红"], "colors": {
+    "painite": {"cn": "红硅硼铝钙石", "from": "缅甸抹谷", "pleo": ["#D98A52", "#B0202E", "#B0202E"], "depth": [0.35, 1.8]}
+  }},
   "titanite": {"cn": "榍石", "en": "Titanite", "ior": 1.95, "disp": 0.051, "biref": 0.12, "sign": 1, "hard": [5, 5.5], "sg": 3.53, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
-    "sphene": {"cn": "榍石", "color": "#D6EC74", "depth": [0.3, 2.2]}
+    "sphene": {"cn": "榍石", "color": "#D6EC74", "depth": [0.3, 2.2]},
+    "chrome-sphene": {"cn": "铬榍石", "color": "#74CE4A", "depth": [0.35, 2]},
+    "golden-sphene": {"cn": "金黄榍石", "pleo": ["#F7E9A4", "#F7D35C", "#F2A850"], "depth": [0.35, 2.2]}
   }},
   "sphalerite": {"cn": "闪锌矿", "en": "Sphalerite", "ior": 2.37, "disp": 0.156, "hard": [3.5, 4], "sg": 4.00, "cut": "brilliant", "uv": ["中橙红", "中橙红"], "colors": {
-    "sphalerite": {"cn": "闪锌矿", "color": "#F9CC6C", "depth": [0.4, 2.2]}
+    "sphalerite": {"cn": "闪锌矿", "color": "#F9CC6C", "depth": [0.4, 2.2]},
+    "red-sphalerite": {"cn": "橙红闪锌矿", "from": "西班牙坎塔布里亚", "color": "#EE6A34", "depth": [0.4, 2]},
+    "green-sphalerite": {"cn": "黄绿闪锌矿", "color": "#D2DE6C", "depth": [0.4, 2.2]}
+  }},
+  "wulfenite": {"cn": "钼铅矿", "en": "Wulfenite", "ior": 2.344, "disp": 0.203, "biref": 0.122, "sign": -1, "hard": [2.5, 3], "sg": 6.75, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "orange-wulfenite": {"cn": "橙色钼铅矿", "from": "纳米比亚楚梅布", "color": "#F99A2E", "depth": [0.35, 2.2]},
+    "red-wulfenite": {"cn": "橙红钼铅矿", "from": "美国亚利桑那", "color": "#EE5A24", "depth": [0.4, 2]},
+    "yellow-wulfenite": {"cn": "黄色钼铅矿", "from": "纳米比亚楚梅布", "color": "#F9DE62", "depth": [0.35, 2]}
+  }},
+  "stolzite": {"cn": "钨铅矿", "en": "Stolzite", "ior": 2.23, "biref": 0.08, "sign": -1, "hard": [2.5, 3], "sg": 8.12, "cut": "cushion", "colors": {
+    "stolzite": {"cn": "钨铅矿", "from": "澳大利亚新南威尔士布罗肯希尔", "color": "#F47E22", "depth": [0.4, 1.8]}
+  }},
+  "vanadinite": {"cn": "钒铅矿", "en": "Vanadinite", "ior": 2.383, "disp": 0.202, "biref": 0.066, "sign": -1, "hard": [2.5, 3], "sg": 6.88, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "vanadinite": {"cn": "钒铅矿", "from": "摩洛哥米卜拉登", "color": "#D2581C", "path": 0.6, "depth": [0.4, 2]}
+  }},
+  "pyromorphite": {"cn": "磷氯铅矿", "en": "Pyromorphite", "ior": 2.053, "biref": 0.01, "sign": -1, "hard": [3.5, 4], "sg": 7.04, "cut": "cushion", "uv": ["弱橙黄", "弱橙黄"], "colors": {
+    "pyromorphite": {"cn": "磷氯铅矿", "from": "中国广西", "color": "#94BE2C", "depth": [0.35, 2]}
+  }},
+  "mimetite": {"cn": "砷铅矿", "en": "Mimetite", "ior": 2.138, "biref": 0.019, "sign": -1, "hard": [3.5, 4], "sg": 7.24, "cut": "oval", "uv": ["中橙红", "弱橙黄"], "colors": {
+    "mimetite": {"cn": "砷铅矿", "from": "纳米比亚楚梅布", "color": "#F6B23C", "depth": [0.3, 2.2]}
+  }},
+  "bayldonite": {"cn": "乳砷铅铜石", "en": "Bayldonite", "ior": 1.97, "agg": true, "hard": 4.5, "sg": 5.5, "cut": "cabochon", "room": "bright", "gloss": "resinous", "uv": ["惰性", "惰性"], "colors": {
+    "bayldonite": {"cn": "乳砷铅铜石", "from": "纳米比亚楚梅布", "body": "#6E7E30", "haze": 16, "mottle": 0.6, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "crocoite": {"cn": "铬铅矿", "en": "Crocoite", "ior": 2.485, "disp": 0.14, "biref": 0.35, "sign": 1, "hard": [2.5, 3], "sg": 6, "cut": "oval", "colors": {
+    "crocoite": {"cn": "铬铅矿", "from": "澳大利亚塔斯马尼亚", "color": "#F0500E", "depth": [0.35, 1.8], "uv": ["惰性", "惰性"]}
+  }},
+  "zincite": {"cn": "红锌矿", "en": "Zincite", "ior": 2.021, "disp": 0.127, "biref": 0.016, "sign": 1, "hard": [4, 4.5], "sg": 5.68, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
+    "red-zincite": {"cn": "深红红锌矿", "from": "美国新泽西富兰克林", "color": "#C9281C", "depth": [0.35, 1.8]},
+    "orange-zincite": {"cn": "橙红红锌矿", "from": "波兰", "note": "冶炼炉副产 · 人工", "color": "#F4662A", "depth": [0.35, 2.2]},
+    "yellow-zincite": {"cn": "黄色红锌矿", "from": "波兰", "note": "冶炼炉副产 · 人工", "color": "#F3D452", "depth": [0.35, 2.2]}
   }},
   "andalusite": {"cn": "红柱石", "en": "Andalusite", "ior": 1.64, "disp": 0.016, "biref": 0.009, "sign": -1, "hard": [7, 7.5], "sg": 3.13, "cut": "oval", "uv": ["惰性", "弱黄绿"], "colors": {
-    "andalusite": {"cn": "红柱石", "pleo": ["#E07E52", "#7FB466", "#C2CC6A"], "depth": [0.5, 2.2]}
+    "andalusite": {"cn": "红柱石", "pleo": ["#E07E52", "#7FB466", "#C2CC6A"], "depth": [0.5, 2.2]},
+    "green-andalusite": {"cn": "绿色红柱石", "pleo": ["#DDD66A", "#58B45E", "#8CC458"], "depth": [0.4, 2]},
+    "chiastolite": {"cn": "空晶石", "from": "南澳大利亚", "hard": [5, 5.5], "sg": 3.08, "body": "#C8BDA8", "haze": 40, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.4, "seed": 5, "vein": {"type": "cross", "x": [0.02, 0.005, 5, 0.04], "colors": [{"body": "#C8BDA8"}, {"body": "#141210"}, {"body": "#6A5E52"}]}, "depth": [0.5, 1.8], "uv": null, "book": "dark"}
+  }},
+  "sillimanite": {"cn": "矽线石", "en": "Sillimanite", "ior": 1.669, "disp": 0.015, "biref": 0.02, "sign": 1, "hard": [6.5, 7.5], "sg": 3.25, "cut": "oval", "colors": {
+    "blue-sillimanite": {"cn": "蓝紫矽线石", "aka": ["硅线石", "夕线石"], "from": "缅甸抹谷", "pleo": ["#E8E6B8", "#A8B8DC", "#6E7FE0"], "depth": [0.35, 2.2], "uv": ["弱红", "惰性"]},
+    "yellow-sillimanite": {"cn": "淡黄绿矽线石", "from": "斯里兰卡", "color": "#EDEDB6", "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "sillimanite-cats-eye": {"cn": "矽线石猫眼", "aka": ["硅线石猫眼", "夕线石猫眼"], "color": "#A8A596", "haze": 4, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.4}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]}
   }},
   "apatite": {"cn": "磷灰石", "en": "Apatite", "ior": 1.635, "disp": 0.013, "biref": 0.004, "sign": -1, "hard": 5, "sg": 3.20, "cut": "oval", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0, "max": 0.6, "len": 0.25, "gain": 1.3}, "colors": {
-    "neon-apatite": {"cn": "霓虹蓝绿磷灰石", "color": "#4EDDE6", "depth": [0.3, 1.8], "uv": ["弱天蓝", "弱天蓝"]}
+    "neon-apatite": {"cn": "霓虹蓝绿磷灰石", "color": "#4EDDE6", "depth": [0.3, 1.8], "uv": ["弱天蓝", "弱天蓝"]},
+    "yellow-apatite": {"cn": "黄磷灰石", "from": "墨西哥杜兰戈", "color": "#F6EC72", "depth": [0.3, 2.2], "uv": ["弱粉紫", "中粉紫"]},
+    "green-apatite": {"cn": "绿磷灰石", "color": "#96D88E", "depth": [0.35, 2.2], "uv": ["弱绿黄", "弱绿黄"]},
+    "purple-apatite": {"cn": "紫磷灰石", "from": "阿富汗", "color": "#B88EDC", "depth": [0.35, 2.2], "uv": ["中绿黄", "中淡紫"]},
+    "apatite-cats-eye": {"cn": "磷灰石猫眼", "color": "#D9C24E", "haze": 3.5, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.3}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]}
+  }},
+  "phosphophyllite": {"cn": "磷叶石", "en": "Phosphophyllite", "ior": 1.608, "biref": 0.027, "sign": -1, "hard": [3, 3.5], "sg": 3.1, "cut": "emerald", "uv": ["惰性", "中蓝紫"], "colors": {
+    "phosphophyllite": {"cn": "磷叶石", "from": "玻利维亚波托西", "color": "#96E0DC", "depth": [0.35, 2]}
+  }},
+  "legrandite": {"cn": "水羟砷锌石", "en": "Legrandite", "ior": 1.721, "disp": 0.032, "biref": 0.06, "sign": 1, "hard": [4.5, 5], "sg": 4, "cut": "oval", "colors": {
+    "legrandite": {"cn": "水羟砷锌石", "from": "墨西哥马皮米", "color": "#F8D422", "depth": [0.3, 2]}
+  }},
+  "adamite": {"cn": "水砷锌矿", "en": "Adamite", "ior": 1.74, "disp": 0.034, "biref": 0.05, "sign": 1, "hard": 3.5, "sg": 4.4, "cut": "cushion", "uv": ["强黄", "强黄"], "phos": "弱黄", "colors": {
+    "adamite": {"cn": "水砷锌矿", "aka": ["羟砷锌石"], "from": "墨西哥马皮米", "color": "#D4E45A", "depth": [0.3, 2.2]}
+  }},
+  "scorodite": {"cn": "臭葱石", "en": "Scorodite", "ior": 1.801, "biref": 0.031, "sign": 1, "hard": [3.5, 4], "sg": 3.28, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "scorodite": {"cn": "臭葱石", "from": "纳米比亚楚梅布", "pleo": ["#9A7FD8", "#4F9CD0", "#4F9CD0"], "depth": [0.35, 2]}
+  }},
+  "vivianite": {"cn": "蓝铁矿", "en": "Vivianite", "ior": 1.6, "disp": 0.014, "biref": 0.065, "sign": 1, "hard": [1.5, 2], "sg": 2.67, "cut": "emerald", "colors": {
+    "vivianite": {"cn": "蓝绿蓝铁矿", "from": "玻利维亚", "pleo": ["#2E6E9E", "#7FC0B0", "#8CC8A4"], "depth": [0.35, 2]}
+  }},
+  "ludlamite": {"cn": "板磷铁矿", "en": "Ludlamite", "ior": 1.673, "disp": 0.018, "biref": 0.04, "sign": 1, "hard": [3, 4], "sg": 3.15, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "ludlamite": {"cn": "板磷铁矿", "from": "美国爱达荷黑鸟矿", "color": "#9ED67E", "depth": [0.35, 2]}
+  }},
+  "lazulite": {"cn": "天蓝石", "en": "Lazulite", "ior": 1.629, "biref": 0.033, "sign": -1, "hard": [5.5, 6], "sg": 3.09, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "lazulite": {"cn": "天蓝石", "from": "巴西米纳斯吉拉斯", "pleo": ["#DCE8EE", "#3E8FD6", "#2F6FCC"], "depth": [0.35, 2]}
+  }},
+  "eosphorite": {"cn": "磷铝锰石", "en": "Eosphorite", "ior": 1.656, "biref": 0.028, "sign": -1, "hard": 5, "sg": 3.07, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "eosphorite": {"cn": "磷铝锰石", "aka": ["曙光石"], "from": "巴西米纳斯吉拉斯", "pleo": ["#F0C070", "#F0927E", "#F8D2C6"], "depth": [0.35, 2]}
+  }},
+  "childrenite": {"cn": "磷铝铁石", "en": "Childrenite", "ior": 1.658, "disp": 0.017, "biref": 0.035, "sign": -1, "hard": [4.5, 5], "sg": 3.16, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "childrenite": {"cn": "磷铝铁石", "from": "巴西", "color": "#B08A50", "depth": [0.35, 2]}
+  }},
+  "hureaulite": {"cn": "红磷锰矿", "en": "Hureaulite", "ior": [1.647, 1.667], "agg": true, "hard": 3.5, "sg": 3.17, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "hureaulite": {"cn": "红磷锰矿", "from": "美国加利福尼亚帕拉", "body": "#EE8466", "haze": 14, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "vayrynenite": {"cn": "红磷锰铍石", "en": "Väyrynenite", "ior": 1.653, "biref": 0.027, "sign": -1, "hard": 5, "sg": 3.22, "cut": "emerald", "colors": {
+    "vayrynenite": {"cn": "红磷锰铍石", "from": "巴基斯坦奇特拉尔", "pleo": ["#F8B48C", "#F48A9C", "#E46482"], "depth": [0.35, 2]}
+  }},
+  "triplite": {"cn": "氟磷锰矿", "en": "Triplite", "ior": 1.673, "biref": 0.02, "sign": 1, "hard": [5, 5.5], "sg": 3.9, "cut": "oval", "colors": {
+    "triplite": {"cn": "氟磷锰矿", "aka": ["氟磷锰石"], "from": "巴基斯坦希加尔", "color": "#DE4E22", "depth": [0.35, 1.8]}
   }},
   "neptunite": {"cn": "柱星叶石", "en": "Neptunite", "ior": 1.713, "disp": 0.03, "biref": 0.042, "sign": 1, "hard": [5, 6], "sg": 3.21, "cut": "emerald", "room": "dark", "uv": ["惰性", "惰性"], "colors": {
     "neptunite": {"cn": "柱星叶石", "aka": ["柱星叶"], "from": "圣贝尼托", "pleo": ["#E59571", "#F2BB88", "#F9E5B3"], "path": 0.02, "depth": [0.6, 1.6]}
   }},
+  "ekanite": {"cn": "硅钙铁铀钍矿", "en": "Ekanite", "ior": 1.595, "biref": 0.001, "sign": -1, "hard": [6, 6.5], "sg": 3.3, "cut": "oval", "colors": {
+    "ekanite": {"cn": "硅钙铁铀钍矿", "aka": ["埃卡石"], "from": "斯里兰卡", "color": "#6E8E4A", "depth": [0.35, 2]}
+  }},
   "cinnabar": {"cn": "辰砂", "en": "Cinnabar", "ior": 3.08, "disp": 0.4, "biref": 0.351, "sign": 1, "hard": [2, 2.5], "sg": 8.10, "cut": "brilliant", "room": "dark", "uv": ["惰性", "惰性"], "colors": {
     "cinnabar": {"cn": "辰砂", "aka": ["朱砂"], "from": "中国湖南", "color": "#F50200", "path": 0.05, "depth": [1, 3]}
+  }},
+  "realgar": {"cn": "雄黄", "en": "Realgar", "ior": 2.621, "disp": 0.22, "biref": 0.166, "sign": -1, "hard": [1.5, 2], "sg": 3.56, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "realgar": {"cn": "雄黄", "aka": ["鸡冠石"], "from": "秘鲁", "color": "#F0401A", "path": 0.45, "depth": [0.4, 2]}
+  }},
+  "orpiment": {"cn": "雌黄", "en": "Orpiment", "ior": 2.71, "biref": 0.62, "sign": -1, "hard": [1.5, 2], "sg": 3.49, "cut": "cushion", "colors": {
+    "orpiment": {"cn": "雌黄", "from": "中国湖南石门", "color": "#F6C61E", "depth": [0.4, 2]}
+  }},
+  "sulfur": {"cn": "自然硫", "en": "Sulfur", "ior": 2.102, "biref": 0.287, "sign": 1, "hard": [1.5, 2.5], "sg": 2.07, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "sulfur": {"cn": "自然硫", "aka": ["硫磺", "硫黄"], "from": "意大利西西里", "color": "#F8E61E", "depth": [0.35, 2]}
+  }},
+  "cuprite": {"cn": "赤铜矿", "en": "Cuprite", "ior": 2.849, "hard": [3.5, 4], "sg": 6.14, "cut": "brilliant", "room": "dark", "uv": ["惰性", "惰性"], "colors": {
+    "cuprite": {"cn": "赤铜矿", "from": "纳米比亚翁甘贾", "color": "#DE2418", "path": 0.2, "depth": [0.6, 2]}
+  }},
+  "proustite": {"cn": "淡红银矿", "en": "Proustite", "ior": 2.94, "biref": 0.295, "sign": -1, "hard": 2.5, "sg": 5.57, "cut": "oval", "colors": {
+    "proustite": {"cn": "淡红银矿", "aka": ["红银矿"], "from": "智利查尼亚西约", "color": "#C41228", "path": 0.3, "depth": [0.5, 1.8]}
+  }},
+  "pyrargyrite": {"cn": "浓红银矿", "en": "Pyrargyrite", "ior": 2.98, "biref": 0.2, "sign": -1, "hard": 2.5, "sg": 5.85, "cut": "cushion", "colors": {
+    "pyrargyrite": {"cn": "浓红银矿", "note": "见光久了会变暗、变得不透", "from": "玻利维亚科尔克查卡", "color": "#8C1020", "path": 0.3, "depth": [0.6, 1.8]}
   }},
   "hemimorphite": {"cn": "异极矿", "en": "Hemimorphite", "ior": 1.625, "disp": 0.02, "biref": 0.022, "sign": 1, "hard": [4.5, 5], "sg": 3.40, "cut": "emerald", "colors": {
     "colourless-hemimorphite": {"cn": "无色异极矿", "from": "墨西哥马皮米", "color": "#F4EED6", "k": 0.15, "depth": [0, 1], "uv": ["惰性", "弱蓝"]},
     "blue-hemimorphite": {"cn": "天蓝异极矿", "from": "云南文山", "color": "#98E4F0", "haze": 6, "mottle": 0.55, "cut": "cabochon", "bumps": [7, 12], "gloss": "subvitreous", "depth": [0.4, 2], "uv": ["惰性", "弱蓝"], "room": "clear"}
   }},
+  "willemite": {"cn": "硅锌矿", "en": "Willemite", "ior": 1.705, "disp": 0.03, "biref": 0.028, "sign": 1, "hard": 5.5, "sg": 4, "cut": "oval", "uv": ["强黄绿", "极强绿"], "phos": "中绿", "colors": {
+    "green-willemite": {"cn": "黄绿硅锌矿", "from": "美国新泽西富兰克林", "color": "#D3EA82", "depth": [0.35, 2.2]},
+    "orange-willemite": {"cn": "橙黄硅锌矿", "from": "美国新泽西富兰克林", "color": "#F5B45A", "depth": [0.35, 2.2]},
+    "blue-willemite": {"cn": "淡蓝硅锌矿", "from": "纳米比亚楚梅布", "color": "#A9D4EE", "depth": [0.4, 2]}
+  }},
+  "dioptase": {"cn": "透视石", "en": "Dioptase", "ior": 1.681, "disp": 0.036, "biref": 0.052, "sign": 1, "hard": 5, "sg": 3.31, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "dioptase": {"cn": "透视石", "from": "刚果", "color": "#1FA870", "depth": [0.35, 1.6]}
+  }},
+  "prehnite": {"cn": "葡萄石", "en": "Prehnite", "ior": 1.638, "biref": 0.03, "sign": 1, "hard": [6, 6.5], "sg": 2.9, "cut": "emerald", "uv": ["极弱黄", "惰性"], "colors": {
+    "prehnite": {"cn": "黄绿葡萄石", "from": "澳大利亚", "color": "#DDEB9C", "haze": 0.25, "depth": [0.35, 2.2]},
+    "yellow-prehnite": {"cn": "金黄葡萄石", "from": "澳大利亚", "color": "#F2DE80", "haze": 0.25, "depth": [0.35, 2.2]},
+    "cab-prehnite": {"cn": "苹果绿葡萄石", "agg": true, "body": "#C6DA9A", "haze": 7, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.3, "stain": [0, 0], "depth": [0.35, 2.2]}
+  }},
+  "datolite": {"cn": "硅硼钙石", "en": "Datolite", "ior": 1.646, "disp": 0.016, "biref": 0.044, "sign": -1, "hard": [5, 5.5], "sg": 2.95, "cut": "cushion", "uv": ["惰性", "中蓝"], "colors": {
+    "green-datolite": {"cn": "淡黄绿硅硼钙石", "from": "俄罗斯滨海边疆区", "color": "#E6F0B8", "depth": [0.35, 2.2]},
+    "colourless-datolite": {"cn": "无色硅硼钙石", "color": "#FFFFFF"}
+  }},
+  "apophyllite": {"cn": "鱼眼石", "en": "Apophyllite", "ior": 1.535, "biref": 0.002, "sign": 1, "hard": [4.5, 5], "sg": 2.37, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "green-apophyllite": {"cn": "绿色鱼眼石", "from": "印度浦那", "color": "#B6E6C4", "depth": [0.35, 2.2]},
+    "colourless-apophyllite": {"cn": "无色鱼眼石", "from": "印度浦那", "color": "#FFFFFF"}
+  }},
+  "carletonite": {"cn": "碳硅碱钙石", "en": "Carletonite", "ior": 1.519, "biref": 0.004, "sign": -1, "hard": [4, 4.5], "sg": 2.45, "cut": "cushion", "colors": {
+    "carletonite": {"cn": "碳硅碱钙石", "from": "加拿大圣希莱尔山", "pleo": ["#D8B0A0", "#3F86D2", "#3F86D2"], "depth": [0.35, 2]}
+  }},
+  "natrolite": {"cn": "钠沸石", "en": "Natrolite", "ior": 1.486, "disp": 0.009, "biref": 0.012, "sign": 1, "hard": [5, 5.5], "sg": 2.23, "cut": "cushion", "uv": ["弱橙黄", null], "colors": {
+    "natrolite": {"cn": "钠沸石", "from": "加拿大圣希莱尔山", "color": "#FCFCFA"}
+  }},
+  "analcime": {"cn": "方沸石", "en": "Analcime", "ior": 1.486, "hard": [5, 5.5], "sg": 2.255, "cut": "brilliant", "uv": ["弱白", null], "colors": {
+    "analcime": {"cn": "方沸石", "from": "加拿大圣希莱尔山", "color": "#FFFFFF"}
+  }},
+  "leucite": {"cn": "白榴石", "en": "Leucite", "ior": 1.5, "disp": 0.009, "hard": [5.5, 6], "sg": 2.485, "cut": "brilliant", "uv": ["中橙", null], "colors": {
+    "leucite": {"cn": "白榴石", "from": "意大利罗马阿尔班山", "color": "#FFFFFF"}
+  }},
+  "chabazite": {"cn": "菱沸石", "en": "Chabazite", "ior": 1.482, "hard": [4, 5], "sg": 2.105, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "chabazite": {"cn": "菱沸石", "color": "#F8E0DC", "haze": 1.5, "depth": [0.2, 1.2]}
+  }},
   "diaspore": {"cn": "水铝石", "en": "Diaspore", "ior": 1.726, "disp": 0.02, "biref": 0.048, "sign": 1, "hard": [6.5, 7], "sg": 3.39, "cut": "cushion", "colors": {
-    "colour-change-diaspore": {"cn": "变色水铝石", "aka": ["祖尔坦石"], "from": "土耳其", "pleo": ["#CCDA8C", "#B6D48A", "#E0C4AA"], "change": "#D8A4A4", "depth": [0.4, 2.2], "uv": ["惰性", "弱绿"]}
+    "colour-change-diaspore": {"cn": "变色水铝石", "aka": ["祖尔坦石"], "from": "土耳其", "pleo": ["#CCDA8C", "#B6D48A", "#E0C4AA"], "change": "#D8A4A4", "depth": [0.4, 2.2], "uv": ["惰性", "弱绿"]},
+    "yellow-diaspore": {"cn": "淡黄水铝石", "color": "#F1E8A4", "depth": [0.4, 2.2], "uv": ["惰性", "弱绿"]},
+    "pink-diaspore": {"cn": "粉色水铝石", "color": "#EDB8B4", "depth": [0.4, 2], "uv": ["惰性", "弱绿"]}
   }},
   "kyanite": {"cn": "蓝晶石", "en": "Kyanite", "ior": 1.722, "disp": 0.02, "biref": 0.017, "sign": -1, "hard": [4, 7.5], "sg": 3.6, "cut": "oval", "colors": {
-    "kyanite": {"cn": "蓝晶石", "pleo": ["#2A4ED6", "#5848D4", "#B8C8EE"], "depth": [0.35, 2.4], "uv": ["弱红", "惰性"]}
+    "kyanite": {"cn": "蓝晶石", "pleo": ["#2A4ED6", "#5848D4", "#B8C8EE"], "depth": [0.35, 2.4], "uv": ["弱红", "惰性"]},
+    "orange-kyanite": {"cn": "橙色蓝晶石", "from": "坦桑尼亚洛利昂多", "color": "#F6A03C", "depth": [0.35, 2], "uv": ["弱红", "惰性"]},
+    "green-kyanite": {"cn": "绿色蓝晶石", "pleo": ["#E2EBC8", "#8CC09A", "#5FA88C"], "depth": [0.35, 2.2], "uv": ["弱红", "惰性"]}
+  }},
+  "grandidierite": {"cn": "硅硼镁铝石", "en": "Grandidierite", "ior": 1.611, "biref": 0.038, "sign": -1, "hard": 7.5, "sg": 2.98, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "grandidierite": {"cn": "硅硼镁铝石", "aka": ["硅硼镁铝矿"], "from": "马达加斯加", "pleo": ["#E8F4EE", "#4FB8B4", "#5EB08C"], "depth": [0.35, 2]}
+  }},
+  "serendibite": {"cn": "蓝硅硼钙石", "en": "Serendibite", "ior": 1.699, "disp": 0.02, "biref": 0.005, "sign": -1, "hard": [6.5, 7], "sg": 3.44, "cut": "cushion", "colors": {
+    "serendibite": {"cn": "蓝硅硼钙石", "from": "缅甸抹谷", "pleo": ["#6E9A5E", "#1F7E88", "#34489A"], "depth": [0.35, 1.8]}
   }},
   "diopside": {"cn": "透辉石", "en": "Diopside", "ior": 1.685, "disp": 0.018, "biref": 0.027, "sign": 1, "hard": [5.5, 6.5], "sg": 3.29, "cut": "cabochon", "colors": {
-    "star-diopside": {"cn": "星光透辉石", "from": "印度", "color": "#181E18", "book": "dark", "depth": [0.5, 2], "haze": 3.5, "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 2, "ang": 73, "w": [1, 0.4], "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.0}, "uv": ["惰性", "惰性"]}
+    "star-diopside": {"cn": "星光透辉石", "from": "印度", "color": "#181E18", "book": "dark", "depth": [0.5, 2], "haze": 3.5, "ratio": 0.85, "dome": 0.65, "silk": {"dirs": 2, "ang": 73, "w": [1, 0.4], "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1.0}, "uv": ["惰性", "惰性"]},
+    "chrome-diopside": {"cn": "铬透辉石", "from": "俄罗斯雅库特", "pleo": ["#6A9E3A", "#2A8238", "#1E7C40"], "cut": "oval", "depth": [0.3, 1.5], "uv": ["惰性", "惰性"]},
+    "yellow-green-diopside": {"cn": "黄绿透辉石", "color": "#C6DE84", "cut": "oval", "depth": [0.35, 2.2], "uv": ["惰性", "惰性"]},
+    "diopside-cats-eye": {"cn": "透辉石猫眼", "color": "#5E8A4E", "haze": 3.5, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.3}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]},
+    "violet-diopside": {"cn": "紫透辉石", "from": "意大利圣马塞尔", "agg": true, "body": "#8A78B8", "haze": 18, "room": "bright", "gloss": "vitreous", "mottle": 0.6, "streak": 3, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "augite": {"cn": "普通辉石", "en": "Augite", "ior": 1.722, "disp": 0.021, "biref": 0.035, "sign": 1, "hard": [5.5, 6], "sg": 3.38, "cut": "emerald", "colors": {
+    "augite": {"cn": "普通辉石", "pleo": ["#5E7A3C", "#7A6A34", "#5A6E48"], "path": 0.45, "depth": [0.5, 2]}
+  }},
+  "aegirine": {"cn": "霓石", "en": "Aegirine", "ior": 1.783, "biref": 0.045, "sign": -1, "hard": 6, "sg": 3.55, "cut": "emerald", "colors": {
+    "aegirine": {"cn": "霓石", "aka": ["锥辉石"], "from": "马拉维马洛萨山", "pleo": ["#2E8A50", "#6FA046", "#9A8A44"], "path": 0.22, "depth": [0.5, 1.8]}
+  }},
+  "enstatite": {"cn": "顽火辉石", "en": "Enstatite", "ior": 1.668, "disp": 0.018, "biref": 0.01, "sign": 1, "hard": [5, 6], "sg": 3.25, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "green-enstatite": {"cn": "绿色顽火辉石", "from": "坦桑尼亚", "pleo": ["#C6D07A", "#9CC45E", "#7FB65A"], "depth": [0.35, 2.2]},
+    "brown-enstatite": {"cn": "褐色顽火辉石", "from": "斯里兰卡", "pleo": ["#C98A66", "#CFA65E", "#A9A860"], "depth": [0.35, 2.2]},
+    "star-enstatite": {"cn": "星光顽火辉石", "from": "印度", "color": "#2A1D12", "haze": 3.5, "cut": "cabochon", "book": "dark", "silk": {"dirs": 2, "ang": 73, "w": [1, 0.6], "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1}, "ratio": 0.85, "dome": 0.65, "depth": [0.5, 2]},
+    "bronzite": {"cn": "古铜辉石", "agg": true, "sg": 3.35, "body": "#5E4430", "haze": 40, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "silk": {"dirs": 1, "fill": 0.7, "max": 1, "gain": 1, "spread": 8, "bend": 14, "bendLen": 0.1}, "depth": [0.5, 1.8]}
+  }},
+  "hypersthene": {"cn": "紫苏辉石", "en": "Hypersthene", "ior": 1.702, "biref": 0.013, "sign": -1, "hard": [5, 6], "sg": 3.45, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "hypersthene": {"cn": "紫苏辉石", "from": "印度", "pleo": ["#B85A44", "#B08A4A", "#6F8A62"], "depth": [0.35, 1.8]}
+  }},
+  "tremolite": {"cn": "透闪石", "en": "Tremolite", "ior": 1.618, "disp": 0.015, "biref": 0.026, "sign": -1, "hard": [5, 6], "sg": 3, "cut": "oval", "colors": {
+    "hexagonite": {"cn": "紫透闪石", "aka": ["锰透闪石"], "from": "美国纽约州", "color": "#CE8FCE", "depth": [0.35, 2.2], "uv": ["弱橙", "弱粉"]}
+  }},
+  "actinolite": {"cn": "阳起石", "en": "Actinolite", "ior": 1.615, "disp": 0.015, "biref": 0.03, "sign": -1, "hard": [5.5, 6], "sg": 3.05, "cut": "cabochon", "colors": {
+    "actinolite-cats-eye": {"cn": "阳起石猫眼", "color": "#56764A", "haze": 4, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.4}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]}
+  }},
+  "pargasite": {"cn": "韭闪石", "en": "Pargasite", "ior": 1.638, "biref": 0.022, "sign": 1, "hard": [5, 6], "sg": 3.15, "cut": "oval", "colors": {
+    "green-pargasite": {"cn": "翠绿韭闪石", "from": "巴基斯坦罕萨", "color": "#4E9E5C", "depth": [0.35, 2]}
   }},
   "cassiterite": {"cn": "锡石", "en": "Cassiterite", "ior": 2.048, "disp": 0.071, "biref": 0.097, "sign": 1, "hard": [6, 7], "sg": 6.95, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
-    "cassiterite": {"cn": "锡石", "color": "#C8A050", "depth": [0.35, 3.2]}
+    "cassiterite": {"cn": "锡石", "color": "#C8A050", "depth": [0.35, 3.2]},
+    "yellow-cassiterite": {"cn": "淡黄锡石", "color": "#F6E7B4", "depth": [0.35, 2.2]},
+    "red-cassiterite": {"cn": "红褐锡石", "color": "#C2642A", "depth": [0.35, 1.8]}
+  }},
+  "manganotantalite": {"cn": "钽锰矿", "en": "Manganotantalite", "ior": 2.265, "disp": 0.11, "biref": 0.15, "sign": 1, "hard": [5.5, 6.5], "sg": 7.85, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "manganotantalite": {"cn": "钽锰矿", "from": "莫桑比克莫鲁阿", "color": "#B82A1E", "path": 0.3, "depth": [0.4, 1.8]}
+  }},
+  "stibiotantalite": {"cn": "钽锑矿", "en": "Stibiotantalite", "ior": 2.41, "disp": 0.146, "biref": 0.08, "sign": 1, "hard": [5.5, 6], "sg": 7.55, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
+    "stibiotantalite": {"cn": "钽锑矿", "aka": ["锑钽矿"], "from": "莫桑比克", "color": "#DDA648", "depth": [0.35, 2]}
+  }},
+  "simpsonite": {"cn": "羟钽铝石", "en": "Simpsonite", "ior": 2.005, "biref": 0.058, "sign": -1, "hard": [7, 7.5], "sg": 6.38, "cut": "cushion", "uv": [null, "强蓝白"], "colors": {
+    "simpsonite": {"cn": "羟钽铝石", "from": "澳大利亚西澳塔巴塔巴", "color": "#F6B440", "depth": [0.35, 2]}
+  }},
+  "microlite": {"cn": "细晶石", "en": "Microlite", "ior": 2.007, "hard": [5, 5.5], "sg": 5.5, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
+    "orange-microlite": {"cn": "橙红细晶石", "color": "#EE7430", "depth": [0.35, 2]},
+    "green-microlite": {"cn": "绿色细晶石", "from": "巴西", "color": "#6AA85C", "depth": [0.35, 2]}
+  }},
+  "rutile": {"cn": "天然金红石", "en": "Rutile", "ior": 2.757, "disp": 0.3, "biref": 0.287, "sign": 1, "hard": [6, 6.5], "sg": 4.25, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "natural-rutile": {"cn": "天然金红石", "aka": ["金红石"], "from": "斯里兰卡", "color": "#8E5630", "path": 0.3, "depth": [0.5, 2]}
+  }},
+  "anatase": {"cn": "锐钛矿", "en": "Anatase", "ior": 2.525, "disp": 0.213, "biref": 0.073, "sign": -1, "hard": [5.5, 6], "sg": 3.9, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
+    "honey-anatase": {"cn": "蜜褐锐钛矿", "from": "巴西", "color": "#D6A84E", "path": 0.45, "depth": [0.4, 2]},
+    "blue-anatase": {"cn": "靛蓝锐钛矿", "color": "#4866B8", "path": 0.38, "depth": [0.4, 2]}
+  }},
+  "brookite": {"cn": "板钛矿", "en": "Brookite", "ior": 2.642, "disp": 0.131, "biref": 0.117, "sign": 1, "hard": [5.5, 6], "sg": 4.13, "cut": "cushion", "colors": {
+    "brookite": {"cn": "板钛矿", "color": "#A65E28", "path": 0.45, "depth": [0.5, 2]}
   }},
   "cerussite": {"cn": "白铅矿", "en": "Cerussite", "ior": 1.942, "disp": 0.055, "biref": 0.274, "sign": -1, "hard": [3, 3.5], "sg": 6.52, "cut": "oval", "colors": {
-    "cerussite": {"cn": "白铅矿", "color": "#F5F0DC", "k": 0.25, "depth": [0, 1.5], "uv": ["弱黄", "极弱黄绿"]}
+    "cerussite": {"cn": "白铅矿", "color": "#F5F0DC", "k": 0.25, "depth": [0, 1.5], "uv": ["弱黄", "极弱黄绿"]},
+    "golden-cerussite": {"cn": "金褐白铅矿", "from": "纳米比亚楚梅布", "color": "#E8C27C", "depth": [0.35, 2.2], "uv": ["弱黄", "极弱黄绿"]}
+  }},
+  "phosgenite": {"cn": "角铅矿", "en": "Phosgenite", "ior": 2.131, "disp": 0.081, "biref": 0.028, "sign": 1, "hard": [2, 3], "sg": 6.13, "cut": "cushion", "colors": {
+    "phosgenite": {"cn": "淡黄角铅矿", "from": "意大利撒丁岛", "color": "#F6ECC0", "depth": [0.3, 2.2], "uv": ["强黄", "强黄"], "phos": "弱黄"}
+  }},
+  "boleite": {"cn": "银铜氯铅矿", "en": "Boleite", "ior": 2.05, "disp": 0.071, "biref": 0.01, "sign": -1, "hard": [3, 3.5], "sg": 5.05, "cut": "princess", "colors": {
+    "boleite": {"cn": "银铜氯铅矿", "from": "墨西哥圣罗莎莉亚", "color": "#1E3EA8", "path": 0.42, "depth": [0.4, 1.8]}
+  }},
+  "anglesite": {"cn": "铅矾", "en": "Anglesite", "ior": 1.886, "disp": 0.044, "biref": 0.017, "sign": 1, "hard": [2.5, 3], "sg": 6.38, "cut": "oval", "uv": ["中黄", "弱黄"], "colors": {
+    "yellow-anglesite": {"cn": "香槟黄铅矾", "aka": ["硫酸铅矿"], "from": "摩洛哥", "color": "#F6DFA0", "depth": [0.3, 2.4]},
+    "colourless-anglesite": {"cn": "无色铅矾", "color": "#FFFFFF"}
   }},
   "calcite": {"cn": "方解石", "en": "Calcite", "ior": 1.572, "disp": 0.017, "biref": 0.172, "sign": -1, "hard": 3, "sg": 2.71, "cut": "emerald", "colors": {
-    "iceland-spar": {"cn": "冰洲石", "color": "#FFFFFF", "uv": ["惰性", "惰性"]}
+    "iceland-spar": {"cn": "冰洲石", "color": "#FFFFFF", "uv": ["惰性", "惰性"]},
+    "cobalt-calcite": {"cn": "钴方解石", "aka": ["钴粉方解石"], "from": "刚果（金）", "color": "#F06CB0", "depth": [0.3, 2], "uv": ["弱粉红", "弱粉红"]},
+    "golden-calcite": {"cn": "金黄方解石", "aka": ["蜂蜜方解石", "蜜糖方解石"], "color": "#F7CF6C", "depth": [0.3, 2.4], "uv": ["弱粉红", "弱粉红"]}
+  }},
+  "aragonite": {"cn": "文石", "en": "Aragonite", "ior": 1.606, "disp": 0.021, "biref": 0.155, "sign": -1, "hard": [3.5, 4], "sg": 2.95, "cut": "emerald", "uv": ["弱白", "弱白"], "colors": {
+    "golden-aragonite": {"cn": "淡黄文石", "aka": ["霰石"], "from": "捷克比利纳", "color": "#F8E8A8", "cut": "emerald", "depth": [0.3, 2.2]},
+    "blue-aragonite": {"cn": "蓝文石", "agg": true, "color": "#D2EEF2", "haze": 5, "cut": "cabochon", "room": "clear", "gloss": "subvitreous", "mottle": 0.45, "depth": [0.4, 2.2]}
+  }},
+  "strontianite": {"cn": "菱锶矿", "en": "Strontianite", "ior": 1.595, "disp": 0.018, "biref": 0.15, "sign": -1, "hard": 3.5, "sg": 3.7075, "cut": "emerald", "uv": ["弱白", "弱白"], "phos": "弱白", "colors": {
+    "strontianite": {"cn": "菱锶矿", "from": "德国", "color": "#F5F1D2", "depth": [0.2, 1.2]}
+  }},
+  "witherite": {"cn": "毒重石", "en": "Witherite", "ior": 1.603, "biref": 0.148, "sign": -1, "hard": [3, 3.5], "sg": 4.53, "cut": "oval", "colors": {
+    "witherite": {"cn": "毒重石", "from": "美国伊利诺伊州罗西克莱尔", "color": "#F4EFD2", "haze": 2.5, "depth": [0.2, 1.2]}
+  }},
+  "shortite": {"cn": "碳酸钠钙石", "en": "Shortite", "ior": 1.5505, "biref": 0.039, "sign": 1, "hard": 3, "sg": 2.6, "cut": "trillion", "uv": [null, "弱粉橙"], "colors": {
+    "shortite": {"cn": "碳酸钠钙石", "from": "美国怀俄明州绿河", "color": "#F6F0C0", "depth": [0.2, 1.2]}
+  }},
+  "gypsum": {"cn": "石膏", "en": "Gypsum", "ior": 1.526, "disp": 0.013, "biref": 0.01, "sign": 1, "hard": 2, "sg": 2.32, "cut": "cabochon", "colors": {
+    "selenite": {"cn": "透石膏", "aka": ["月光石膏"], "color": "#FDFCF6", "cut": "emerald", "depth": [0.4, 2]},
+    "satin-spar": {"cn": "纤维石膏", "aka": ["石膏猫眼"], "color": "#FBF6EC", "haze": 4, "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.3}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]},
+    "alabaster": {"cn": "雪花石膏", "from": "意大利托斯卡纳", "agg": true, "body": "#F2E9DC", "haze": 9, "room": "bright", "gloss": "waxy", "mottle": 0.5, "streak": 2, "stain": [0, 0], "depth": [0.4, 2.2]}
+  }},
+  "ulexite": {"cn": "钠硼解石", "en": "Ulexite", "ior": 1.505, "disp": 0.01, "biref": 0.029, "sign": 1, "hard": [2, 2.5], "sg": 1.96, "cut": "cabochon", "uv": ["弱绿黄", "弱绿"], "colors": {
+    "ulexite": {"cn": "钠硼解石", "aka": ["电视石"], "from": "美国加利福尼亚", "color": "#F4F4F0", "haze": 2.5, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.6, "max": 0.6, "len": 0.25, "gain": 1.6}, "ratio": 0.8, "dome": 0.7, "depth": [0.4, 2]}
+  }},
+  "colemanite": {"cn": "硬硼钙石", "en": "Colemanite", "ior": 1.6, "biref": 0.028, "sign": 1, "hard": 4.5, "sg": 2.42, "cut": "cushion", "uv": ["强白", "强白"], "phos": "强白", "colors": {
+    "colemanite": {"cn": "硬硼钙石", "from": "美国加利福尼亚", "color": "#FFFFFF"}
+  }},
+  "whewellite": {"cn": "水草酸钙石", "en": "Whewellite", "ior": 1.57, "disp": 0.034, "biref": 0.161, "sign": 1, "hard": [2.5, 3], "sg": 2.22, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "whewellite": {"cn": "水草酸钙石", "from": "美国南达科他州埃尔克溪", "color": "#FFFFFF"}
+  }},
+  "anhydrite": {"cn": "硬石膏", "en": "Anhydrite", "ior": 1.592, "disp": 0.013, "biref": 0.044, "sign": 1, "hard": 3.5, "sg": 2.94, "cut": "oval", "colors": {
+    "purple-anhydrite": {"cn": "淡紫硬石膏", "color": "#D9BEE6", "depth": [0.3, 2.2]},
+    "angelite": {"cn": "天使石", "aka": ["蓝色硬石膏"], "from": "秘鲁", "agg": true, "body": "#A9BFDA", "haze": 40, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "waxy", "mottle": 0.35, "depth": [0.4, 2]}
+  }},
+  "creedite": {"cn": "氟铝石膏", "en": "Creedite", "ior": 1.473, "disp": 0.009, "biref": 0.024, "sign": -1, "hard": 4, "sg": 2.72, "cut": "oval", "uv": ["强白", "中白"], "colors": {
+    "creedite": {"cn": "氟铝石膏", "from": "墨西哥圣欧拉利亚", "color": "#B78CDC", "depth": [0.3, 2]}
+  }},
+  "ettringite": {"cn": "钙矾石", "en": "Ettringite", "ior": 1.4805, "biref": 0.021, "sign": -1, "hard": [2, 2.5], "sg": 1.77, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "ettringite": {"cn": "钙矾石", "from": "南非霍塔泽尔", "color": "#F7EFA6", "depth": [0.3, 1.6]}
+  }},
+  "smithsonite": {"cn": "菱锌矿", "en": "Smithsonite", "ior": 1.735, "disp": 0.037, "biref": 0.227, "sign": -1, "hard": [4, 4.5], "sg": 4.35, "cut": "emerald", "uv": ["弱绿黄", "弱蓝白"], "colors": {
+    "yellow-smithsonite": {"cn": "淡黄菱锌矿", "from": "纳米比亚楚梅布", "color": "#F6E79E", "depth": [0.35, 2.2]},
+    "pink-smithsonite": {"cn": "粉色菱锌矿", "from": "纳米比亚楚梅布", "color": "#F3B4C4", "depth": [0.35, 2]},
+    "green-smithsonite": {"cn": "淡绿菱锌矿", "from": "纳米比亚楚梅布", "color": "#BDE6CC", "depth": [0.35, 2]},
+    "blue-smithsonite": {"cn": "蓝绿菱锌矿", "from": "美国新墨西哥凯利矿", "agg": true, "body": "#7ACBC0", "haze": 11, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2.2]}
+  }},
+  "siderite": {"cn": "菱铁矿", "en": "Siderite", "ior": 1.754, "disp": 0.023, "biref": 0.242, "sign": -1, "hard": [3.5, 4.5], "sg": 3.96, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "siderite": {"cn": "菱铁矿", "from": "巴西莫罗韦洛", "color": "#B4703A", "depth": [0.35, 2.2]}
   }},
   "turquoise": {"cn": "绿松石", "en": "Turquoise", "ior": 1.61, "agg": true, "hard": [5, 6], "sg": 2.58, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
-    "turquoise": {"cn": "绿松石", "from": "伊朗内沙布尔", "body": "#5CC3CB", "haze": 40, "opaque": true, "depth": [0.35, 2.2], "grades": [[0, "淡蓝"], [0.65, "波斯蓝"], [1.6, "深蓝"]], "uv": ["弱绿黄", "惰性"]},
-    "spiderweb-turquoise": {"cn": "铁线绿松石", "from": "美国内华达", "body": "#5CC3CB", "haze": 40, "opaque": true, "sugarSeed": 211, "vein": {"type": "web", "x": [0.15, 0.008, 0.06, 0.006], "colors": [{"body": "#5CC3CB"}, {"body": "#40291A"}, {"body": "#8E7454"}], "glow": [1, 1, 0, 0.5]}, "depth": [0.35, 2.2], "uv": ["弱绿黄", "惰性"]}
+    "turquoise": {"cn": "绿松石", "aka": ["松石"], "from": "伊朗内沙布尔", "body": "#5CC3CB", "haze": 40, "opaque": true, "depth": [0.35, 2.2], "grades": [[0, "淡蓝"], [0.65, "波斯蓝"], [1.6, "深蓝"]], "uv": ["弱绿黄", "惰性"]},
+    "spiderweb-turquoise": {"cn": "铁线绿松石", "from": "美国内华达", "body": "#5CC3CB", "haze": 40, "opaque": true, "sugarSeed": 211, "vein": {"type": "web", "x": [0.15, 0.008, 0.06, 0.006], "colors": [{"body": "#5CC3CB"}, {"body": "#40291A"}, {"body": "#8E7454"}], "glow": [1, 1, 0, 0.5]}, "depth": [0.35, 2.2], "uv": ["弱绿黄", "惰性"]},
+    "green-turquoise": {"cn": "苹果绿绿松石", "body": "#8CC6A0", "haze": 40, "opaque": true, "depth": [0.4, 2], "uv": ["弱绿黄", "惰性"]},
+    "porcelain-turquoise": {"cn": "瓷松石", "aka": ["瓷松", "高瓷高蓝", "睡美人", "睡美人绿松石", "高瓷蓝"], "from": "美国亚利桑那", "hard": [5.5, 6], "body": "#3BA3D8", "haze": 40, "opaque": true, "gloss": "vitreous", "depth": [0.5, 1.8]},
+    "canola-turquoise": {"cn": "菜籽黄绿松石", "aka": ["菜籽黄"], "body": "#BCC258", "haze": 40, "opaque": true, "depth": [0.4, 2]},
+    "wulanhua-turquoise": {"cn": "乌兰花绿松石", "aka": ["乌兰花", "乌蓝花"], "body": "#3C98CC", "haze": 40, "opaque": true, "gloss": "vitreous", "sugarSeed": 211, "vein": {"type": "web", "x": [0.06, 0.0035, 0.06, 0.004], "colors": [{"body": "#3C98CC"}, {"body": "#15171A"}, {"body": "#3A4448"}], "glow": [1, 1, 0, 0.5]}, "depth": [0.4, 2]}
+  }},
+  "variscite": {"cn": "磷铝石", "en": "Variscite", "ior": 1.577, "agg": true, "hard": [4, 5], "sg": 2.5, "cut": "cabochon", "room": "bright", "gloss": "waxy", "uv": ["弱绿", "弱绿"], "colors": {
+    "variscite": {"cn": "苹果绿磷铝石", "aka": ["绿纹石"], "from": "美国犹他州", "body": "#8CC494", "haze": 14, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "matrix-variscite": {"cn": "网脉磷铝石", "from": "美国犹他州", "body": "#8CC893", "haze": 40, "opaque": true, "mottle": 0.3, "vein": {"type": "web", "x": [0.3, 0.012, 0.1, 0.05], "colors": [{"body": "#8CC893"}, {"body": "#7A5E3C"}, {"body": "#C6BE94"}]}, "depth": [0.4, 2.2]}
+  }},
+  "wardite": {"cn": "水磷铝钠石", "en": "Wardite", "ior": 1.595, "biref": 0.009, "sign": 1, "hard": 5, "sg": 2.84, "cut": "cabochon", "uv": ["惰性", "惰性"], "colors": {
+    "wardite": {"cn": "水磷铝钠石", "from": "美国犹他州费尔菲尔德", "agg": true, "body": "#CFE6D8", "haze": 9, "room": "bright", "gloss": "vitreous", "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "gaspeite": {"cn": "菱镍矿", "en": "Gaspéite", "ior": [1.61, 1.83], "agg": true, "hard": [4.5, 5], "sg": 3.21, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
+    "gaspeite": {"cn": "菱镍矿", "from": "西澳大利亚", "body": "#A2C04A", "haze": 40, "opaque": true, "mottle": 0.4, "vein": {"type": "web", "x": [0.34, 0.007, 0.1, 0.04], "colors": [{"body": "#A2C04A"}, {"body": "#7A5E38"}, {"body": "#B4B060"}]}, "depth": [0.5, 1.8]}
+  }},
+  "howlite": {"cn": "羟硅硼钙石", "en": "Howlite", "ior": 1.59, "agg": true, "hard": 3.5, "sg": 2.55, "cut": "cabochon", "room": "bright", "gloss": "waxy", "uv": ["弱橙黄", "弱橙"], "colors": {
+    "howlite": {"cn": "羟硅硼钙石", "aka": ["白纹石"], "from": "美国加利福尼亚", "body": "#EFEDE8", "haze": 40, "opaque": true, "vein": {"type": "web", "x": [0.24, 0.007, 0.07, 0.02], "colors": [{"body": "#EFEDE8"}, {"body": "#5E5A57"}, {"body": "#BDB9B3"}]}, "depth": [0.5, 2]}
+  }},
+  "magnesite": {"cn": "菱镁矿", "en": "Magnesite", "ior": [1.509, 1.72], "agg": true, "hard": [3.5, 4.5], "sg": 3, "cut": "cabochon", "room": "bright", "gloss": "waxy", "uv": ["弱蓝", "弱蓝白"], "colors": {
+    "magnesite": {"cn": "菱镁矿", "body": "#F1ECE0", "haze": 40, "opaque": true, "mottle": 0.3, "vein": {"type": "web", "x": [0.34, 0.01, 0.1, 0.05], "colors": [{"body": "#F1ECE0"}, {"body": "#9A8468"}, {"body": "#DDD0B8"}]}, "depth": [0.5, 2]}
+  }},
+  "dolomite": {"cn": "白云石", "en": "Dolomite", "ior": [1.5, 1.679], "agg": true, "hard": [3.5, 4], "sg": 2.86, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["弱粉", null], "colors": {
+    "dolomite": {"cn": "白云石", "body": "#F1D2D8", "haze": 14, "mottle": 0.5, "stain": [0, 0], "depth": [0.4, 2.2]}
+  }},
+  "pectolite": {"cn": "针钠钙石", "en": "Pectolite", "ior": 1.62, "agg": true, "hard": [4.5, 5], "sg": 2.81, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "弱橙黄"], "colors": {
+    "larimar": {"cn": "海纹石", "aka": ["拉利玛"], "from": "多米尼加巴奥鲁科", "body": "#4EB0D8", "haze": 40, "opaque": true, "mottle": 0.4, "vein": {"type": "ripple", "x": [0.17, 0.14, 1.0, 0.28], "colors": [{"body": "#F2F8FA"}]}, "seed": 13, "picks": [1, 2, 3, 4, 5, 6, 7, 10, 13, 14, 15, 17, 18, 19, 20, 22, 23, 28, 29, 30, 33, 35, 36, 39, 40, 45, 47, 53, 54, 55, 56, 57, 58, 59, 60, 62, 63, 64, 66, 67, 68, 70], "depth": [0.4, 2]}
+  }},
+  "wollastonite": {"cn": "硅灰石", "en": "Wollastonite", "ior": 1.6345, "biref": 0.015, "sign": -1, "hard": [4.5, 5], "sg": 2.945, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "wollastonite": {"cn": "硅灰石", "aka": ["钙硅石"], "from": "加拿大魁北克阿斯贝斯托斯杰弗里矿", "color": "#FFFFFF"}
+  }},
+  "spurrite": {"cn": "灰硅钙石", "en": "Spurrite", "ior": 1.6595, "agg": true, "hard": 5, "sg": 3.0, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "spurrite": {"cn": "灰硅钙石", "from": "墨西哥杜兰戈贝拉尔德尼亚", "body": "#6C4A80", "haze": 22, "mottle": 0.45, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "serandite": {"cn": "针钠锰石", "en": "Serandite", "ior": 1.686, "disp": 0.019, "biref": 0.035, "sign": 1, "hard": [5, 5.5], "sg": 3.34, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "serandite": {"cn": "针钠锰石", "aka": ["桃针钠石"], "from": "加拿大圣希莱尔山", "color": "#F49070", "depth": [0.3, 2]}
+  }},
+  "chrysocolla": {"cn": "硅孔雀石", "en": "Chrysocolla", "ior": [1.46, 1.57], "agg": true, "hard": [2, 4], "sg": 2.24, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "chrysocolla": {"cn": "硅孔雀石", "aka": ["凤凰石"], "from": "刚果（金）", "body": "#2BA3A6", "haze": 40, "opaque": true, "mottle": 0.45, "vein": {"type": "layer", "tilt": [0, 20], "band": [0.09, 0.3, 0.25, 0.9], "x": [0.05, 0.3, 0.6, 0.35], "colors": [{"body": "#74D0CE"}, {"body": "#1F7355"}]}, "depth": [0.4, 2]}
   }},
   "lapis": {"cn": "青金石", "en": "Lapis lazuli", "ior": 1.5, "agg": true, "hard": [5, 5.5], "sg": 2.75, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
     "lapis": {"cn": "青金石", "from": "阿富汗巴达赫尚萨尔桑", "body": "#1F2C7A", "haze": 40, "opaque": true, "mottle": 0.25, "vein": {"type": "streak", "x": [0.035, 4, 0.76, 0.07], "colors": [{"body": "#D8DADB"}], "glow": [0, 1, 0, 0]}, "grain": {"f0": [0.54, 0.5, 0.36], "cell": 0.026, "r": 0.36, "fill": 0.12, "clump": 0.07, "tilt": 20, "relief": 0.25, "blur": 6, "rough": 0.55}, "depth": [0.5, 1.8], "uv": ["弱橙", "极弱粉"]}
   }},
+  "hauyne": {"cn": "蓝方石", "en": "Haüyne", "ior": 1.502, "disp": 0.01, "hard": [5.5, 6], "sg": 2.45, "cut": "brilliant", "uv": ["中橙红", "极弱红"], "colors": {
+    "hauyne": {"cn": "蓝方石", "from": "德国艾费尔", "color": "#2F7BF2", "depth": [0.35, 2]}
+  }},
+  "tugtupite": {"cn": "铍方钠石", "en": "Tugtupite", "ior": 1.499, "hard": [5.5, 6], "sg": 2.45, "cut": "cabochon", "colors": {
+    "tugtupite": {"cn": "铍方钠石", "from": "格陵兰", "agg": true, "body": "#E08C96", "haze": 16, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "mottle": 0.5, "vein": {"type": "streak", "own": true, "x": [0.09, 1.4, 0.6, 0.08], "colors": [{"body": "#F0E2DE", "haze": 26}]}, "depth": [0.4, 2], "uv": ["中橙", "强橙红"]}
+  }},
+  "sodalite": {"cn": "方钠石", "en": "Sodalite", "ior": 1.485, "disp": 0.018, "hard": [5.5, 6], "sg": 2.3, "cut": "oval", "uv": ["强橙红", "中橙红"], "colors": {
+    "blue-sodalite": {"cn": "蓝色方钠石", "aka": ["苏打石"], "from": "纳米比亚", "color": "#4A62D2", "depth": [0.35, 2]},
+    "hackmanite": {"cn": "紫方钠石", "from": "缅甸抹谷", "color": "#D79AE0", "depth": [0.3, 2.4]},
+    "veined-sodalite": {"cn": "白脉方钠石", "from": "加拿大安大略班克罗夫特", "agg": true, "sg": 2.28, "body": "#2A459E", "haze": 40, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.3, "seed": 12, "vein": {"type": "streak", "x": [0.03, 9, 0.73, 0.07], "colors": [{"body": "#DADDE6"}], "glow": [1, 0, 0, 0]}, "depth": [0.4, 1.8]}
+  }},
+  "cancrinite": {"cn": "钙霞石", "en": "Cancrinite", "ior": [1.491, 1.524], "agg": true, "hard": [5, 6], "sg": 2.47, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "uv": ["惰性", "惰性"], "colors": {
+    "cancrinite": {"cn": "钙霞石", "from": "加拿大", "body": "#F2BE50", "haze": 14, "mottle": 0.42, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "nepheline": {"cn": "霞石", "en": "Nepheline", "ior": 1.536, "agg": true, "hard": [5.5, 6], "sg": 2.605, "cut": "cabochon", "room": "bright", "gloss": "greasy", "colors": {
+    "nepheline": {"cn": "霞石", "body": "#7E8E72", "haze": 14, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "sugilite": {"cn": "苏纪石", "en": "Sugilite", "ior": 1.61, "agg": true, "hard": [6, 6.5], "sg": 2.74, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "sugilite": {"cn": "苏纪石", "aka": ["舒俱来", "舒俱徕石"], "from": "南非北开普韦塞尔斯矿", "body": "#6B2B92", "haze": 40, "opaque": true, "mottle": 0.5, "vein": {"type": "streak", "x": [0.06, 2.5, 0.7, 0.1], "colors": [{"body": "#1D1224"}]}, "depth": [0.4, 1.8]}
+  }},
+  "charoite": {"cn": "紫硅碱钙石", "en": "Charoite", "ior": 1.555, "agg": true, "hard": [5, 6], "sg": 2.68, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "charoite": {"cn": "查罗石", "aka": ["紫龙晶"], "from": "俄罗斯雅库特", "body": "#7E4DB4", "haze": 40, "opaque": true, "seed": 5, "plume": {"form": "swirl", "base": "#3A2660", "size": 0.26, "curl": 1.5, "turn": 20, "tilt": 28, "spread": 7, "gain": 0.1, "fray": 10, "fine": 0.002, "colors": ["#D8CEE4", "#9A7EBA", "#8A6CAE"], "bits": [0.35, 0.13, 0.16]}, "depth": [0.8, 1.9]}
+  }},
+  "clinochlore": {"cn": "斜绿泥石", "en": "Clinochlore", "ior": [1.571, 1.597], "agg": true, "hard": [2, 2.5], "sg": 2.65, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "uv": ["惰性", "惰性"], "colors": {
+    "seraphinite": {"cn": "绿龙晶", "aka": ["绿泥石"], "from": "俄罗斯伊尔库茨克", "body": "#3F6152", "haze": 40, "opaque": true, "seed": 21, "plume": {"form": "feather", "base": "#091712", "size": 0.13, "fan": 0.7, "curl": 0.3, "jit": 60, "flow": 80, "tilt": 18, "spread": 15, "gain": 0.19, "fine": 0.0018, "colors": ["#CBD2C4", "#8AA392", "#48655A"]}, "depth": [0.75, 1.5]},
+    "renbu-jade": {"cn": "仁布玉", "aka": ["绿泥石玉"], "from": "西藏仁布", "hard": 3, "body": "#5E7E69", "haze": 22, "gloss": "greasy", "mottle": 0.4, "depth": [0.5, 1.8]}
+  }},
+  "lepidolite": {"cn": "锂云母", "en": "Lepidolite", "ior": 1.56, "agg": true, "hard": [2.5, 4], "sg": 2.85, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "lepidolite": {"cn": "丁香紫玉", "aka": ["云母"], "body": "#B48BC2", "haze": 80, "opaque": true, "mottle": 0.6, "grain": {"f0": [0.72, 0.6, 0.76], "cell": 0.028, "r": 0.24, "fill": 0.16, "clump": 0.12, "tilt": 0, "relief": 0, "blur": 10, "rough": 0.9}, "depth": [0.4, 2]}
+  }},
+  "stichtite": {"cn": "菱水碳铬镁石", "en": "Stichtite", "ior": [1.516, 1.544], "agg": true, "hard": [1.5, 2], "sg": 2.16, "cut": "cabochon", "room": "bright", "gloss": "greasy", "colors": {
+    "stichtite": {"cn": "菱水碳铬镁石", "aka": ["紫云石"], "from": "澳大利亚塔斯马尼亚", "body": "#A466AC", "haze": 26, "opaque": true, "mottle": 0.6, "vein": {"type": "streak", "x": [0.05, 2, 0.66, 0.12], "colors": [{"body": "#4E7A4A"}]}, "depth": [0.5, 1.8]}
+  }},
+  "muscovite": {"cn": "白云母", "en": "Muscovite", "ior": [1.552, 1.618], "agg": true, "hard": 2.5, "sg": 2.83, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "fuchsite": {"cn": "铬云母", "body": "#3E9C62", "haze": 80, "opaque": true, "mottle": 0.6, "grain": {"f0": [0.35, 0.6, 0.42], "cell": 0.02, "r": 0.2, "fill": 0.35, "clump": 0.12, "tilt": 0, "relief": 0, "blur": 10, "rough": 0.9}, "depth": [0.4, 2]},
+    "guanglv-jade": {"cn": "广绿玉", "aka": ["广东绿", "广绿石", "广宁玉", "广宁石", "新南玉"], "from": "广东广宁", "hard": [2.5, 5.5], "body": "#3EA868", "haze": 12, "gloss": "waxy", "mottle": 0.5, "stain": [0, 0], "depth": [0.4, 2]},
+    "xian-green": {"cn": "西安绿", "from": "陕西南秦岭", "body": "#2FA65C", "haze": 12, "gloss": "waxy", "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "brucite": {"cn": "水镁石", "en": "Brucite", "ior": [1.56, 1.6], "agg": true, "hard": 2.5, "sg": 2.39, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
+    "yellow-brucite": {"cn": "淡黄水镁石", "body": "#EBDD92", "haze": 10, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "blue-brucite": {"cn": "淡蓝水镁石", "body": "#C2DCE4", "haze": 10, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2]}
+  }},
+  "talc": {"cn": "滑石", "en": "Talc", "ior": [1.539, 1.596], "agg": true, "hard": 1, "sg": 2.75, "cut": "cabochon", "room": "bright", "gloss": "greasy", "uv": ["惰性", null], "colors": {
+    "talc": {"cn": "滑石", "body": "#C4D2B4", "haze": 18, "mottle": 0.55, "streak": 2, "stain": [0, 0], "depth": [0.4, 2.2]}
+  }},
+  "pyrophyllite": {"cn": "叶蜡石", "en": "Pyrophyllite", "ior": 1.58, "agg": true, "hard": [1, 2], "sg": 2.775, "cut": "cabochon", "room": "bright", "gloss": "greasy", "uv": ["弱白", null], "colors": {
+    "pyrophyllite": {"cn": "叶蜡石", "body": "#E8E4D2", "haze": 12, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "palygorskite": {"cn": "坡缕石", "en": "Palygorskite", "ior": 1.55, "agg": true, "hard": 4.5, "sg": 2.15, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
+    "palygorskite": {"cn": "坡缕石", "body": "#E6C8C0", "haze": 16, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "phosphosiderite": {"cn": "斜红磷铁矿", "en": "Phosphosiderite", "ior": [1.692, 1.739], "agg": true, "hard": [3.5, 4], "sg": 2.75, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "phosphosiderite": {"cn": "斜红磷铁矿", "from": "智利", "body": "#C39AD0", "haze": 40, "opaque": true, "mottle": 0.4, "vein": {"type": "web", "x": [0.3, 0.012, 0.1, 0.05], "colors": [{"body": "#C39AD0"}, {"body": "#C8B468"}, {"body": "#B0A0B4"}]}, "depth": [0.5, 1.8]}
+  }},
+  "purpurite": {"cn": "紫磷铁锰矿", "en": "Purpurite", "ior": [1.85, 1.92], "agg": true, "hard": [4, 4.5], "sg": 3.3, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "purpurite": {"cn": "紫磷铁锰矿", "from": "纳米比亚乌萨科斯", "body": "#7C2A80", "haze": 40, "opaque": true, "mottle": 0.6, "silk": {"dirs": 1, "fill": 0.6, "max": 1, "gain": 0.8, "spread": 8, "bend": 14, "bendLen": 0.1}, "depth": [0.5, 1.8]}
+  }},
+  "eudialyte": {"cn": "异性石", "en": "Eudialyte", "ior": [1.591, 1.633], "agg": true, "hard": [5, 5.5], "sg": 2.87, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "eudialyte": {"cn": "异性石", "from": "俄罗斯科拉半岛", "body": "#D8CFC8", "haze": 24, "opaque": true, "vein": {"type": "streak", "x": [0.08, 1.3, 0.53, 0.05], "colors": [{"body": "#A8203E", "haze": 24}]}, "grain": {"f0": [0.05, 0.05, 0.05], "cell": 0.04, "r": 0.32, "fill": 0.12, "clump": 0.18, "tilt": 3, "relief": 0.1, "blur": 4}, "depth": [0.5, 1.8]}
+  }},
   "malachite": {"cn": "孔雀石", "en": "Malachite", "ior": [1.655, 1.909], "agg": true, "hard": [3.5, 4], "sg": 3.68, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
     "malachite": {"cn": "孔雀石", "from": "刚果（金）加丹加", "body": "#1D7D4E", "haze": 40, "opaque": true, "vein": {"type": "botryoid", "band": [0.015, 0.5, 0.35, 0.25], "x": [0.02, 0.12, 0.04, 0.3], "colors": [{"body": "#66C894"}, {"body": "#062E1B"}]}, "depth": [0.5, 1.6], "uv": ["惰性", "惰性"]}
   }},
+  "azurite": {"cn": "蓝铜矿", "en": "Azurite", "ior": [1.73, 1.838], "agg": true, "hard": [3.5, 4], "sg": 3.77, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "azurite": {"cn": "蓝铜矿", "aka": ["石青"], "from": "美国亚利桑那比斯比", "body": "#1C3796", "haze": 40, "opaque": true, "mottle": 0.6, "depth": [0.5, 1.8]},
+    "azurmalachite": {"cn": "蓝铜矿孔雀石", "aka": ["蓝孔雀石"], "from": "美国亚利桑那比斯比", "ior": [1.655, 1.909], "sg": 3.8, "body": "#1D3B9E", "haze": 40, "opaque": true, "vein": {"type": "layer", "tilt": [0, 25], "band": [0.026, 0.42, 0.12, 0.3], "x": [0, 1, 0.09, 0.12], "colors": [{"body": "#2C9A62"}, {"body": "#10235F"}]}, "depth": [0.5, 1.6]}
+  }},
+  "linarite": {"cn": "青铅矿", "en": "Linarite", "ior": 1.834, "disp": 0.043, "biref": 0.05, "sign": -1, "hard": 2.5, "sg": 5.35, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "linarite": {"cn": "青铅矿", "from": "美国亚利桑那", "pleo": ["#8FC2EC", "#2F6CD8", "#173FA8"], "path": 0.4, "depth": [0.4, 1.8]}
+  }},
+  "dumortierite": {"cn": "蓝线石", "en": "Dumortierite", "ior": [1.669, 1.723], "agg": true, "hard": [7, 8.5], "sg": 3.33, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "uv": ["惰性", "弱蓝"], "colors": {
+    "dumortierite": {"cn": "蓝线石", "from": "莫桑比克", "body": "#3A4C98", "haze": 40, "opaque": true, "mottle": 0.55, "vein": {"type": "streak", "x": [0.035, 3, 0.64, 0.14], "colors": [{"body": "#8492C4"}]}, "depth": [0.5, 1.8]}
+  }},
+  "shattuckite": {"cn": "羟硅铜矿", "en": "Shattuckite", "ior": [1.752, 1.815], "agg": true, "hard": [3.5, 4], "sg": 3.97, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "shattuckite": {"cn": "羟硅铜矿", "from": "纳米比亚", "body": "#2F6FB4", "haze": 40, "opaque": true, "mottle": 0.5, "vein": {"type": "streak", "x": [0.06, 1.6, 0.56, 0.1], "colors": [{"body": "#74C2C8"}]}, "depth": [0.5, 1.8]}
+  }},
+  "cavansite": {"cn": "水硅钒钙石", "en": "Cavansite", "ior": 1.547, "agg": true, "hard": [3, 4], "sg": 2.26, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "cavansite": {"cn": "水硅钒钙石", "from": "印度浦那", "body": "#1E86CC", "haze": 36, "opaque": true, "mottle": 0.6, "vein": {"type": "streak", "x": [0.05, 2.2, 0.6, 0.12], "colors": [{"body": "#5CB4E2"}]}, "depth": [0.5, 1.8]}
+  }},
   "jadeite": {"cn": "翡翠", "en": "Jadeite", "ior": 1.66, "agg": true, "hard": [6.5, 7], "sg": 3.34, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
     "imperial-jade": {"cn": "帝王绿", "from": "缅甸帕敢", "color": "#34DC70", "haze": 2.2, "mottle": 0.5, "streak": 3, "depth": [0.3, 2], "names": [[0, "阳绿"], [0.6, "帝王绿"]], "uv": ["惰性", "惰性"], "room": "clear"},
-    "lavender-jade": {"cn": "紫罗兰", "from": "缅甸", "color": "#ECE3F5", "haze": 4, "mottle": 0.45, "streak": 3, "depth": [0.4, 2.2], "uv": ["极弱白", "惰性"], "room": "clear"},
-    "icy-jade": {"cn": "冰种", "from": "缅甸", "color": "#F4FAFB", "haze": 2, "mottle": 0.6, "streak": 3, "depth": [0.3, 2], "uv": ["极弱白", "惰性"], "room": "clear", "polished": true, "book": "ice"},
-    "red-jade": {"cn": "红翡", "from": "缅甸", "body": "#B4502C", "haze": 10, "gloss": "subvitreous", "mottle": 0.45, "streak": 3, "stain": [2, 0.8], "depth": [0.4, 2], "uv": ["惰性", "惰性"]}
+    "lavender-jade": {"cn": "紫罗兰", "aka": ["紫翡"], "from": "缅甸", "color": "#ECE3F5", "haze": 4, "mottle": 0.45, "streak": 3, "depth": [0.4, 2.2], "uv": ["极弱白", "惰性"], "room": "clear"},
+    "icy-jade": {"cn": "冰种", "aka": ["高冰", "冰地"], "from": "缅甸", "color": "#F4FAFB", "haze": 2, "mottle": 0.6, "streak": 3, "depth": [0.3, 2], "uv": ["极弱白", "惰性"], "room": "clear", "polished": true, "book": "ice"},
+    "red-jade": {"cn": "红翡", "from": "缅甸", "body": "#B4502C", "haze": 10, "gloss": "subvitreous", "mottle": 0.45, "streak": 3, "stain": [2, 0.8], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "yellow-jade": {"cn": "黄翡", "from": "缅甸", "body": "#C98D34", "haze": 10, "gloss": "subvitreous", "mottle": 0.45, "streak": 3, "stain": [2, 0.8], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "floating-jade": {"cn": "冰种飘花", "aka": ["飘花", "飘蓝花"], "from": "缅甸", "body": "#D6E2DA", "haze": 7, "mottle": 0.3, "streak": 3, "vein": {"type": "streak", "own": true, "x": [0.045, 6, 0.7, 0.12], "colors": [{"body": "#4E9C80", "haze": 9}]}, "depth": [0.4, 2], "uv": ["极弱白", "惰性"]},
+    "bean-jade": {"cn": "豆种翡翠", "aka": ["豆种"], "from": "缅甸", "body": "#8CB987", "haze": 11, "mottle": 0.6, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "oily-jade": {"cn": "油青种翡翠", "aka": ["油青种", "油青"], "from": "缅甸", "body": "#6C8776", "haze": 8, "gloss": "greasy", "mottle": 0.35, "streak": 3, "depth": [0.5, 2.2], "uv": ["惰性", "惰性"]},
+    "black-jade": {"cn": "墨翠", "from": "缅甸", "note": "绿辉石质", "body": "#1A3A28", "haze": 6, "book": "dark", "uv": ["惰性", "惰性"]},
+    "spring-colour-jade": {"cn": "春带彩", "from": "缅甸", "body": "#D8C9E8", "haze": 7, "mottle": 0.35, "streak": 3, "vein": {"type": "streak", "own": true, "x": [0.07, 3, 0.56, 0.14], "colors": [{"body": "#52B87A", "haze": 9}]}, "depth": [0.4, 2]},
+    "three-colour-jade": {"cn": "福禄寿", "aka": ["三彩"], "from": "缅甸", "body": "#D6CAE2", "haze": 9, "mottle": 0.4, "seed": 3, "vein": {"type": "layer", "own": true, "fine": 0, "tilt": [0, 10], "band": [0.15, 0.38, 0.22, 0.5], "x": [0, 1, 0.4, 0.35], "colors": [{"body": "#5CB87C", "haze": 10}, {"body": "#A8502E", "haze": 11}]}, "depth": [0.4, 2]},
+    "white-ground-green-jade": {"cn": "白底青", "from": "缅甸", "body": "#ECEDE4", "haze": 30, "opaque": true, "mottle": 0.25, "vein": {"type": "streak", "x": [0.1, 1.3, 0.58, 0.1], "colors": [{"body": "#2FA45A"}]}, "depth": [0.4, 2]},
+    "flower-green-jade": {"cn": "花青种翡翠", "aka": ["花青种", "花青"], "body": "#BCD0B8", "haze": 13, "mottle": 0.45, "vein": {"type": "streak", "own": true, "x": [0.06, 2, 0.52, 0.1], "colors": [{"body": "#2B7A4C", "haze": 13}]}, "depth": [0.4, 2]},
+    "golden-thread-jade": {"cn": "金丝种翡翠", "aka": ["金丝种"], "body": "#D4E6D2", "haze": 3, "mottle": 0.25, "streak": 3, "vein": {"type": "streak", "own": true, "x": [0.024, 14, 0.64, 0.08], "colors": [{"body": "#3FB06A", "haze": 8}]}, "depth": [0.4, 2]},
+    "furong-jade": {"cn": "芙蓉种翡翠", "aka": ["芙蓉种"], "body": "#BFDFBF", "haze": 6, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2]},
+    "tielongsheng-jade": {"cn": "铁龙生", "from": "缅甸", "sg": 3.315, "body": "#1F9448", "haze": 26, "mottle": 0.6, "stain": [0, 0], "depth": [0.4, 2]},
+    "glutinous-jade": {"cn": "糯种翡翠", "aka": ["糯米种", "糯种"], "from": "缅甸", "body": "#E6E8DE", "haze": 9, "mottle": 0.25, "stain": [0, 0], "depth": [0.4, 2]},
+    "glassy-jade": {"cn": "玻璃种翡翠", "aka": ["玻璃种", "玻璃地"], "from": "缅甸", "color": "#F6FBFA", "haze": 1.1, "mottle": 0.4, "streak": 3, "depth": [0.3, 2], "room": "clear", "polished": true, "book": "ice"},
+    "blue-water-jade": {"cn": "蓝水翡翠", "aka": ["蓝水料", "蓝水"], "from": "危地马拉", "color": "#A6D3D6", "haze": 1.8, "mottle": 0.4, "streak": 3, "depth": [0.4, 2.2], "room": "clear"},
+    "qingshui-jade": {"cn": "晴水", "aka": ["晴水底"], "from": "缅甸", "color": "#EAF8F6", "haze": 2.2, "mottle": 0.5, "streak": 3, "depth": [0.3, 2], "room": "clear", "polished": true, "book": "ice"},
+    "yellow-green-jade": {"cn": "黄加绿", "from": "缅甸", "body": "#C98D34", "haze": 10, "gloss": "subvitreous", "mottle": 0.45, "streak": 3, "vein": {"type": "streak", "own": true, "x": [0.08, 2.4, 0.56, 0.12], "colors": [{"body": "#3FA868", "haze": 10}]}, "depth": [0.4, 2]},
+    "wuji-jade": {"cn": "乌鸡种翡翠", "aka": ["乌鸡种"], "body": "#5C6166", "haze": 14, "mottle": 0.7, "vein": {"type": "streak", "own": true, "x": [0.03, 5, 0.6, 0.2], "colors": [{"body": "#1E2024", "haze": 24}]}, "depth": [0.5, 1.8], "streak": 3},
+    "guatemala-jade": {"cn": "危地马拉翡翠", "aka": ["危料"], "from": "危地马拉", "sg": 3.3, "body": "#DCE6E0", "haze": 2, "mottle": 0.5, "streak": 3, "depth": [0.3, 2], "uv": ["惰性", "惰性"], "room": "clear", "polished": true, "book": "ice", "vein": {"type": "streak", "own": true, "x": [0.03, 1.1, 0.8, 0.3], "colors": [{"body": "#F6F8F6", "haze": 14}]}},
+    "apple-green-jade": {"cn": "苹果绿翡翠", "body": "#8FD27E", "haze": 6, "mottle": 0.4, "streak": 3, "stain": [0, 0], "depth": [0.4, 2]},
+    "ice-glutinous-jade": {"cn": "冰糯种翡翠", "aka": ["冰糯种"], "body": "#E8EEEA", "haze": 6, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2], "room": "clear"},
+    "bashan-jade": {"cn": "八三玉", "aka": ["巴山玉"], "body": "#CECBD6", "haze": 18, "mottle": 0.8, "vein": {"type": "streak", "own": true, "x": [0.08, 2, 0.58, 0.14], "colors": [{"body": "#9FC0A2", "haze": 16}]}, "depth": [0.4, 2]},
+    "lotus-root-jade": {"cn": "藕粉种翡翠", "aka": ["藕粉种", "藕粉地"], "body": "#DCC4D3", "haze": 14, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2]},
+    "horse-tooth-jade": {"cn": "马牙种翡翠", "aka": ["马牙种"], "body": "#3E9E5E", "haze": 30, "opaque": true, "mottle": 0.3, "vein": {"type": "streak", "x": [0.008, 24, 0.52, 0.25], "colors": [{"body": "#6ABC84"}]}, "depth": [0.4, 2]},
+    "porcelain-jade": {"cn": "瓷地翡翠", "aka": ["瓷地"], "body": "#ECEBE4", "haze": 30, "opaque": true, "mottle": 0.25, "depth": [0.4, 2]},
+    "longshi-jade": {"cn": "龙石种翡翠", "aka": ["龙石种"], "from": "缅甸", "color": "#CFEAD5", "haze": 3, "mottle": 0.2, "streak": 3, "depth": [0.3, 2], "room": "clear", "polished": true, "book": "ice"}
   }},
   "nephrite": {"cn": "和田玉", "en": "Nephrite", "ior": 1.62, "agg": true, "hard": [6, 6.5], "sg": 2.97, "cut": "cabochon", "room": "bright", "gloss": "greasy", "colors": {
-    "mutton-fat": {"cn": "羊脂白玉", "from": "新疆和田", "body": "#EFE8D8", "haze": 15, "mottle": 0.3, "depth": [0.4, 2.5], "names": [[0, "白玉"], [0.7, "羊脂白玉"]], "uv": ["惰性", "惰性"]},
-    "spinach-jade": {"cn": "碧玉", "from": "加拿大不列颠哥伦比亚", "body": "#34603F", "haze": 9, "mottle": 0.35, "grain": {"f0": [0.12, 0.12, 0.12], "cell": 0.03, "r": 0.28, "fill": 0.07, "clump": 0.1, "tilt": 3, "relief": 0.3, "blur": 2}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]}
+    "mutton-fat": {"cn": "羊脂白玉", "aka": ["软玉", "羊脂玉"], "from": "新疆和田", "body": "#EFE8D8", "haze": 15, "mottle": 0.3, "depth": [0.4, 2.5], "names": [[0, "白玉"], [0.7, "羊脂白玉"]], "uv": ["惰性", "惰性"]},
+    "spinach-jade": {"cn": "碧玉", "from": "加拿大不列颠哥伦比亚", "body": "#34603F", "haze": 9, "mottle": 0.35, "grain": {"f0": [0.12, 0.12, 0.12], "cell": 0.03, "r": 0.28, "fill": 0.07, "clump": 0.1, "tilt": 3, "relief": 0.3, "blur": 2}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "bluish-white-jade": {"cn": "青白玉", "from": "新疆和田", "body": "#CBD3C2", "haze": 14, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "green-nephrite": {"cn": "青玉", "from": "青海格尔木", "body": "#7F927C", "haze": 12, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "yellow-nephrite": {"cn": "和田黄玉", "aka": ["黄玉"], "from": "新疆若羌", "body": "#D9C281", "haze": 14, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "sugar-nephrite": {"cn": "糖玉", "aka": ["糖白玉"], "from": "新疆若羌", "body": "#96613A", "haze": 12, "mottle": 0.5, "streak": 3, "stain": [2, 0.8], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "ink-nephrite": {"cn": "墨玉", "from": "新疆和田", "body": "#2B2C2D", "haze": 18, "opaque": true, "mottle": 0.25, "vein": {"type": "streak", "x": [0.09, 2.5, 0.6, 0.14], "colors": [{"body": "#CBC8BC"}]}, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
+    "nephrite-cats-eye": {"cn": "和田玉猫眼", "aka": ["碧玉猫眼", "台湾猫眼", "猫眼玉", "猫眼闪玉"], "from": "台湾花莲", "body": "#4E6E3C", "haze": 20, "opaque": true, "silk": {"dirs": 1, "fill": 0.8, "max": 1, "gain": 0.32, "spread": 1, "bend": 1, "bendLen": 0.06, "lamp": 0.17}, "ratio": 0.75, "dome": 0.7, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
+    "green-flecked-nephrite": {"cn": "翠青玉", "aka": ["翠青"], "from": "青海", "body": "#E8EADF", "haze": 14, "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.08, 2, 0.56, 0.16], "colors": [{"body": "#7DBE84", "haze": 13}]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "qinghua-nephrite": {"cn": "青花", "aka": ["青花和田玉", "青花籽料"], "from": "新疆和田", "note": "白玉里聚着石墨", "body": "#ECE7DA", "haze": 15, "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.13, 1.6, 0.62, 0.05], "colors": [{"body": "#1C1D1E", "haze": 40}]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "smoky-violet-nephrite": {"cn": "烟青玉", "aka": ["烟青"], "from": "青海", "body": "#8E8698", "haze": 14, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "qinghai-nephrite": {"cn": "青海料", "aka": ["昆仑玉", "青海玉"], "from": "青海格尔木", "body": "#E2E5DE", "haze": 9, "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.05, 10, 0.7, 0.03], "colors": [{"body": "#C9CEC8", "haze": 2}]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "korean-nephrite": {"cn": "韩料", "aka": ["韩国白玉"], "from": "韩国春川", "body": "#D2D0B0", "haze": 24, "gloss": "waxy", "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "hemo-nephrite": {"cn": "河磨玉", "aka": ["细玉沟玉", "石包玉", "老岫玉"], "from": "辽宁岫岩", "body": "#E9E0AC", "haze": 14, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "taiwan-nephrite": {"cn": "台湾玉", "aka": ["丰田玉", "台湾闪玉", "台湾软玉", "台湾碧玉"], "from": "台湾花莲", "body": "#3E7A46", "haze": 16, "mottle": 0.5, "grain": {"f0": [0.12, 0.12, 0.12], "cell": 0.03, "r": 0.28, "fill": 0.12, "clump": 0.1, "tilt": 3, "relief": 0.3, "blur": 2}, "depth": [0.5, 2], "uv": ["惰性", "惰性"]},
+    "luodian-nephrite": {"cn": "罗甸玉", "from": "贵州罗甸", "body": "#DDE2D8", "haze": 8, "mottle": 0.3, "seed": 9, "flora": {"form": "tree", "n": 3, "size": 0.18, "w": 0.003, "gain": 3.0, "color": ["#5A4A40", "#2A201A"]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "russian-nephrite": {"cn": "俄料", "aka": ["俄罗斯玉", "俄罗斯白玉", "俄料白玉", "俄白"], "from": "俄罗斯", "body": "#F1EEE7", "haze": 19, "mottle": 0.25, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "russian-spinach-jade": {"cn": "俄罗斯碧玉", "aka": ["俄碧", "俄料碧玉"], "from": "俄罗斯", "body": "#2A8A4C", "haze": 10, "gloss": "vitreous", "mottle": 0.35, "grain": {"f0": [0.12, 0.12, 0.12], "cell": 0.03, "r": 0.28, "fill": 0.02, "clump": 0.1, "tilt": 3, "relief": 0.3, "blur": 2}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "black-green-nephrite": {"cn": "黑青玉", "aka": ["黑青", "塔青", "塔县黑青"], "from": "新疆塔什库尔干", "body": "#1B2A24", "haze": 16, "mottle": 0.25, "stain": [0, 0], "depth": [0.5, 1.8], "book": "dark", "uv": ["惰性", "惰性"]},
+    "shazao-nephrite": {"cn": "沙枣青", "from": "新疆和田", "body": "#8CA5A0", "haze": 12, "mottle": 0.25, "stain": [0, 0], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "duck-egg-nephrite": {"cn": "鸭蛋青", "body": "#A8C1B9", "haze": 10, "mottle": 0.25, "stain": [0, 0], "depth": [0.4, 2], "uv": ["惰性", "惰性"]},
+    "yellow-mouth-nephrite": {"cn": "黄口料", "aka": ["黄口"], "from": "新疆若羌", "body": "#C1C17C", "haze": 13, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2], "uv": ["惰性", "惰性"]},
+    "dahua-nephrite": {"cn": "大化透闪石玉", "aka": ["大化玉"], "from": "广西大化", "body": "#DDE2D6", "haze": 22, "gloss": "waxy", "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.12, 1.6, 0.6, 0.28], "colors": [{"body": "#B8935A", "haze": 22}]}, "depth": [0.4, 2], "uv": ["惰性", "惰性"]}
+  }},
+  "serpentine": {"cn": "蛇纹石玉", "en": "Serpentine", "ior": 1.56, "agg": true, "hard": [2.5, 5.5], "sg": 2.6, "cut": "cabochon", "room": "bright", "gloss": "greasy", "colors": {
+    "xiuyan-jade": {"cn": "岫玉", "aka": ["岫岩玉", "蛇纹石", "新山玉", "新岫玉"], "from": "辽宁岫岩", "body": "#AEC07E", "haze": 7, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2.4]},
+    "dark-serpentine": {"cn": "墨绿蛇纹石玉", "body": "#33573B", "haze": 12, "mottle": 0.6, "streak": 2, "grain": {"f0": [0.08, 0.08, 0.08], "cell": 0.045, "r": 0.3, "fill": 0.12, "clump": 0.15, "tilt": 3, "relief": 0.2, "blur": 4}, "depth": [0.5, 1.8]},
+    "taishan-green-jade": {"cn": "泰山碧玉", "aka": ["泰山玉"], "from": "山东泰安", "hard": [4, 6], "sg": 2.61, "body": "#2F5A3A", "haze": 9, "mottle": 0.5, "streak": 2, "grain": {"f0": [0.5, 0.5, 0.5], "cell": 0.03, "r": 0.22, "fill": 0.08, "clump": 0.15, "tilt": 12, "relief": 0, "blur": 6}, "depth": [0.5, 1.8]},
+    "taishan-black-jade": {"cn": "泰山墨玉", "from": "山东泰安", "hard": [4, 6], "sg": 2.61, "body": "#151C18", "haze": 36, "opaque": true, "mottle": 0.3, "grain": {"f0": [0.5, 0.5, 0.5], "cell": 0.03, "r": 0.22, "fill": 0.05, "clump": 0.15, "tilt": 12, "relief": 0, "blur": 6}, "depth": [0.6, 1.6], "book": "dark"},
+    "jiacui": {"cn": "甲翠", "from": "辽宁岫岩", "body": "#EDEFE6", "haze": 26, "gloss": "waxy", "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.1, 1.5, 0.56, 0.1], "colors": [{"body": "#93C596", "haze": 18}]}, "depth": [0.4, 2]},
+    "jiuquan-jade": {"cn": "酒泉玉", "aka": ["祁连玉", "老君庙玉"], "from": "甘肃祁连山", "body": "#2E5A3C", "haze": 12, "mottle": 0.5, "vein": {"type": "streak", "own": true, "x": [0.04, 1.1, 0.68, 0.1], "colors": [{"body": "#141816", "haze": 40}]}, "depth": [0.5, 1.8]},
+    "xinyi-jade": {"cn": "信宜玉", "aka": ["南方玉", "信宜南玉", "南方碧玉"], "from": "广东信宜", "body": "#4E9A5A", "haze": 8, "mottle": 0.7, "streak": 1, "depth": [0.4, 2]},
+    "bowenite": {"cn": "鲍文玉", "aka": ["鲍文石"], "hard": [4, 6], "sg": 2.6, "body": "#C8D6A2", "haze": 6, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.4]}
+  }},
+  "dushan": {"cn": "独山玉", "en": "Dushan jade", "ior": [1.56, 1.7], "agg": true, "hard": [6, 6.5], "sg": 2.95, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "green-dushan": {"cn": "绿独玉", "from": "河南南阳独山", "body": "#DDE4DA", "haze": 16, "mottle": 0.35, "vein": {"type": "streak", "own": true, "x": [0.08, 2, 0.5, 0.14], "colors": [{"body": "#3E9A6A", "haze": 12}]}, "depth": [0.4, 2]},
+    "mixed-dushan": {"cn": "杂色独玉", "from": "河南南阳独山", "body": "#D8D5C6", "haze": 20, "opaque": true, "mottle": 0.4, "seed": 3, "vein": {"type": "layer", "tilt": [0, 10], "band": [0.15, 0.36, 0.3, 0.35], "x": [0, 1, 0.35, 0.35], "colors": [{"body": "#5E9A72"}, {"body": "#7A5238"}]}, "depth": [0.4, 2]},
+    "white-dushan": {"cn": "白独玉", "from": "河南南阳独山", "body": "#ECE9E0", "haze": 16, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2]},
+    "purple-dushan": {"cn": "紫独玉", "from": "河南南阳独山", "body": "#93708E", "haze": 20, "mottle": 0.5, "stain": [0, 0], "depth": [0.4, 2]},
+    "black-dushan": {"cn": "黑独玉", "aka": ["独山墨玉"], "from": "河南南阳独山", "body": "#232B27", "haze": 36, "opaque": true, "mottle": 0.25, "vein": {"type": "streak", "x": [0.14, 1.3, 0.62, 0.08], "colors": [{"body": "#DAD8CB"}]}, "depth": [0.5, 1.8]},
+    "pink-dushan": {"cn": "红独玉", "aka": ["芙蓉玉"], "from": "河南南阳独山", "body": "#E6B4AE", "haze": 18, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "maw-sit-sit": {"cn": "钠铬辉石玉", "en": "Maw-sit-sit", "ior": [1.52, 1.68], "agg": true, "hard": 6, "sg": 2.8, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "maw-sit-sit": {"cn": "钠铬辉石玉", "aka": ["干青", "莫西西", "摩西西"], "from": "缅甸", "body": "#2E8A48", "haze": 40, "opaque": true, "mottle": 0.5, "vein": {"type": "streak", "x": [0.05, 1.6, 0.62, 0.08], "colors": [{"body": "#10261A"}]}, "depth": [0.5, 1.8]}
+  }},
+  "unakite": {"cn": "绿帘花岗岩", "en": "Unakite", "ior": [1.525, 1.76], "agg": true, "hard": [6, 7], "sg": 3, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "unakite": {"cn": "绿帘花岗岩", "aka": ["花绿石"], "from": "美国弗吉尼亚", "body": "#7E8E4E", "haze": 40, "opaque": true, "mottle": 0.45, "vein": {"type": "streak", "x": [0.05, 1.4, 0.54, 0.05], "colors": [{"body": "#D08A74"}]}, "depth": [0.5, 1.8]}
+  }},
+  "marble": {"cn": "大理石", "en": "Marble", "ior": [1.486, 1.658], "agg": true, "hard": 3, "sg": 2.7, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "white-marble": {"cn": "汉白玉", "from": "北京房山", "body": "#F1F0EB", "haze": 20, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "lantian-jade": {"cn": "蓝田玉", "from": "陕西蓝田", "note": "蛇纹石化大理石", "body": "#DDDDC2", "haze": 16, "mottle": 0.4, "stain": [0, 0], "vein": {"type": "streak", "own": true, "x": [0.09, 1.8, 0.54, 0.14], "colors": [{"body": "#9DB266", "haze": 12}]}, "depth": [0.4, 2]},
+    "afghan-jade": {"cn": "阿富汗玉", "aka": ["方解石玉"], "from": "阿富汗", "body": "#E9EDE0", "haze": 6, "gloss": "greasy", "mottle": 0.25, "stain": [0, 0], "vein": {"type": "layer", "own": true, "tilt": [0, 10], "band": [0.09, 0.34, 0, 0.7], "x": [0.02, 0.35, 0.2, 0.3], "colors": [{"body": "#F6F5EE", "haze": 16}]}, "depth": [0.4, 2]},
+    "pakistan-jade": {"cn": "巴玉", "aka": ["巴基斯坦玉"], "from": "巴基斯坦", "hard": [3, 4], "body": "#E6EADF", "haze": 12, "gloss": "greasy", "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2]},
+    "mexican-jade": {"cn": "墨西哥玉", "note": "染绿的大理石", "body": "#3C9A60", "haze": 14, "mottle": 0.5, "stain": [0, 0], "treat": "染色", "depth": [0.4, 2]}
+  }},
+  "quartzite": {"cn": "石英岩玉", "en": "Quartzite", "ior": 1.54, "agg": true, "hard": 7, "sg": 2.65, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "beijing-white-jade": {"cn": "京白玉", "aka": ["石英岩"], "from": "北京西郊", "body": "#ECF0F2", "haze": 9, "mottle": 0.3, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "jinsi-jade": {"cn": "金丝玉", "from": "新疆克拉玛依", "body": "#E09A34", "haze": 9, "mottle": 0.55, "streak": 2, "depth": [0.4, 2.2]},
+    "guizhou-jade": {"cn": "贵翠", "from": "贵州晴隆", "sg": 2.62, "hard": [6.5, 7], "body": "#5EA8A8", "haze": 14, "mottle": 0.7, "streak": 2, "stain": [0, 0], "depth": [0.4, 2]},
+    "mi-jade": {"cn": "密玉", "from": "河南新密", "body": "#7FA886", "haze": 14, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2], "glitter": {"color": "#9AD0A2", "cell": 0.012, "r": 0.17, "fill": 0.25, "tilt": [0, 0], "spread": 0.45, "clump": [0.12, 0.3]}},
+    "huanglashi": {"cn": "黄蜡石", "ior": 1.535, "hard": [6.5, 7], "sg": 2.63, "body": "#D8A244", "haze": 18, "gloss": "waxy", "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2]},
+    "guilin-jixueyu": {"cn": "桂林鸡血玉", "aka": ["鸡血玉"], "from": "广西龙胜", "body": "#B4232A", "haze": 30, "opaque": true, "mottle": 0.5, "depth": [0.4, 2]},
+    "malay-jade": {"cn": "马来玉", "note": "染绿的石英岩", "body": "#2FA060", "haze": 9, "mottle": 0.6, "streak": 2, "stain": [0, 0], "treat": "染色", "depth": [0.4, 2]},
+    "shetai-jade": {"cn": "佘太翠", "from": "内蒙古巴彦淖尔乌拉特前旗", "body": "#4E9E6E", "haze": 12, "mottle": 0.55, "streak": 2, "stain": [0, 0], "depth": [0.4, 2]}
+  }},
+  "albite-jade": {"cn": "钠长石玉", "en": "Albite jade", "ior": [1.52, 1.53], "agg": true, "hard": 6, "sg": 2.62, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "albite-jade": {"cn": "钠长石玉", "aka": ["水沫子", "水沫玉"], "from": "缅甸", "body": "#DCE6E6", "haze": 4.5, "mottle": 0.7, "streak": 2, "stain": [0, 0], "vein": {"type": "streak", "own": true, "x": [0.06, 4, 0.68, 0.14], "colors": [{"body": "#5C8C98", "haze": 7}]}, "depth": [0.4, 2]}
+  }},
+  "shoushan": {"cn": "寿山石", "en": "Shoushan stone", "ior": 1.56, "agg": true, "hard": [2, 2.5], "sg": 2.62, "cut": "cabochon", "room": "bright", "gloss": "greasy", "colors": {
+    "tianhuang": {"cn": "田黄石", "aka": ["田黄"], "from": "福建寿山", "body": "#CF9C42", "haze": 13, "mottle": 0.5, "streak": 2, "stain": [0, 0.4], "depth": [0.4, 2]},
+    "furong-stone": {"cn": "寿山芙蓉石", "body": "#EFE3D8", "haze": 14, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "lychee-stone": {"cn": "荔枝冻石", "aka": ["荔枝冻"], "from": "福建寿山", "body": "#EBE8DC", "haze": 6, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2.2]},
+    "peach-blossom-stone": {"cn": "桃花冻石", "aka": ["桃花冻"], "from": "福建寿山", "body": "#EADFD6", "haze": 8, "stain": [0, 0], "vein": {"type": "streak", "own": true, "x": [0.025, 1.1, 0.68, 0.1], "colors": [{"body": "#D0606A", "haze": 16}]}, "depth": [0.4, 2.2]}
+  }},
+  "qingtian": {"cn": "青田石", "en": "Qingtian stone", "from": "浙江青田", "ior": 1.56, "agg": true, "hard": [1, 2], "sg": 2.78, "cut": "cabochon", "room": "bright", "gloss": "waxy", "stain": [0, 0], "colors": {
+    "fengmen-qing": {"cn": "封门青", "body": "#C4CC9E", "haze": 11, "mottle": 0.3, "depth": [0.4, 2.2]},
+    "dengguang-dong": {"cn": "灯光冻", "body": "#E0CC8E", "haze": 6, "mottle": 0.3, "depth": [0.4, 2.2]},
+    "huangjin-yao": {"cn": "黄金耀", "body": "#E2AE3C", "haze": 13, "mottle": 0.3, "depth": [0.4, 2]}
+  }},
+  "balin": {"cn": "巴林石", "en": "Balin stone", "from": "内蒙古巴林右旗", "ior": 1.56, "agg": true, "hard": [2, 2.5], "sg": 2.62, "cut": "cabochon", "room": "bright", "gloss": "waxy", "stain": [0, 0], "colors": {
+    "balin-fuhuang": {"cn": "巴林福黄石", "body": "#D8A444", "haze": 12, "mottle": 0.45, "streak": 2, "depth": [0.4, 2]},
+    "balin-dong": {"cn": "巴林冻石", "body": "#DCC4BA", "haze": 7, "mottle": 0.55, "streak": 2, "depth": [0.4, 2.2]}
+  }},
+  "laos-stone": {"cn": "老挝石", "en": "Laos stone", "from": "老挝", "ior": 1.565, "agg": true, "hard": [2, 2.5], "sg": 2.6, "cut": "cabochon", "room": "bright", "gloss": "waxy", "stain": [0, 0], "colors": {
+    "laos-stone": {"cn": "老挝石", "body": "#DE9C8E", "haze": 9, "mottle": 0.45, "streak": 2, "depth": [0.4, 2.2]}
+  }},
+  "changhua": {"cn": "昌化石", "en": "Changhua stone", "from": "浙江昌化", "ior": 1.56, "agg": true, "hard": [2, 3], "sg": 2.65, "cut": "cabochon", "room": "bright", "gloss": "waxy", "stain": [0, 0], "colors": {
+    "changhua-dong": {"cn": "昌化冻石", "aka": ["牛角冻"], "body": "#8E8272", "haze": 6, "mottle": 0.5, "streak": 2, "depth": [0.4, 2.2]}
+  }},
+  "chicken-blood": {"cn": "鸡血石", "en": "Chicken-blood stone", "ior": 1.56, "agg": true, "hard": [2, 3], "sg": 2.65, "cut": "cabochon", "room": "bright", "gloss": "waxy", "uv": ["惰性", "惰性"], "colors": {
+    "chicken-blood": {"cn": "鸡血石", "from": "浙江昌化", "body": "#BDB19E", "haze": 18, "opaque": true, "mottle": 0.35, "vein": {"type": "streak", "x": [0.09, 2.2, 0.6, 0.05], "colors": [{"body": "#B0141C", "haze": 40}]}, "depth": [0.5, 1.8]},
+    "balin-blood": {"cn": "巴林鸡血石", "from": "内蒙古巴林右旗", "body": "#CDB9A6", "haze": 16, "opaque": true, "mottle": 0.35, "vein": {"type": "streak", "x": [0.12, 1.8, 0.56, 0.12], "colors": [{"body": "#C4281E", "haze": 30}]}, "depth": [0.5, 1.8]}
   }},
   "coral": {"cn": "珊瑚", "en": "Coral", "ior": 1.49, "agg": true, "hard": [3.5, 4], "sg": 2.65, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
     "oxblood-coral": {"cn": "阿卡牛血红", "from": "日本", "body": "#8C2023", "haze": 40, "opaque": true, "gloss": "subvitreous", "depth": [0.6, 1.8], "uv": ["弱红紫", "弱红紫"]},
-    "angel-skin-coral": {"cn": "天使之肤", "from": "日本", "body": "#F0CDBC", "haze": 40, "opaque": true, "depth": [0.4, 2], "uv": ["弱淡紫", "弱淡紫"]}
+    "angel-skin-coral": {"cn": "天使之肤", "aka": ["天使肌", "天使肌珊瑚", "粉珊瑚"], "from": "日本", "body": "#F0CDBC", "haze": 40, "opaque": true, "depth": [0.4, 2], "uv": ["弱淡紫", "弱淡紫"]},
+    "sardinian-coral": {"cn": "沙丁红珊瑚", "aka": ["沙丁红", "沙丁珊瑚"], "from": "地中海", "body": "#C4382A", "haze": 40, "opaque": true, "gloss": "subvitreous", "depth": [0.6, 1.8], "uv": ["弱红紫", "弱红紫"]},
+    "momo-coral": {"cn": "桃色珊瑚", "aka": ["MOMO珊瑚", "莫莫珊瑚"], "from": "日本", "body": "#E48468", "haze": 40, "opaque": true, "gloss": "subvitreous", "mottle": 0.35, "depth": [0.5, 1.8], "uv": ["弱红紫", "弱红紫"]},
+    "white-coral": {"cn": "白珊瑚", "from": "日本", "body": "#F3EDE2", "haze": 40, "opaque": true, "depth": [0.5, 2], "uv": ["弱蓝白", "弱蓝白"]},
+    "deep-sea-coral": {"cn": "深水珊瑚", "from": "太平洋中途岛海域", "body": "#F4D6CC", "haze": 40, "opaque": true, "mottle": 0.3, "vein": {"type": "streak", "x": [0.08, 1.6, 0.6, 0.28], "colors": [{"body": "#E9764A"}]}, "depth": [0.5, 1.8]}
+  }},
+  "shell": {"cn": "贝壳", "en": "Shell", "ior": [1.53, 1.69], "agg": true, "hard": [2.5, 4.5], "sg": 2.76, "cut": "cabochon", "colors": {
+    "abalone-shell": {"cn": "鲍贝", "aka": ["鲍鱼贝"], "from": "新西兰", "body": "#24403E", "haze": 30, "opaque": true, "room": "bright", "ratio": 0.76, "dome": 0.35, "seed": 5, "book": "dark", "depth": [0.5, 2], "pearly": {"lam": [0.4, 0.565], "orient": 0.88, "blur": 16, "scale": 0.24, "streak": 3.5, "silk": 0.5, "seam": 0.9, "turn": -60}},
+    "white-lip-shell": {"cn": "白蝶贝", "aka": ["白蝶珍珠母贝", "贝母", "珍珠母", "珠母贝", "银唇白蝶贝", "银唇贝"], "from": "澳大利亚", "body": "#EFE8DA", "haze": 30, "opaque": true, "room": "side", "ratio": 0.76, "dome": 0.35, "depth": [0.5, 2], "pearly": {"lam": [0.8, 0.98], "orient": 0.5, "blur": 14, "scale": 0.32, "streak": 2, "silk": 0.5}},
+    "black-lip-shell": {"cn": "黑蝶贝", "aka": ["黑蝶珍珠母贝"], "from": "法属波利尼西亚", "body": "#1A1C1F", "haze": 30, "opaque": true, "room": "side", "ratio": 0.76, "dome": 0.35, "book": "dark", "depth": [0.5, 2], "pearly": {"lam": [0.51, 0.57], "orient": 0.85, "blur": 14, "scale": 0.5, "streak": 1.5, "silk": 0.3, "turn": 40, "gain": 0.5}},
+    "shell-pearl": {"cn": "海贝珠", "aka": ["贝珠", "贝壳珠"], "note": "覆膜贝壳 · 仿珍珠", "kind": "pearl", "cut": "pearl", "book": "dark", "body": "#F1EFEB", "nacre": [0.57, 0.62], "orient": 0.2, "luster": 6.0, "depth": [0.6, 1.6]},
+    "gold-lip-shell": {"cn": "金蝶贝", "aka": ["金唇贝", "金唇白蝶贝"], "from": "菲律宾", "body": "#EBCB85", "haze": 30, "opaque": true, "room": "side", "ratio": 0.76, "dome": 0.35, "depth": [0.5, 2], "pearly": {"lam": [0.585, 0.615], "orient": 0.45, "blur": 14, "scale": 0.32, "streak": 2, "silk": 0.5}}
+  }},
+  "ammolite": {"cn": "斑彩石", "en": "Ammolite", "ior": [1.52, 1.67], "agg": true, "hard": 4, "sg": 2.78, "cut": "cabochon", "colors": {
+    "ammolite": {"cn": "斑彩石", "aka": ["斑彩螺"], "from": "加拿大阿尔伯塔", "body": "#33241A", "haze": 1.5, "room": "side", "book": "dark", "streak": 1, "lam": [160, 212], "width": 0.07, "sheen": 14, "phen": "labradorescence", "lobe": 12, "tilt": 5, "scale": 0.06, "cover": 1, "jitter": 10, "ratio": 0.76, "dome": 0.35, "uv": ["弱黄", "弱黄"]}
   }},
   "obsidian": {"cn": "黑曜石", "en": "Obsidian", "ior": 1.49, "hard": [5, 6], "sg": 2.38, "cut": "cabochon", "colors": {
-    "obsidian": {"cn": "黑曜石", "aka": ["黑耀石"], "note": "天然火山玻璃", "color": "#403837", "depth": [0.65, 3.1], "book": "dark", "uv": ["惰性", "惰性"]}
+    "obsidian": {"cn": "黑曜石", "aka": ["黑耀石", "黑曜岩", "天然玻璃", "火山玻璃", "玄武玻璃"], "note": "天然火山玻璃", "color": "#403837", "depth": [0.65, 3.1], "book": "dark", "uv": ["惰性", "惰性"]},
+    "snowflake-obsidian": {"cn": "雪花黑曜石", "from": "美国犹他州", "note": "天然火山玻璃", "body": "#101012", "haze": 30, "opaque": true, "room": "bright", "gloss": "vitreous", "vein": {"type": "streak", "x": [0.026, 1.1, 0.73, 0.05], "colors": [{"body": "#A9ABAE"}]}, "uv": ["惰性", "惰性"]},
+    "mahogany-obsidian": {"cn": "红褐黑曜石", "from": "美国俄勒冈", "note": "天然火山玻璃", "body": "#141112", "haze": 30, "opaque": true, "room": "bright", "gloss": "vitreous", "vein": {"type": "streak", "x": [0.09, 2.5, 0.58, 0.1], "colors": [{"body": "#7A2E18"}]}, "uv": ["惰性", "惰性"]},
+    "golden-obsidian": {"cn": "金曜石", "aka": ["金耀石"], "from": "墨西哥", "note": "天然火山玻璃", "body": "#0C0B0B", "haze": 30, "opaque": true, "room": "bright", "book": "dark", "depth": [0.5, 2], "veil": {"color": "#BF9648", "gain": 0.09, "lobe": 9, "tilt": [24, 60], "wave": 8, "scale": 0.12}},
+    "silver-obsidian": {"cn": "银曜石", "aka": ["银耀石"], "from": "墨西哥", "note": "天然火山玻璃", "body": "#0C0B0B", "haze": 30, "opaque": true, "room": "bright", "book": "dark", "depth": [0.5, 2], "veil": {"color": "#C9CDD2", "gain": 0.09, "lobe": 13, "tilt": [22, -65], "wave": 5, "scale": 0.35}},
+    "rainbow-obsidian": {"cn": "彩虹曜石", "aka": ["彩虹黑曜石"], "from": "墨西哥哈利斯科", "note": "天然火山玻璃", "body": "#0C0B0B", "haze": 30, "opaque": true, "room": "bright", "book": "dark", "depth": [0.5, 2], "veil": {"color": "#FFFFFF", "gain": 0.11, "lobe": 16, "tilt": [14, 175], "wave": 3, "scale": 0.4, "bands": {"w": 0.1, "lam": [0.24, 0.62], "turn": 60}}}
   }},
-  "amber": {"cn": "琥珀", "en": "Amber", "hard": [2, 2.5], "sg": 1.07, "cut": "cabochon", "colors": {
-    "golden-amber": {"cn": "金珀", "todo": "透明的金黄，里面可能有小虫"},
-    "blood-amber": {"cn": "血珀", "todo": "深红"},
-    "blue-amber": {"cn": "蓝珀", "todo": "黄的，换个光看泛蓝"}
+  "moldavite": {"cn": "捷克陨石", "en": "Moldavite", "ior": 1.49, "hard": [5, 6.5], "sg": 2.35, "cut": "oval", "uv": ["惰性", "惰性"], "colors": {
+    "moldavite": {"cn": "捷克陨石", "aka": ["莫尔道玻璃陨石", "玻璃陨石"], "from": "捷克波希米亚", "note": "天然玻璃", "color": "#A6BE62", "haze": 0.1, "depth": [0.4, 2.2]}
+  }},
+  "indochinite": {"cn": "雷公墨", "en": "Indochinite", "ior": 1.5, "hard": [5, 6.5], "sg": 2.42, "cut": "cabochon", "uv": ["惰性", "惰性"], "colors": {
+    "indochinite": {"cn": "雷公墨", "from": "中国华南", "note": "天然玻璃", "color": "#4A3A2C", "depth": [0.65, 3], "book": "dark"}
+  }},
+  "libyan-glass": {"cn": "利比亚沙漠玻璃", "en": "Libyan desert glass", "ior": 1.462, "hard": [5, 6.5], "sg": 2.21, "cut": "cushion", "uv": ["惰性", "惰性"], "colors": {
+    "libyan-desert-glass": {"cn": "利比亚沙漠玻璃", "aka": ["利比亚黄金陨石", "利比亚玻璃"], "from": "埃及西部沙漠", "note": "天然玻璃", "color": "#F6EBA6", "haze": 0.2, "depth": [0.4, 2]}
+  }},
+  "amber": {"cn": "琥珀", "en": "Amber", "ior": 1.54, "hard": [2, 2.5], "sg": 1.07, "cut": "cabochon", "colors": {
+    "golden-amber": {"cn": "金珀", "from": "波罗的海", "color": "#FFEE90", "haze": 0.02, "room": "clear", "depth": [0.3, 2], "uv": ["中蓝白", "弱蓝白"]},
+    "blood-amber": {"cn": "血珀", "aka": ["红琥珀"], "from": "缅甸", "color": "#D8381C", "haze": 0.6, "room": "clear", "depth": [0.4, 2], "uv": ["弱蓝白", "惰性"]},
+    "blue-amber": {"cn": "蓝珀", "aka": ["蓝琥珀"], "from": "多米尼加", "color": "#DCA24A", "path": 1.3, "haze": 0.3, "book": "dark", "lam": [135, 142], "stack": 1, "width": 0.2, "sheen": 52, "phen": "adularescence", "lobe": 28, "tilt": 3, "wave": 6, "scale": 0.4, "ratio": 0.78, "dome": 0.62, "depth": [0.4, 2], "uv": ["极强天蓝", "中天蓝"]},
+    "beeswax-amber": {"cn": "蜜蜡", "aka": ["鸡油黄蜜蜡"], "from": "波罗的海", "body": "#E9A92F", "haze": 26, "room": "bright", "gloss": "resinous", "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2], "uv": ["中蓝白", "弱蓝白"]},
+    "white-amber": {"cn": "白蜜", "aka": ["白蜜蜡", "白琥珀", "骨珀"], "from": "波罗的海", "body": "#F0E2BE", "haze": 30, "opaque": true, "room": "bright", "gloss": "resinous", "mottle": 0.35, "depth": [0.4, 2.2], "uv": ["中蓝白", "弱蓝白"]},
+    "swirl-amber": {"cn": "金绞蜜", "from": "波罗的海", "body": "#D88A1E", "haze": 4, "room": "bright", "gloss": "resinous", "vein": {"type": "streak", "own": true, "x": [0.13, 2.2, 0.53, 0.1], "colors": [{"body": "#F4CC6C", "haze": 34}]}, "depth": [0.4, 2], "uv": ["中蓝白", "弱蓝白"]},
+    "root-amber": {"cn": "根珀", "from": "缅甸", "body": "#7A4A24", "haze": 26, "opaque": true, "room": "bright", "gloss": "resinous", "mottle": 0.5, "vein": {"type": "streak", "x": [0.13, 1.8, 0.47, 0.12], "colors": [{"body": "#E2CFA4"}]}, "depth": [0.5, 1.8], "uv": ["中蓝白", "弱蓝白"]},
+    "green-amber": {"cn": "绿珀", "aka": ["绿琥珀"], "color": "#EAF6A0", "haze": 0.3, "room": "clear", "depth": [0.4, 2], "treat": "加热", "uv": ["中蓝白", "弱蓝白"]},
+    "cherry-amber": {"cn": "翳珀", "from": "缅甸", "color": "#9A3A22", "path": 0.8, "haze": 0.6, "room": "clear", "depth": [0.6, 2], "uv": ["弱蓝白", "惰性"]},
+    "plant-amber": {"cn": "植物珀", "note": "包着植物碎屑", "body": "#E9B23A", "haze": 0.8, "room": "clear", "gloss": "resinous", "seed": 9, "flora": {"form": "tree", "n": 2, "size": 0.18, "w": 0.004, "gain": 2.5, "color": ["#7A5A26", "#3A2610"]}, "depth": [0.4, 2], "uv": ["中蓝白", "弱蓝白"]},
+    "bright-amber": {"cn": "明珀", "from": "辽宁抚顺", "color": "#FFFAC4", "haze": 0.02, "room": "clear", "depth": [0.3, 2]},
+    "brown-amber": {"cn": "棕珀", "aka": ["棕红珀"], "color": "#8E5A22", "haze": 0.3, "room": "clear", "depth": [0.4, 2]},
+    "tea-amber": {"cn": "茶珀", "color": "#B5562A", "haze": 0.3, "room": "clear", "depth": [0.4, 2.2]}
+  }},
+  "copal": {"cn": "柯巴树脂", "en": "Copal", "ior": 1.54, "hard": [2, 3], "sg": 1.07, "cut": "cabochon", "colors": {
+    "copal": {"cn": "柯巴树脂", "from": "哥伦比亚", "note": "未石化的树脂", "color": "#FFFCD4", "haze": 0.4, "room": "clear", "depth": [0.3, 2], "uv": ["惰性", "弱白"]}
   }},
   "jet": {"cn": "煤精", "en": "Jet", "ior": 1.66, "hard": [2.5, 4], "sg": 1.27, "cut": "cabochon", "room": "bright", "gloss": "resinous", "colors": {
     "jet": {"cn": "煤精", "aka": ["煤玉"], "from": "英国惠特比", "body": "#1C1A19", "book": "dark", "haze": 30, "opaque": true, "facet": true, "uv": ["惰性", "惰性"]}
   }},
+  "tagua": {"cn": "象牙果", "en": "Tagua nut", "ior": 1.54, "hard": 2.5, "sg": 1.415, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
+    "tagua": {"cn": "象牙果", "aka": ["植物象牙", "象牙椰子"], "body": "#F1E7CF", "haze": 30, "opaque": true, "mottle": 0.2, "depth": [0.5, 1.8]}
+  }},
+  "hematite": {"cn": "赤铁矿", "en": "Hematite", "ior": [2.94, 3.22], "agg": true, "hard": [5, 6.5], "sg": 5.26, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "uv": ["惰性", "惰性"], "colors": {
+    "hematite": {"cn": "赤铁矿", "from": "英国坎布里亚", "body": "#4A4C52", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.27, 0.285, 0.315], "edge": [1, 0.8, 0.77]}},
+    "specularite": {"cn": "镜铁矿", "from": "意大利厄尔巴岛", "body": "#3C3E44", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.27, 0.285, 0.315], "edge": [1, 0.8, 0.77], "etch": {"flake": true, "w": 0.009, "tilt": 14}}}
+  }},
+  "pyrite": {"cn": "黄铁矿", "en": "Pyrite", "hard": [6, 6.5], "sg": 5.01, "cut": "cabochon", "room": "bright", "colors": {
+    "pyrite": {"cn": "黄铁矿", "uv": ["惰性", "惰性"], "aka": ["愚人金"], "body": "#C2AE72", "book": "dark", "haze": 30, "opaque": true, "facet": true, "depth": [0.8, 1.25], "metal": {"f0": [0.62, 0.5, 0.25]}}
+  }},
+  "marcasite": {"cn": "白铁矿", "en": "Marcasite", "hard": [6, 6.5], "sg": 4.89, "cut": "cabochon", "room": "bright", "colors": {
+    "marcasite": {"cn": "白铁矿", "body": "#B9B59C", "book": "dark", "haze": 30, "opaque": true, "facet": true, "depth": [0.8, 1.25], "metal": {"f0": [0.5, 0.52, 0.45]}}
+  }},
+  "magnetite": {"cn": "磁铁矿", "en": "Magnetite", "hard": [5.5, 6], "sg": 5.15, "cut": "cabochon", "room": "bright", "colors": {
+    "magnetite": {"cn": "磁铁矿", "body": "#2E2D2C", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.2, 0.196, 0.19]}}
+  }},
+  "covellite": {"cn": "铜蓝", "en": "Covellite", "ior": [1.45, 2.62], "agg": true, "hard": [1.5, 2], "sg": 4.68, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "covellite": {"cn": "铜蓝", "from": "意大利撒丁岛", "body": "#2A3E78", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.043, 0.062, 0.134], "edge": [0.9, 0.8, 1]}}
+  }},
+  "bornite": {"cn": "斑铜矿", "en": "Bornite", "hard": [3, 3.25], "sg": 5.07, "cut": "cabochon", "room": "bright", "colors": {
+    "bornite": {"cn": "斑铜矿", "from": "美国亚利桑那", "note": "表面氧化出锖色", "body": "#2E2430", "haze": 30, "opaque": true, "book": "dark", "seed": 5, "depth": [0.8, 1.25], "pearly": {"lam": [0.4, 0.56], "orient": 0.95, "blur": 12, "scale": 0.18, "streak": 1.2, "silk": 0, "turn": 0, "gain": 0.38}}
+  }},
+  "chalcopyrite": {"cn": "黄铜矿", "en": "Chalcopyrite", "hard": [3.5, 4], "sg": 4.2, "cut": "cabochon", "room": "bright", "colors": {
+    "chalcopyrite": {"cn": "黄铜矿", "body": "#B8973E", "book": "dark", "haze": 30, "opaque": true, "facet": true, "depth": [0.8, 1.25], "metal": {"f0": [0.58, 0.45, 0.15]}}
+  }},
+  "nickeline": {"cn": "红砷镍矿", "en": "Nickeline", "hard": [5, 5.5], "sg": 7.78, "cut": "cabochon", "room": "bright", "uv": ["惰性", "惰性"], "colors": {
+    "nickeline": {"cn": "红砷镍矿", "from": "加拿大安大略", "body": "#C49C88", "metal": {"f0": [0.605, 0.493, 0.423]}, "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25]}
+  }},
+  "breithauptite": {"cn": "红锑镍", "en": "Breithauptite", "hard": 5.5, "sg": 7.91, "cut": "cabochon", "room": "bright", "uv": ["惰性", "惰性"], "colors": {
+    "breithauptite": {"cn": "红锑镍", "from": "加拿大安大略科博尔特", "body": "#B8949A", "metal": {"f0": [0.565, 0.448, 0.435]}, "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25]}
+  }},
+  "native-gold": {"cn": "自然金", "en": "Native gold", "hard": [2.5, 3], "sg": 19.3, "cut": "cabochon", "room": "bright", "colors": {
+    "native-gold": {"cn": "自然金", "body": "#E8BE55", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [1.0, 0.766, 0.336]}}
+  }},
+  "native-silver": {"cn": "自然银", "en": "Native silver", "hard": [2.5, 3], "sg": 10.5, "cut": "cabochon", "room": "bright", "colors": {
+    "native-silver": {"cn": "自然银", "body": "#D9D8D2", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.972, 0.96, 0.915]}}
+  }},
+  "native-copper": {"cn": "自然铜", "en": "Native copper", "hard": [2.5, 3], "sg": 8.95, "cut": "cabochon", "room": "bright", "colors": {
+    "native-copper": {"cn": "自然铜", "from": "湖南麻阳", "body": "#C87A55", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.955, 0.637, 0.538]}}
+  }},
+  "iron-meteorite": {"cn": "铁陨石", "en": "Iron meteorite", "hard": 4, "sg": 7.9, "cut": "cabochon", "room": "bright", "colors": {
+    "iron-meteorite": {"cn": "铁陨石", "aka": ["镍铁陨石", "陨石"], "note": "酸洗显维斯台登纹", "body": "#9A9B9E", "book": "dark", "haze": 30, "opaque": true, "depth": [0.8, 1.25], "metal": {"f0": [0.56, 0.565, 0.578], "etch": {"w": 0.055, "len": 0.7, "tilt": 10, "turn": 20}}, "ratio": 0.76, "dome": 0.32}
+  }},
   "chalcedony": {"cn": "玉髓", "en": "Chalcedony", "ior": 1.535, "agg": true, "hard": [6.5, 7], "sg": 2.61, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
-    "carnelian": {"cn": "红玉髓", "from": "印度", "color": "#FC9436", "haze": 2.4, "mottle": 0.35, "gloss": "vitreous", "depth": [0.35, 2.5], "names": [[0, "红玉髓"], [1.8, "肉红玉髓"]], "uv": ["惰性", "惰性"], "room": "clear"},
-    "chrysoprase": {"cn": "绿玉髓", "from": "澳大利亚昆士兰", "color": "#B0F2AE", "haze": 3.5, "gloss": "vitreous", "mottle": 0.35, "depth": [0.35, 2], "uv": ["惰性", "惰性"], "room": "clear"},
+    "carnelian": {"cn": "红玉髓", "aka": ["光玉髓"], "from": "印度", "color": "#FC9436", "haze": 2.4, "mottle": 0.35, "gloss": "vitreous", "depth": [0.35, 2.5], "names": [[0, "红玉髓"], [1.8, "肉红玉髓"]], "uv": ["惰性", "惰性"], "room": "clear"},
+    "chrysoprase": {"cn": "绿玉髓", "aka": ["澳玉", "澳洲玉"], "from": "澳大利亚昆士兰", "color": "#B0F2AE", "haze": 3.5, "gloss": "vitreous", "mottle": 0.35, "depth": [0.35, 2], "uv": ["惰性", "惰性"], "room": "clear"},
     "onyx": {"cn": "黑玛瑙", "from": "巴西", "treat": "染黑", "body": "#151517", "book": "dark", "haze": 30, "opaque": true, "gloss": "vitreous", "facet": true, "uv": ["惰性", "惰性"]},
-    "banded-agate": {"cn": "缟玛瑙", "from": "巴西南里奥格兰德", "body": "#6A6766", "haze": 8, "gloss": "subvitreous", "vein": {"type": "layer", "own": true, "tilt": [0, 5], "band": [0.028, 0.44, 0.46, 0.1], "x": [0, 1, 0.006, 0.2], "colors": [{"body": "#EEEAE3", "haze": 40}, {"body": "#4A2410", "haze": 30}]}, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]}
+    "banded-agate": {"cn": "缟玛瑙", "aka": ["玛瑙"], "from": "巴西南里奥格兰德", "body": "#6A6766", "haze": 8, "gloss": "subvitreous", "vein": {"type": "layer", "own": true, "tilt": [0, 5], "band": [0.028, 0.44, 0.46, 0.1], "x": [0, 1, 0.006, 0.2], "colors": [{"body": "#EEEAE3", "haze": 40}, {"body": "#4A2410", "haze": 30}]}, "depth": [0.5, 1.8], "uv": ["惰性", "惰性"]},
+    "nanhong-agate": {"cn": "南红玛瑙", "aka": ["南红"], "from": "四川凉山", "body": "#B4341F", "haze": 22, "mottle": 0.4, "depth": [0.4, 2]},
+    "zhanguohong-agate": {"cn": "战国红玛瑙", "aka": ["战国红"], "from": "辽宁北票", "body": "#B0341E", "haze": 20, "gloss": "vitreous", "vein": {"type": "layer", "own": true, "tilt": [0, 8], "band": [0.03, 0.36, 0.18, 0.35], "x": [0.03, 0.16, 0.06, 0.2], "colors": [{"body": "#E2A02C", "haze": 24}, {"body": "#5E160E", "haze": 24}]}, "depth": [0.5, 1.8]},
+    "blue-lace-agate": {"cn": "蓝纹玛瑙", "from": "纳米比亚", "body": "#9FBADA", "haze": 14, "vein": {"type": "layer", "own": true, "tilt": [0, 6], "band": [0.016, 0.42, 0.12, 0.5], "x": [0.012, 0.12, 0.05, 0.2], "colors": [{"body": "#EEF2F6", "haze": 30}, {"body": "#7E9CC6"}]}, "depth": [0.4, 2]},
+    "moss-agate": {"cn": "苔纹玛瑙", "aka": ["水草玛瑙", "苔藓玛瑙", "苔玛瑙", "藓纹玛瑙"], "from": "印度", "body": "#CDD5CD", "haze": 1.0, "gloss": "vitreous", "mottle": 0.3, "stain": [0, 0], "seed": 9, "flora": {"form": "moss", "n": 10, "size": 0.17, "dense": 95, "w": 0.003, "smoke": 0.3, "gain": 3.0, "color": ["#3F8A2C", "#0F3F18"]}, "depth": [0.5, 2]},
+    "bloodstone": {"cn": "血石", "aka": ["血滴石"], "from": "印度", "body": "#24483A", "haze": 26, "opaque": true, "mottle": 0.4, "vein": {"type": "streak", "x": [0.022, 1.1, 0.72, 0.03], "colors": [{"body": "#9E2A1C"}]}, "depth": [0.5, 1.8]},
+    "yellow-chalcedony": {"cn": "黄玉髓", "body": "#E0AC50", "haze": 7, "gloss": "vitreous", "mottle": 0.3, "stain": [0, 0], "depth": [0.35, 2.4]},
+    "purple-chalcedony": {"cn": "紫玉髓", "aka": ["紫玛瑙"], "from": "印度尼西亚", "body": "#B59AD2", "haze": 7, "gloss": "vitreous", "mottle": 0.3, "stain": [0, 0], "depth": [0.35, 2.4]},
+    "blue-chalcedony": {"cn": "蓝玉髓", "from": "纳米比亚", "body": "#A9B8DC", "haze": 7, "gloss": "vitreous", "mottle": 0.25, "stain": [0, 0], "depth": [0.35, 2.6]},
+    "gem-silica": {"cn": "台湾蓝玉髓", "aka": ["台湾蓝宝", "台湾玉髓", "硅孔雀石玉髓"], "from": "台湾台东", "note": "含硅孔雀石", "body": "#4DB6CA", "haze": 7, "gloss": "vitreous", "mottle": 0.3, "stain": [0, 0], "depth": [0.35, 2.2]},
+    "white-chalcedony": {"cn": "白玉髓", "body": "#E2E2DB", "haze": 7, "gloss": "vitreous", "mottle": 0.3, "depth": [0.4, 2]},
+    "petrified-wood": {"cn": "硅化木", "aka": ["木化石", "树化玉"], "body": "#8A5C3A", "haze": 40, "opaque": true, "vein": {"type": "layer", "tilt": [0, 4], "band": [0.02, 0.35, 0.3, 0.6], "x": [0.004, 0.3, 0.04, 0.3], "colors": [{"body": "#C9A476"}, {"body": "#3E2417"}]}, "depth": [0.5, 1.8]},
+    "sardonyx": {"cn": "红缟玛瑙", "aka": ["缠丝玛瑙"], "from": "印度", "body": "#A6431F", "haze": 14, "gloss": "vitreous", "vein": {"type": "layer", "own": true, "tilt": [0, 5], "band": [0.03, 0.36, 0.25, 0.15], "x": [0, 1, 0.02, 0.2], "colors": [{"body": "#EFE6DA", "haze": 40}, {"body": "#54200F", "haze": 26}]}, "depth": [0.5, 1.8]},
+    "grape-agate": {"cn": "葡萄玛瑙", "from": "印度尼西亚苏拉威西", "color": "#E4D6F4", "haze": 5, "cut": "botryoidal-cabochon", "room": "clear", "gloss": "subvitreous", "mottle": 0.5, "depth": [0.4, 2.2], "bumps": [7, 12]},
+    "cherry-blossom-agate": {"cn": "樱花玛瑙", "from": "马达加斯加", "body": "#E6D8D0", "haze": 9, "mottle": 0.3, "vein": {"type": "streak", "own": true, "x": [0.1, 1.1, 0.6, 0.05], "colors": [{"body": "#D98496", "haze": 16}]}, "depth": [0.4, 2]},
+    "yanyuan-agate": {"cn": "盐源玛瑙", "from": "四川盐源", "body": "#B4503C", "haze": 18, "vein": {"type": "layer", "own": true, "tilt": [0, 30], "band": [0.12, 0.34, 0.3, 0.4], "x": [0.03, 0.3, 0.4, 0.4], "colors": [{"body": "#DDA850", "haze": 18}, {"body": "#7A5A86", "haze": 18}]}, "depth": [0.5, 1.8]},
+    "huanglong-jade": {"cn": "黄龙玉", "from": "云南龙陵", "body": "#E0A02C", "haze": 12, "mottle": 0.4, "depth": [0.4, 2]},
+    "dendritic-agate": {"cn": "树枝玛瑙", "aka": ["枝晶玛瑙"], "from": "印度", "body": "#DAD9D2", "haze": 1.8, "gloss": "vitreous", "mottle": 0.4, "stain": [0, 0], "seed": 9, "flora": {"form": "tree", "n": 4, "size": 0.36, "w": 0.003, "gain": 3.0, "color": ["#7A4824", "#20120A"]}, "depth": [0.5, 2]},
+    "persimmon-nanhong": {"cn": "柿子红南红", "aka": ["柿子红"], "from": "四川凉山", "body": "#D4481E", "haze": 36, "mottle": 0.2, "depth": [0.4, 2]},
+    "rose-nanhong": {"cn": "玫瑰红南红", "body": "#9C2A40", "haze": 16, "mottle": 0.35, "stain": [0, 0], "depth": [0.4, 2]},
+    "ice-drift-nanhong": {"cn": "冰飘南红", "aka": ["冰飘红"], "from": "四川凉山", "body": "#DCDEDC", "haze": 1.2, "mottle": 0.2, "vein": {"type": "streak", "own": true, "x": [0.1, 1.3, 0.68, 0.1], "colors": [{"body": "#C8401F", "haze": 6}]}, "depth": [0.4, 2]},
+    "red-white-nanhong": {"cn": "红白南红", "aka": ["红白料"], "body": "#EFE8DE", "haze": 30, "opaque": true, "mottle": 0.25, "vein": {"type": "streak", "x": [0.16, 1.2, 0.58, 0.03], "colors": [{"body": "#C23A20"}]}, "depth": [0.4, 2]},
+    "beihong-agate": {"cn": "北红玛瑙", "aka": ["北红"], "from": "黑龙江逊克", "ior": 1.54, "sg": 2.615, "color": "#FA8050", "haze": 3, "mottle": 0.4, "streak": 2, "gloss": "vitreous", "depth": [0.4, 2], "uv": ["惰性", "惰性"], "room": "clear"},
+    "fire-agate": {"cn": "火玛瑙", "from": "墨西哥", "body": "#3E2012", "haze": 30, "opaque": true, "room": "bright", "book": "dark", "seed": 5, "depth": [0.5, 2], "veil": {"color": "#FFFFFF", "gain": 0.2, "lobe": 18, "tilt": [10, 36], "wave": 18, "scale": 0.25, "bands": {"w": 0.09, "lam": [0.295, 0.375], "turn": 60, "arc": true}}}
+  }},
+  "jasper": {"cn": "碧石", "en": "Jasper", "ior": 1.54, "agg": true, "hard": [6.5, 7], "sg": 2.7, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "uv": ["惰性", "惰性"], "colors": {
+    "red-jasper": {"cn": "红碧石", "aka": ["红碧玉"], "body": "#8F2F20", "haze": 40, "opaque": true, "mottle": 0.45, "vein": {"type": "streak", "x": [0.05, 3, 0.66, 0.12], "colors": [{"body": "#4A1812"}]}, "depth": [0.5, 1.8]},
+    "yellow-jasper": {"cn": "黄碧石", "aka": ["黄碧玉"], "body": "#BE8A36", "haze": 40, "opaque": true, "mottle": 0.45, "vein": {"type": "streak", "x": [0.05, 3, 0.68, 0.12], "colors": [{"body": "#6E4620"}]}, "depth": [0.5, 1.8]},
+    "picture-jasper": {"cn": "风景碧石", "aka": ["图画碧石", "图画石", "风景碧玉"], "from": "美国俄勒冈", "body": "#C9A878", "haze": 40, "opaque": true, "vein": {"type": "layer", "tilt": [0, 20], "band": [0.05, 0.35, 0.25, 0.7], "x": [0.02, 0.2, 0.25, 0.3], "colors": [{"body": "#E6D6B4"}, {"body": "#74482C"}]}, "depth": [0.5, 1.8]}
   }},
   "rhodochrosite": {"cn": "菱锰矿", "en": "Rhodochrosite", "ior": [1.597, 1.817], "agg": true, "hard": [3.5, 4], "sg": 3.58, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
-    "rhodochrosite": {"cn": "菱锰矿", "from": "阿根廷卡塔马卡", "body": "#E27A8E", "haze": 14, "vein": {"type": "layer", "own": true, "tilt": [0, 5], "band": [0.016, 0.34, 0.18, 0.35], "x": [0.008, 0.11, 0.03, 0.12], "colors": [{"body": "#F4E6E2", "haze": 60}, {"body": "#B8384A"}]}, "depth": [0.5, 1.8], "uv": ["极弱红", "弱粉"]}
+    "rhodochrosite": {"cn": "菱锰矿", "aka": ["红纹石"], "from": "阿根廷卡塔马卡", "body": "#E27A8E", "haze": 14, "vein": {"type": "layer", "own": true, "tilt": [0, 5], "band": [0.016, 0.34, 0.18, 0.35], "x": [0.008, 0.11, 0.03, 0.12], "colors": [{"body": "#F4E6E2", "haze": 60}, {"body": "#B8384A"}]}, "depth": [0.5, 1.8], "uv": ["极弱红", "弱粉"]},
+    "gem-rhodochrosite": {"cn": "红菱锰矿", "from": "美国科罗拉多", "note": "透明晶体", "sg": 3.7, "color": "#F45A56", "ior": 1.704, "disp": 0.015, "biref": 0.213, "sign": -1, "agg": false, "cut": "emerald", "room": null, "gloss": "vitreous", "depth": [0.35, 2], "uv": ["弱粉", "弱粉"]}
+  }},
+  "rhodonite": {"cn": "蔷薇辉石", "en": "Rhodonite", "ior": 1.73, "biref": 0.012, "sign": 1, "hard": [5.5, 6.5], "sg": 3.65, "cut": "emerald", "uv": ["惰性", "惰性"], "colors": {
+    "rhodonite": {"cn": "蔷薇辉石", "from": "澳大利亚布罗肯希尔", "note": "透明晶体", "pleo": ["#F06A5E", "#E84E7E", "#EE6070"], "depth": [0.35, 2]},
+    "veined-rhodonite": {"cn": "黑脉蔷薇辉石", "aka": ["京粉翠", "桃花玉", "粉翠"], "from": "澳大利亚塔姆沃思", "agg": true, "body": "#D0607E", "haze": 40, "opaque": true, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "mottle": 0.4, "vein": {"type": "ink", "x": [0.24, 0.011, 0.3, 0.02], "colors": [{"body": "#D0607E"}, {"body": "#17120F"}, {"body": "#6E3C2A"}]}, "depth": [0.4, 1.8]}
+  }},
+  "pyroxmangite": {"cn": "三斜锰辉石", "en": "Pyroxmangite", "ior": 1.746, "disp": 0.022, "biref": 0.018, "sign": 1, "hard": [5, 6], "sg": 3.77, "cut": "emerald", "colors": {
+    "pyroxmangite": {"cn": "三斜锰辉石", "color": "#E0405E", "depth": [0.35, 2]}
+  }},
+  "bustamite": {"cn": "钙蔷薇辉石", "en": "Bustamite", "ior": 1.685, "disp": 0.019, "biref": 0.015, "sign": -1, "hard": [5.5, 6], "sg": 3.38, "cut": "cushion", "uv": ["中红", null], "colors": {
+    "bustamite": {"cn": "钙蔷薇辉石", "aka": ["锰硅灰石"], "from": "澳大利亚布罗肯希尔", "pleo": ["#EE8C54", "#E8708C", "#EE8C54"], "depth": [0.35, 2]}
+  }},
+  "hodgkinsonite": {"cn": "褐锌锰矿", "en": "Hodgkinsonite", "ior": 1.733, "disp": 0.033, "biref": 0.026, "sign": -1, "hard": [4.5, 5], "sg": 4.07, "cut": "oval", "uv": ["弱粉红", null], "colors": {
+    "hodgkinsonite": {"cn": "褐锌锰矿", "aka": ["硅锰锌矿"], "from": "美国新泽西富兰克林", "pleo": ["#F27E9E", "#F6B6CA", "#E474B4"], "depth": [0.35, 2]}
   }},
   "moissanite": {"cn": "莫桑石", "en": "Moissanite", "ior": 2.67, "disp": 0.104, "biref": 0.043, "sign": 1, "axis": "z", "hard": 9.25, "sg": 3.22, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
-    "moissanite": {"cn": "莫桑石", "note": "合成 · 仿钻", "color": "#E6ECDB", "k": 0.35, "depth": [0, 1.5]}
+    "moissanite": {"cn": "莫桑石", "aka": ["合成碳硅石", "莫桑钻"], "note": "合成 · 仿钻", "color": "#E6ECDB", "k": 0.35, "depth": [0, 1.5]},
+    "grey-moissanite": {"cn": "灰莫桑石", "note": "合成 · 仿钻", "color": "#B4BCC2", "depth": [0.4, 2.4]},
+    "green-moissanite": {"cn": "蓝绿莫桑石", "note": "合成 · 仿彩钻", "color": "#7CC4B4", "depth": [0.4, 2.2]}
+  }},
+  "lab-diamond": {"cn": "培育钻石", "en": "Laboratory-grown diamond", "ior": 2.417, "disp": 0.044, "hard": 10, "sg": 3.52, "cut": "brilliant", "colors": {
+    "lab-diamond": {"cn": "培育钻石", "aka": ["培育白钻", "培育钻", "合成钻石"], "note": "合成", "color": "#FFFFFF", "uv": ["惰性", "极弱黄"]},
+    "pink-lab-diamond": {"cn": "粉色培育钻石", "note": "合成", "color": "#F2AFC4", "depth": [0.3, 2.4], "uv": ["中橙", "中橙"]},
+    "blue-lab-diamond": {"cn": "蓝色培育钻石", "note": "合成", "color": "#9CC0E8", "depth": [0.3, 2.4]}
   }},
   "cubic-zirconia": {"cn": "立方氧化锆", "en": "Cubic zirconia", "ior": 2.165, "disp": 0.06, "hard": 8.5, "sg": 5.75, "cut": "brilliant", "colors": {
-    "colourless-cz": {"cn": "无色立方氧化锆", "note": "人造 · 仿钻", "color": "#FFFFFF", "uv": ["弱黄", "中黄绿"]},
+    "colourless-cz": {"cn": "无色立方氧化锆", "aka": ["合成立方氧化锆", "苏联钻", "锆石钻", "锆钻"], "note": "人造 · 仿钻", "color": "#FFFFFF", "uv": ["惰性", "中黄绿"]},
     "pink-cz": {"cn": "粉红立方氧化锆", "note": "人造 · 仿粉钻", "color": "#F590C0", "depth": [0.3, 2.2], "uv": ["弱黄绿", "极弱黄绿"]},
     "yellow-cz": {"cn": "金黄立方氧化锆", "note": "人造 · 仿黄钻", "color": "#FFE830", "depth": [0.3, 2.2], "uv": ["惰性", "惰性"]},
     "champagne-cz": {"cn": "香槟立方氧化锆", "note": "人造 · 仿香槟钻", "color": "#DFB67E", "depth": [0.3, 2.5], "uv": ["惰性", "惰性"]},
-    "lavender-cz": {"cn": "薰衣草紫立方氧化锆", "note": "人造 · 仿彩宝", "color": "#C99BE8", "depth": [0.3, 2.2], "uv": ["惰性", "惰性"]}
+    "lavender-cz": {"cn": "薰衣草紫立方氧化锆", "note": "人造 · 仿彩宝", "color": "#C99BE8", "depth": [0.3, 2.2], "uv": ["惰性", "惰性"]},
+    "red-cz": {"cn": "石榴红立方氧化锆", "note": "人造 · 仿彩宝", "color": "#D0202E", "depth": [0.4, 2]},
+    "blue-cz": {"cn": "蓝色立方氧化锆", "note": "人造 · 仿彩宝", "color": "#5AA0F0", "depth": [0.3, 2.4]},
+    "green-cz": {"cn": "绿色立方氧化锆", "note": "人造 · 仿彩宝", "color": "#3EB870", "depth": [0.4, 2.2]},
+    "orange-cz": {"cn": "橙色立方氧化锆", "note": "人造 · 仿彩宝", "color": "#F78A2A", "depth": [0.3, 2.2]},
+    "black-cz": {"cn": "黑色立方氧化锆", "note": "人造 · 仿黑钻", "color": "#2A2A2A", "path": 0.004, "room": "dark", "book": "dark", "depth": [1, 1]}
   }},
   "synthetic-rutile": {"cn": "合成金红石", "en": "Synthetic rutile", "ior": 2.76, "disp": 0.3, "biref": 0.287, "sign": 1, "hard": [6, 6.5], "sg": 4.25, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
-    "synthetic-rutile": {"cn": "合成金红石", "note": "合成 · 仿钻", "color": "#F7ECA6", "k": 0.5, "depth": [0.25, 1.8]}
+    "synthetic-rutile": {"cn": "合成金红石", "aka": ["人造金红石"], "note": "合成 · 仿钻", "color": "#F7ECA6", "k": 0.5, "depth": [0.25, 1.8]}
   }},
   "strontium-titanate": {"cn": "钛酸锶", "en": "Strontium titanate", "ior": 2.409, "disp": 0.19, "hard": 5.5, "sg": 5.13, "cut": "brilliant", "uv": ["惰性", "惰性"], "colors": {
-    "strontium-titanate": {"cn": "钛酸锶", "note": "人造 · 仿钻", "color": "#FFFFFF"}
+    "strontium-titanate": {"cn": "钛酸锶", "aka": ["人造钛酸锶"], "note": "人造 · 仿钻", "color": "#FFFFFF"}
+  }},
+  "lithium-niobate": {"cn": "铌酸锂", "en": "Lithium niobate", "ior": 2.255, "disp": 0.13, "biref": 0.09, "sign": -1, "hard": 5.5, "sg": 4.65, "cut": "brilliant", "colors": {
+    "lithium-niobate": {"cn": "铌酸锂", "aka": ["人造铌酸锂"], "note": "人造 · 仿钻", "color": "#FFFFFF"}
+  }},
+  "yag": {"cn": "钇铝榴石", "en": "Yttrium aluminium garnet", "ior": 1.833, "disp": 0.028, "hard": [8, 8.5], "sg": 4.55, "cut": "brilliant", "colors": {
+    "colourless-yag": {"cn": "无色钇铝榴石", "aka": ["人造钇铝榴石"], "note": "人造 · 仿钻", "color": "#FFFFFF", "uv": ["弱橙", "中黄"]},
+    "green-yag": {"cn": "绿色钇铝榴石", "note": "人造 · 仿祖母绿", "color": "#3CB45A", "depth": [0.35, 2]},
+    "blue-yag": {"cn": "蓝色钇铝榴石", "note": "人造 · 仿彩宝", "color": "#5C9CEC", "depth": [0.35, 2]},
+    "lilac-yag": {"cn": "丁香色钇铝榴石", "note": "人造 · 仿彩宝", "color": "#CDB2EE", "depth": [0.35, 2.2]}
+  }},
+  "ggg": {"cn": "钆镓榴石", "en": "Gadolinium gallium garnet", "ior": 1.97, "disp": 0.045, "hard": 6.5, "sg": 7.05, "cut": "brilliant", "colors": {
+    "ggg": {"cn": "钆镓榴石", "aka": ["人造钆镓榴石"], "note": "人造 · 仿钻", "color": "#FDFBF2", "uv": ["惰性", "弱橙"]}
+  }},
+  "flame-fusion-corundum": {"cn": "焰熔法合成刚玉", "en": "Flame-fusion synthetic corundum", "ior": 1.766, "disp": 0.018, "biref": 0.008, "sign": -1, "hard": 9, "sg": 4, "cut": "oval", "colors": {
+    "synthetic-colour-change-corundum": {"cn": "焰熔法合成变色刚玉", "note": "合成 · 仿变石", "color": "#8C9CCE", "depth": [0.5, 2], "change": "#C46CB4", "uv": ["中橙红", "中橙红"]},
+    "synthetic-star-ruby": {"cn": "焰熔法合成星光红宝石", "note": "合成", "color": "#C41C46", "haze": 3, "cut": "cabochon", "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1}, "ratio": 0.85, "dome": 0.65, "depth": [0.5, 2], "uv": ["强红", "中红"]},
+    "synthetic-star-sapphire": {"cn": "焰熔法合成星光蓝宝石", "note": "合成", "color": "#3E62C8", "haze": 3.5, "cut": "cabochon", "silk": {"dirs": 3, "cell": 0.012, "r": 0.0004, "fill": 0.45, "max": 0.45, "len": 0.025, "gain": 1}, "ratio": 0.85, "dome": 0.65, "depth": [0.4, 2], "uv": ["惰性", "中蓝白"]}
+  }},
+  "flame-fusion-spinel": {"cn": "焰熔法合成尖晶石", "en": "Flame-fusion synthetic spinel", "ior": 1.727, "disp": 0.02, "hard": 8, "sg": 3.64, "cut": "cushion", "colors": {
+    "synthetic-white-spinel": {"cn": "焰熔法合成无色尖晶石", "note": "合成 · 仿钻", "color": "#FFFFFF", "uv": ["惰性", "中蓝白"]},
+    "synthetic-aqua-spinel": {"cn": "焰熔法合成海蓝尖晶石", "note": "合成 · 仿海蓝宝", "color": "#8CD2EE", "depth": [0.35, 2.2], "uv": ["弱橙", "中蓝白"]},
+    "synthetic-cobalt-spinel": {"cn": "焰熔法合成钴蓝尖晶石", "note": "合成 · 仿蓝宝石", "color": "#3C5CE8", "depth": [0.4, 2], "uv": ["强红", "强蓝白"]},
+    "synthetic-lime-spinel": {"cn": "焰熔法合成黄绿尖晶石", "note": "合成 · 仿橄榄石", "color": "#C4EC4C", "depth": [0.35, 2.2], "uv": ["强黄绿", "强黄绿"]}
+  }},
+  "synthetic-beryl": {"cn": "水热法合成绿柱石", "en": "Hydrothermal synthetic beryl", "ior": 1.572, "disp": 0.014, "biref": 0.006, "sign": -1, "hard": [7.5, 8], "sg": 2.69, "cut": "emerald", "colors": {
+    "hydrothermal-emerald": {"cn": "水热法合成祖母绿", "note": "合成", "color": "#179C5E", "depth": [0.35, 1.8], "uv": ["中红", "中红"]},
+    "hydrothermal-aquamarine": {"cn": "水热法合成海蓝宝", "note": "合成", "color": "#8CD0EA", "depth": [0.35, 2.4]},
+    "hydrothermal-red-beryl": {"cn": "水热法合成红色绿柱石", "note": "合成", "color": "#D8284A", "depth": [0.35, 2]}
+  }},
+  "synthetic-alexandrite": {"cn": "合成变石", "en": "Synthetic alexandrite", "ior": 1.75, "disp": 0.015, "biref": 0.009, "sign": 1, "hard": 8.5, "sg": 3.73, "cut": "cushion", "colors": {
+    "synthetic-alexandrite": {"cn": "合成变石", "note": "合成 · 提拉法", "color": "#5EA8A0", "depth": [0.45, 2], "change": "#BE4A86", "uv": ["强红", "中红"]}
+  }},
+  "synthetic-chrysoberyl": {"cn": "合成金绿宝石", "en": "Synthetic chrysoberyl", "ior": 1.75, "disp": 0.015, "biref": 0.009, "sign": 1, "hard": 8.5, "sg": 3.73, "cut": "cushion", "colors": {
+    "synthetic-mint-chrysoberyl": {"cn": "合成金绿宝石", "note": "合成 · 提拉法，含钒不变色", "color": "#A6E2BC", "depth": [0.4, 2.2]}
+  }},
+  "synthetic-jadeite": {"cn": "合成翡翠", "en": "Synthetic jadeite", "ior": 1.66, "agg": true, "hard": [6.5, 7], "sg": 3.34, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "synthetic-green-jadeite": {"cn": "合成翡翠", "note": "合成 · 高温高压", "body": "#3F9A5C", "haze": 8, "mottle": 0.55, "stain": [0, 0], "depth": [0.4, 2], "uv": ["弱蓝白", "中绿"]},
+    "synthetic-lavender-jadeite": {"cn": "合成紫色翡翠", "note": "合成 · 高温高压", "ior": 1.65, "hard": [7.5, 8], "sg": 3.3, "body": "#9A7CC0", "haze": 9, "mottle": 0.6, "stain": [0, 0], "depth": [0.4, 2], "uv": ["弱橙红", "极弱橙红"]}
+  }},
+  "synthetic-turquoise": {"cn": "合成绿松石", "en": "Synthetic turquoise", "ior": 1.61, "agg": true, "hard": [5, 6], "sg": 2.76, "cut": "cabochon", "room": "bright", "gloss": "waxy", "colors": {
+    "synthetic-turquoise": {"cn": "合成绿松石", "note": "合成", "body": "#4FB4D6", "haze": 40, "opaque": true, "depth": [0.4, 2], "uv": ["弱绿黄", "惰性"]},
+    "synthetic-spiderweb-turquoise": {"cn": "合成铁线绿松石", "note": "合成 · 带人工铁线", "body": "#4FB4D6", "haze": 40, "opaque": true, "sugarSeed": 211, "vein": {"type": "web", "x": [0.1, 0.0035, 0.06, 0.004], "colors": [{"body": "#4FB4D6"}, {"body": "#1C1A1C"}, {"body": "#3A4048"}], "glow": [1, 1, 0, 0.5]}, "depth": [0.4, 2], "uv": ["弱绿黄", "惰性"]}
+  }},
+  "synthetic-malachite": {"cn": "合成孔雀石", "en": "Synthetic malachite", "ior": [1.655, 1.909], "agg": true, "hard": [3.5, 4], "sg": 3.68, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "synthetic-malachite": {"cn": "合成孔雀石", "note": "合成", "body": "#1D7D4E", "haze": 40, "opaque": true, "seed": 7, "vein": {"type": "botryoid", "band": [0.015, 0.5, 0.35, 0.25], "x": [0.02, 0.12, 0.04, 0.3], "colors": [{"body": "#66C894"}, {"body": "#062E1B"}]}, "depth": [0.5, 1.6]}
+  }},
+  "synthetic-lapis": {"cn": "合成青金石", "en": "Synthetic lapis lazuli", "ior": 1.5, "agg": true, "hard": 3, "sg": 2.35, "cut": "cabochon", "room": "bright", "gloss": "subvitreous", "colors": {
+    "synthetic-lapis": {"cn": "合成青金石", "aka": ["吉尔森仿青金石", "仿青金石"], "note": "人造 · 吉尔森仿青金石", "body": "#1E2A84", "haze": 40, "opaque": true, "mottle": 0.12, "grain": {"f0": [0.54, 0.5, 0.36], "cell": 0.03, "r": 0.3, "fill": 0.08, "clump": 0, "tilt": 20, "relief": 0.25, "blur": 6, "rough": 0.1}, "depth": [0.5, 1.8]}
+  }},
+  "strontium-aluminate-borate": {"cn": "人造硼铝酸锶", "en": "Strontium aluminate borate", "ior": 1.665, "agg": true, "hard": 6.5, "sg": 3.39, "cut": "cabochon", "room": "bright", "gloss": "vitreous", "colors": {
+    "strontium-aluminate-borate": {"cn": "人造硼铝酸锶", "aka": ["夜光石", "夜明珠"], "note": "人造 · 夜光", "body": "#D9E39A", "haze": 26, "mottle": 0.4, "stain": [0, 0], "depth": [0.4, 2], "uv": ["中黄绿", "中黄绿"], "phos": "强绿"}
+  }},
+  "hydrothermal-quartz": {"cn": "水热法合成水晶", "en": "Hydrothermal synthetic quartz", "ior": 1.547, "disp": 0.013, "biref": 0.009, "sign": 1, "hard": 7, "sg": 2.65, "cut": "oval", "colors": {
+    "hydrothermal-amethyst": {"cn": "水热法合成紫水晶", "aka": ["合成紫晶"], "note": "合成", "color": "#A25CDC", "depth": [0.3, 2.4], "uv": ["惰性", "惰性"]},
+    "hydrothermal-blue-quartz": {"cn": "合成蓝水晶", "note": "合成 · 钴致色", "color": "#3C6CE0", "depth": [0.35, 2], "uv": ["惰性", "惰性"]},
+    "hydrothermal-green-quartz": {"cn": "水热法合成绿水晶", "aka": ["合成绿水晶"], "note": "合成", "color": "#6EB46A", "depth": [0.35, 2.2], "uv": ["惰性", "惰性"]},
+    "hydrothermal-citrine": {"cn": "水热法合成黄水晶", "aka": ["合成黄晶"], "note": "合成 · 铁致色", "color": "#F2B04A", "depth": [0.35, 2.4], "uv": ["惰性", "惰性"]},
+    "hydrothermal-smoky-quartz": {"cn": "水热法合成烟晶", "aka": ["合成烟晶"], "note": "合成", "color": "#C49E78", "depth": [0.35, 2.4], "uv": ["惰性", null]}
+  }},
+  "synthetic-opal": {"cn": "人工合成欧泊", "en": "Synthetic opal", "ior": 1.445, "disp": 0.01, "hard": [5.5, 6.5], "sg": 1.9, "cut": "cabochon", "colors": {
+    "synthetic-white-opal": {"cn": "人工合成白欧泊", "note": "合成 · 柱状结构", "body": "#EFEFEA", "haze": 8, "cut": "cabochon", "room": "bright", "streak": 1, "seed": 9, "lam": [175, 285], "width": 0.045, "sheen": 55, "phen": "opal", "lobe": 3, "tilt": 0, "scale": 0.055, "cover": 1, "bias": 1, "twin": 0, "ratio": 0.78, "dome": 0.3},
+    "synthetic-dark-opal": {"cn": "人工合成黑欧泊", "note": "合成 · 柱状结构", "body": "#1C2436", "haze": 2, "cut": "cabochon", "room": "side", "streak": 1, "seed": 12, "lam": [175, 285], "width": 0.045, "sheen": 30, "phen": "opal", "lobe": 3, "tilt": 0, "scale": 0.06, "cover": 1, "bias": 1, "twin": 0, "ratio": 0.78, "dome": 0.3}
+  }},
+  "glass": {"cn": "人造玻璃", "en": "Glass", "ior": 1.52, "disp": 0.01, "hard": [5, 6], "sg": 2.5, "cut": "oval", "colors": {
+    "goldstone": {"cn": "金星玻璃", "aka": ["砂金石玻璃", "金沙石", "金砂石"], "note": "人造 · 铜晶片", "ior": 1.54, "hard": 6, "sg": 2.65, "color": "#B4552A", "haze": 2, "cut": "cabochon", "room": "clear", "glitter": {"color": "#F2A868", "cell": 0.02, "r": 0.2, "fill": 0.7, "tilt": [0, 0], "spread": 0.35}, "depth": [0.5, 1.8]},
+    "blue-goldstone": {"cn": "蓝砂石", "aka": ["蓝金星玻璃"], "note": "人造 · 钴玻璃", "ior": 1.54, "hard": 6, "sg": 2.65, "color": "#1C2A8C", "haze": 1.2, "cut": "cabochon", "room": "clear", "book": "dark", "glitter": {"color": "#C8D4F4", "cell": 0.02, "r": 0.16, "fill": 0.35, "tilt": [0, 0], "spread": 0.35}, "depth": [0.5, 1.8]},
+    "purple-goldstone": {"cn": "紫砂石", "aka": ["紫金星玻璃"], "note": "人造 · 锰玻璃", "ior": 1.54, "hard": 6, "sg": 2.65, "color": "#5A1E78", "haze": 1.2, "cut": "cabochon", "room": "clear", "book": "dark", "glitter": {"color": "#E0C8F0", "cell": 0.02, "r": 0.16, "fill": 0.35, "tilt": [0, 0], "spread": 0.35}, "depth": [0.5, 1.8]},
+    "cats-eye-glass": {"cn": "猫眼玻璃", "aka": ["玻璃猫眼"], "note": "人造 · 玻璃纤维", "ior": 1.57, "color": "#FFFFFF", "haze": 8, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.9, "max": 0.9, "len": 0.25, "gain": 2.4}, "ratio": 0.8, "dome": 0.7, "depth": [0.5, 1.8]},
+    "green-cats-eye-glass": {"cn": "绿色猫眼玻璃", "note": "人造 · 玻璃纤维", "ior": 1.57, "color": "#6EDC8A", "haze": 8, "cut": "cabochon", "silk": {"dirs": 1, "cell": 0.02, "r": 0.001, "fill": 0.9, "max": 0.9, "len": 0.25, "gain": 2.4}, "ratio": 0.8, "dome": 0.7, "depth": [0.5, 1.8]},
+    "uranium-glass": {"cn": "铀玻璃", "aka": ["凡士林玻璃"], "note": "人造 · 含铀", "color": "#DCEB5E", "depth": [0.3, 2.2], "uv": ["极强绿", "强绿"]},
+    "green-goldstone": {"cn": "绿砂石", "aka": ["绿金星玻璃"], "note": "人造 · 铬玻璃", "ior": 1.54, "hard": 6, "sg": 2.65, "color": "#0E5C38", "haze": 1.2, "cut": "cabochon", "room": "clear", "book": "dark", "glitter": {"color": "#C4F0D0", "cell": 0.02, "r": 0.16, "fill": 0.35, "tilt": [0, 0], "spread": 0.35}, "depth": [0.5, 1.8]},
+    "opalite-glass": {"cn": "乳光玻璃", "aka": ["蛋白石玻璃"], "note": "人造 · 仿欧泊、月光石", "kind": "moonstone", "color": "#EAF2FF", "book": "dark", "haze": 1.2, "lam": [158, 168], "width": 0.1, "sheen": 8, "phen": "adularescence", "lobe": 40, "tilt": 1.5, "wave": 0, "scale": 0.16, "cut": "cabochon", "ratio": 0.78, "dome": 0.62, "plate": 100000},
+    "rhinestone": {"cn": "水钻", "aka": ["莱茵石", "玻璃", "奥地利水晶", "水晶玻璃"], "note": "人造 · 铅玻璃仿钻", "ior": 1.6, "disp": 0.02, "sg": 3.1, "color": "#FDFDFB", "cut": "brilliant"},
+    "neodymium-glass": {"cn": "钕玻璃", "aka": ["变色玻璃"], "note": "人造 · 含钕，荧光灯下转淡蓝", "ior": 1.58, "hard": 6.5, "color": "#C4A0E2", "depth": [0.4, 2.2]},
+    "aurora-rhinestone": {"cn": "北极光水钻", "note": "人造 · 玻璃镀虹彩膜", "base": "rhinestone", "ior": 1.6, "disp": 0.02, "sg": 3.1, "color": "#FDFDFB", "cut": "brilliant", "treat": "镀膜", "coat": {"ti": 3, "n": 2.30, "nm": [80, 200]}},
+    "liuli": {"cn": "琉璃", "aka": ["古法琉璃", "脱蜡琉璃", "料器"], "note": "人造 · 脱蜡铸造的玻璃", "body": "#E8B030", "haze": 3, "cut": "cabochon", "room": "clear", "mottle": 0.4, "streak": 3, "depth": [0.4, 2]},
+    "peacock-liuli": {"cn": "孔雀蓝琉璃", "note": "人造 · 脱蜡铸造的玻璃", "body": "#2AA6C0", "haze": 3, "cut": "cabochon", "room": "clear", "mottle": 0.4, "streak": 3, "depth": [0.4, 2]},
+    "devitrified-glass": {"cn": "脱玻化玻璃", "aka": ["仿玉玻璃"], "note": "人造 · 仿翡翠、碧玉", "ior": 1.5, "hard": 5, "sg": 2.47, "body": "#3F9460", "haze": 12, "cut": "cabochon", "room": "bright", "mottle": 0.1, "depth": [0.4, 2]}
+  }},
+  "plastic": {"cn": "塑料", "en": "Plastic", "ior": 1.58, "hard": [1, 3], "sg": 1.3, "cut": "cabochon", "colors": {
+    "orange-plastic": {"cn": "橙黄塑料", "note": "人造 · 仿琥珀", "color": "#F6B24A", "haze": 0.3, "room": "clear", "depth": [0.4, 2]},
+    "red-plastic": {"cn": "红色塑料", "note": "人造 · 仿珊瑚", "body": "#D4282A", "haze": 40, "opaque": true, "room": "bright", "depth": [0.4, 2]},
+    "bakelite": {"cn": "电木", "aka": ["酚醛塑料"], "note": "人造 · 仿蜜蜡", "ior": 1.635, "sg": 1.28, "body": "#CF9A3A", "haze": 26, "room": "bright", "gloss": "resinous", "depth": [0.4, 2]},
+    "celluloid": {"cn": "赛璐珞", "note": "人造 · 仿象牙", "ior": 1.505, "sg": 1.39, "body": "#EFE6CE", "haze": 30, "opaque": true, "room": "bright", "vein": {"type": "streak", "x": [0.015, 14, 0.5, 0.2], "colors": [{"body": "#E0D2AC"}]}, "depth": [0.5, 1.8]}
   }}
 }
